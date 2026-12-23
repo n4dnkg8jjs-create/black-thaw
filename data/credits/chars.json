@@ -1,0 +1,23 @@
+[
+ {
+  "name": "Universal Base Characters (body used for hands, feet, face topology, skin base texture, proportions and skin weights)",
+  "author": "Quaternius",
+  "url": "https://quaternius.com/packs/universalbasecharacters.html",
+  "licence": "CC0",
+  "used": "char_*.glb, prop_mask*.glb: heads are resculpted from the base head topology with our own shapes, eyelids, mouth, expressions and paint; hands and feet follow the base body; skeleton and skinning reference. Eyes, teeth, hair, clothing, gear, masks and prop_stumps.glb are original work made for Black Thaw."
+ },
+ {
+  "name": "Universal Animation Library",
+  "author": "Quaternius",
+  "url": "https://quaternius.com/packs/universalanimationlibrary.html",
+  "licence": "CC0",
+  "used": "anims.glb"
+ },
+ {
+  "name": "Universal Animation Library 2",
+  "author": "Quaternius",
+  "url": "https://quaternius.com/packs/universalanimationlibrary2.html",
+  "licence": "CC0",
+  "used": "anims.glb"
+ }
+]
