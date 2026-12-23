@@ -5,7 +5,7 @@ import {GN,HG,HALF} from '../world/layout.js';
 export const GR={WORLD:1,PLAYER:2,NPC:4,VEH:8,PROP:16,RAG:32,GLASS:64};
 export const mask=(m,f)=>(m<<16)|f;
 export let R=null;
-export async function initPhysics(){await RAPIER.init();R=RAPIER;const w=new R.World({x:0,y:-12.5,z:0});w.timestep=1/60;w.numSolverIterations=6;
+export async function initPhysics(){await RAPIER.init();R=RAPIER;const w=new R.World({x:0,y:-12.5,z:0});w.timestep=1/60;w.numSolverIterations=6;w.mapNewSoftBodies=()=>{};
   const P={w,R,acc:0,tag:new Map(),dyn:new Set()};
   P.box=(x,y,z,hx,hy,hz,yaw=0,data=null,o={})=>{const c=w.createCollider(R.ColliderDesc.cuboid(hx,hy,hz).setTranslation(x,y,z).setRotation({x:0,y:Math.sin(yaw/2),z:0,w:Math.cos(yaw/2)}).setFriction(o.f??.9).setCollisionGroups(mask(o.g||GR.WORLD,0xffff)));if(data)P.tag.set(c.handle,data);return c};
   P.mesh=(v,i,data)=>{const c=w.createCollider(R.ColliderDesc.trimesh(v,i).setFriction(.9).setCollisionGroups(mask(GR.WORLD,0xffff)));if(data)P.tag.set(c.handle,data);return c};
