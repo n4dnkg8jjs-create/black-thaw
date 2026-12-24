@@ -354,7 +354,7 @@
   "author": "worthahep88",
   "url": "https://freesound.org/people/worthahep88/sounds/319229/",
   "licence": "CC0 1.0",
-  "used": "impact_concrete"
+  "used": "debris_rain, hit_dirt, impact_concrete"
  },
  {
   "name": "Metal Impact",
@@ -452,7 +452,7 @@
   "author": "modusmogulus",
   "url": "https://freesound.org/people/modusmogulus/sounds/789222/",
   "licence": "CC0 1.0",
-  "used": "bullet_whiz"
+  "used": "bullet_snap, bullet_whiz"
  },
  {
   "name": "BLLTBy_Bullet Fly By with Ricochet x 4",
@@ -578,7 +578,7 @@
   "author": "leonelmail",
   "url": "https://freesound.org/people/leonelmail/sounds/504626/",
   "licence": "CC0 1.0",
-  "used": "body_fall, fall_snow"
+  "used": "body_fall, debris_rain, fall_big, fall_snow, hit_body"
  },
  {
   "name": "Body falling on the ground 1",
@@ -704,7 +704,7 @@
   "author": "ARodLRU2018",
   "url": "https://freesound.org/people/ARodLRU2018/sounds/662316/",
   "licence": "CC0 1.0",
-  "used": "glove_off"
+  "used": "glove_off, mask_pull, mask_snap"
  },
  {
   "name": "foley cloth rustle.wav",
@@ -1068,7 +1068,7 @@
   "author": "Fission9",
   "url": "https://freesound.org/people/Fission9/sounds/521820/",
   "licence": "CC0 1.0",
-  "used": "amb_blizzard"
+  "used": "amb_blizzard, wind_steppe"
  },
  {
   "name": "DMP013016 HEAVYSNOWSTORM.wav",
@@ -1978,7 +1978,7 @@
   "author": "Anthousai",
   "url": "https://freesound.org/people/Anthousai/sounds/399008/",
   "licence": "CC0 1.0",
-  "used": "mask_on"
+  "used": "mask_on, mask_pull"
  },
  {
   "name": "Put the body in the trunk!",
@@ -2244,7 +2244,7 @@
   "author": "worthahep88",
   "url": "https://freesound.org/people/worthahep88/sounds/319222/",
   "licence": "CC0 1.0",
-  "used": "impact_wood"
+  "used": "debris_rain, hit_dirt, impact_wood"
  },
  {
   "name": "Headshot.wav",
@@ -2559,7 +2559,7 @@
   "author": "DylanTheFish",
   "url": "https://freesound.org/people/DylanTheFish/sounds/417994/",
   "licence": "CC0 1.0",
-  "used": "fall_metal, fall_snow"
+  "used": "fall_big, fall_metal, fall_snow"
  },
  {
   "name": "Bike_Wreck.wav",
@@ -3280,6 +3280,202 @@
   "author": "Zyphra",
   "url": "https://huggingface.co/Zyphra/ZONOS3-Mini",
   "licence": "Apache-2.0 (weights, revision 8843977b), MIT (code)",
-  "used": "all spoken lines in assets/voice. Every character is a blend of the stock voices published with the model, changed in pitch and texture; no clip of anybody was supplied and nobody is imitated. The maker does not state where its stock voices come from. The controls for mood and voice character were derived by Zyphra partly from speech collections of which some allow non-commercial use only (EARS, VoxCeleb, Expresso); Zyphra publishes the controls themselves under MIT."
+  "used": "Expresso); Zyphra publishes the controls themselves under MIT., VoxCeleb, all spoken lines in assets/voice. Every character is a blend of the stock voices published with the model, changed in pitch and texture; no clip of anybody was supplied and nobody is imitated. The maker does not state where its stock voices come from. The controls for mood and voice character were derived by Zyphra partly from speech collections of which some allow non-commercial use only (EARS"
+ },
+ {
+  "name": "Mongolian film windblown steppe1.wav",
+  "author": "Jim-Bretherick",
+  "url": "https://freesound.org/people/Jim-Bretherick/sounds/667115/",
+  "licence": "CC0 1.0",
+  "used": "wind_steppe"
+ },
+ {
+  "name": "ice storm",
+  "author": "tammarpokk",
+  "url": "https://freesound.org/people/tammarpokk/sounds/420596/",
+  "licence": "CC0 1.0",
+  "used": "wind_steppe"
+ },
+ {
+  "name": "Jet Plane Flyby.flac",
+  "author": "qubodup",
+  "url": "https://freesound.org/people/qubodup/sounds/189446/",
+  "licence": "CC0 1.0",
+  "used": "pod_fall"
+ },
+ {
+  "name": "Powerful Starship Rocket Flyby",
+  "author": "Jace",
+  "url": "https://freesound.org/people/Jace/sounds/638499/",
+  "licence": "CC0 1.0",
+  "used": "pod_fall"
+ },
+ {
+  "name": "meteor flyby",
+  "author": "humanoide9000",
+  "url": "https://freesound.org/people/humanoide9000/sounds/329029/",
+  "licence": "CC0 1.0",
+  "used": "pod_far"
+ },
+ {
+  "name": "Huge Explosion",
+  "author": "unfa",
+  "url": "https://freesound.org/people/unfa/sounds/259300/",
+  "licence": "CC0 1.0",
+  "used": "explosion, pod_impact, pod_impact_far"
+ },
+ {
+  "name": "Astronomical Explosion",
+  "author": "SamsterBirdies",
+  "url": "https://freesound.org/people/SamsterBirdies/sounds/760509/",
+  "licence": "CC0 1.0",
+  "used": "explosion_distant, pod_impact"
+ },
+ {
+  "name": "Grenade Explosion SFX (medium-sized, meaty, realistic)",
+  "author": "unfa",
+  "url": "https://freesound.org/people/unfa/sounds/609587/",
+  "licence": "CC0 1.0",
+  "used": "explosion, pod_impact"
+ },
+ {
+  "name": "Explosion and Rubble/Debris",
+  "author": "deleted_user_1887925",
+  "url": "https://freesound.org/people/deleted_user_1887925/sounds/132929/",
+  "licence": "CC0 1.0",
+  "used": "explosion, pod_impact"
+ },
+ {
+  "name": "Explosion Distant ",
+  "author": "Johnnyfarmer",
+  "url": "https://freesound.org/people/Johnnyfarmer/sounds/209769/",
+  "licence": "CC0 1.0",
+  "used": "explosion_distant, pod_impact_far"
+ },
+ {
+  "name": "Bricks/Stones/Rocks/Gravel Falling",
+  "author": "iwanPlays",
+  "url": "https://freesound.org/people/iwanPlays/sounds/567249/",
+  "licence": "CC0 1.0",
+  "used": "debris_rain, explosion"
+ },
+ {
+  "name": "sandfall5.wav",
+  "author": "Wagna",
+  "url": "https://freesound.org/people/Wagna/sounds/326304/",
+  "licence": "CC0 1.0",
+  "used": "debris_rain, hit_dirt"
+ },
+ {
+  "name": "sauna_idle.wav",
+  "author": "elonen",
+  "url": "https://freesound.org/people/elonen/sounds/21068/",
+  "licence": "CC0 1.0",
+  "used": "hot_metal"
+ },
+ {
+  "name": "50 Cal MG",
+  "author": "qubodup",
+  "url": "https://freesound.org/people/qubodup/sounds/239138/",
+  "licence": "CC0 1.0",
+  "used": "maxim, maxim_far"
+ },
+ {
+  "name": "50 cal shot.wav",
+  "author": "ajhartman42295",
+  "url": "https://freesound.org/people/ajhartman42295/sounds/668071/",
+  "licence": "CC0 1.0",
+  "used": "maxim, maxim_far"
+ },
+ {
+  "name": "large machine gun",
+  "author": "SamsterBirdies",
+  "url": "https://freesound.org/people/SamsterBirdies/sounds/377246/",
+  "licence": "CC0 1.0",
+  "used": "maxim, maxim_far, maxim_tail"
+ },
+ {
+  "name": "Small chains",
+  "author": "dilly_deelin",
+  "url": "https://freesound.org/people/dilly_deelin/sounds/784291/",
+  "licence": "CC0 1.0",
+  "used": "belt_run, maxim, maxim_far"
+ },
+ {
+  "name": "Bullet Crack.wav",
+  "author": "morganpurkis",
+  "url": "https://freesound.org/people/morganpurkis/sounds/386854/",
+  "licence": "CC0 1.0",
+  "used": "bullet_snap, hit_dirt, maxim_far"
+ },
+ {
+  "name": "Gravel Impacts and Falls.wav",
+  "author": "lolamadeus",
+  "url": "https://freesound.org/people/lolamadeus/sounds/179341/",
+  "licence": "CC0 1.0",
+  "used": "fall_big, hit_dirt"
+ },
+ {
+  "name": "Falling In Dirt.wav",
+  "author": "FocusBay",
+  "url": "https://freesound.org/people/FocusBay/sounds/210867/",
+  "licence": "CC0 1.0",
+  "used": "fall_big"
+ },
+ {
+  "name": "sink_washing_hands.wav",
+  "author": "Ottomaani138",
+  "url": "https://freesound.org/people/Ottomaani138/sounds/232905/",
+  "licence": "CC0 1.0",
+  "used": "wash_hands"
+ },
+ {
+  "name": "wash hands.wav",
+  "author": "keweldog",
+  "url": "https://freesound.org/people/keweldog/sounds/181811/",
+  "licence": "CC0 1.0",
+  "used": "wash_hands"
+ },
+ {
+  "name": "pull-stretch.wav",
+  "author": "mikkelcayce",
+  "url": "https://freesound.org/people/mikkelcayce/sounds/645710/",
+  "licence": "CC0 1.0",
+  "used": "mask_pull, mask_snap"
+ },
+ {
+  "name": "gloves latex rubber snap.flac",
+  "author": "kyles",
+  "url": "https://freesound.org/people/kyles/sounds/637585/",
+  "licence": "CC0 1.0",
+  "used": "mask_snap"
+ },
+ {
+  "name": "Látex glove.wav",
+  "author": "Yajhaira",
+  "url": "https://freesound.org/people/Yajhaira/sounds/560173/",
+  "licence": "CC0 1.0",
+  "used": "mask_snap"
+ },
+ {
+  "name": "S16-24 Hand grenade; 3 explosions.wav",
+  "author": "craigsmith",
+  "url": "https://freesound.org/people/craigsmith/sounds/674893/",
+  "licence": "CC0 1.0",
+  "used": "explosion"
+ },
+ {
+  "name": "Explosion006.wav",
+  "author": "klangfabrik",
+  "url": "https://freesound.org/people/klangfabrik/sounds/265303/",
+  "licence": "CC0 1.0",
+  "used": "explosion"
+ },
+ {
+  "name": "VoxCPM2 voices",
+  "author": "OpenBMB (model); voices designed for this game",
+  "url": "https://github.com/OpenBMB/VoxCPM",
+  "licence": "Apache-2.0",
+  "used": "assets/voice/film"
  }
 ]

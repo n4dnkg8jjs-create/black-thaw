@@ -1,0 +1,12 @@
+// A glove that is really drawn on: of the glove only what lies ahead of its cuff is there, of the bare hand only what lies behind it, and the leather by the cuff follows the pinch of the other hand.
+import * as THREE from 'three';
+const AY=1.455,AZ=-.0665;
+function open(m){const g=m.geometry,o=g.clone(),P=o.attributes.position,n=P.count,b=new Float32Array(n*3);for(let i=0;i<n;i++){b[i*3]=P.getX(i);b[i*3+1]=P.getY(i);b[i*3+2]=P.getZ(i)}const A=new THREE.BufferAttribute(b.slice(),3);A.setUsage(THREE.DynamicDrawUsage);o.setAttribute('position',A);const I=Array.from(g.index.array),X=new THREE.BufferAttribute(new (n>65535?Uint32Array:Uint16Array)(I.length),1);X.setUsage(THREE.DynamicDrawUsage);o.setIndex(X);m.geometry=o;return{m,g,o,b,I,A,X}}
+export class GloveOn{
+  constructor(ch){this.ch=ch;const all=ch.meshes.filter(x=>x.isSkinnedMesh),by=n=>all.filter(x=>x.parent?.name===n||x.name===n||x.name.startsWith(n+'_'));ch.setMesh('gloves',true);ch.setMesh('hands',true);this.G=by('gloves').map(open);this.H=by('hands').map(open);this.set([1,1],[0,0])}
+  // edge = [left, right] place of the cuff along the arm in the bind pose (1 = not begun), lift = how far the pinch holds it off the back of the hand
+  set(edge,lift){for(const q of this.G){const{b,I,A,X}=q,a=A.array;let k=0;for(let i=0;i<b.length;i+=3){const s=b[i]>0?0:1,e=edge[s],x=Math.abs(b[i]),g=s?-1:1;let y=b[i+1],z=b[i+2],u=x;if(x<e)u=e;const d=u-e;if(d<.040){const w=(1-d/.040),c=Math.max(0,(y-AY)/(Math.hypot(y-AY,z-AZ)||1)),near=w*w*c*c*c;y+=near*(lift[s]+Math.max(0,1.481-y));/* the cuff stands open a little all round */const r=.0022*w;y+=(y-AY)*r/.03;z+=(z-AZ)*r/.03}a[i]=u*g;a[i+1]=y;a[i+2]=z}
+      for(let t=0;t<I.length;t+=3){const p=I[t],r=I[t+1],c=I[t+2],e=edge[b[p*3]>0?0:1];if(Math.max(Math.abs(b[p*3]),Math.abs(b[r*3]),Math.abs(b[c*3]))>e){X.array[k++]=p;X.array[k++]=r;X.array[k++]=c}}q.o.setDrawRange(0,k);A.needsUpdate=X.needsUpdate=true}
+    for(const q of this.H){const{b,I,X}=q;let k=0;for(let t=0;t<I.length;t+=3){const p=I[t],r=I[t+1],c=I[t+2],e=edge[b[p*3]>0?0:1]+.006;if(Math.min(Math.abs(b[p*3]),Math.abs(b[r*3]),Math.abs(b[c*3]))<e&&e>.70){X.array[k++]=p;X.array[k++]=r;X.array[k++]=c}}q.o.setDrawRange(0,k);X.needsUpdate=true}}
+  off(on=true){if(this.gone)return;this.gone=true;for(const q of[...this.G,...this.H]){q.m.geometry=q.g;q.o.dispose()}this.ch.setMesh('gloves',on);this.ch.setMesh('hands',!on)}
+}
