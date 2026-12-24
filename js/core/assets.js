@@ -1,11 +1,13 @@
 // Asset loading with progress. A missing file never stops the game: a neutral stand-in is used and logged.
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';import {bytes} from './files.js';
+import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js'; // packed geometry (tools/chars_pack.mjs); plain files load as before
 import {HDRLoader} from 'three/addons/loaders/HDRLoader.js';
 import {clone as skClone} from 'three/addons/utils/SkeletonUtils.js';
 import {G} from './game.js';
 export const A={tex:{},models:{},anims:{},env:{},missing:[]};
 const man=new THREE.LoadingManager(),gl=new GLTFLoader(man),tl=new THREE.TextureLoader(man);
+gl.setMeshoptDecoder(MeshoptDecoder);
 gl.register(p=>{p.textureLoader=new THREE.TextureLoader(man);return{name:'plain_images'}}); // images as <img>: fetching blob: addresses is blocked where the game is hosted
 const once=new Map();
 export function model(id){if(!once.has(id))once.set(id,bytes(`assets/models/${id}.glb`).then(b=>gl.parseAsync(b,'assets/models/')).then(g=>{g.scene.traverse(o=>{if(o.isMesh){o.castShadow=o.receiveShadow=true;if(o.isSkinnedMesh)o.frustumCulled=false;const m=o.material;if(m.map)m.map.anisotropy=4}});A.models[id]=g;return g}).catch(e=>{A.missing.push(id);console.warn('model missing',id,e?.message);const s=new THREE.Group();s.userData.missing=true;return A.models[id]={scene:s,animations:[]}}));return once.get(id)}

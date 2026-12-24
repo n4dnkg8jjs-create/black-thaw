@@ -4,7 +4,14 @@ import {G} from '../core/game.js';import {Character} from '../actors/character.j
 export const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);
 const a1=V(),a2=V(),a3=V(),UP=V(0,1,0),SOLID=GR.WORLD|GR.VEH|GR.PROP|GR.GLASS;
 // ---- where a face is ----
-export const head=(ch,out=V())=>{const h=ch.b?.Head;if(!h)return out.set(ch.pos.x,ch.pos.y+1.62,ch.pos.z);out.setFromMatrixPosition(h.matrixWorld);out.y+=.065;return out};
+// where the eyes are and how big the head is, measured once on every body: the points that a blink moves, and the skin round them.
+// head() is the point between the eyes and the mouth, where a lens looks. {y,z: eyes from the head bone, w: half the width of the head at the temples, k: size against an ordinary head}
+const EYE=new WeakMap();export const eyes=ch=>{const m=(ch.meshes||[]).find(m=>m.morphTargetDictionary?.blink!=null&&m.geometry.morphAttributes.position&&m.skeleton&&m.visible)||(ch.meshes||[]).find(m=>m.morphTargetDictionary?.blink!=null&&m.geometry.morphAttributes.position&&m.skeleton);if(!m)return{y:.097,z:.096,w:.091,k:1};let e=EYE.get(m.geometry);if(e)return e;
+  const g=m.geometry,P=g.attributes.position,D=g.morphAttributes.position[m.morphTargetDictionary.blink],v=V(),q=V(),c=V(),bi=m.skeleton.bones.findIndex(b=>b.name==='Head'),I=m.skeleton.boneInverses[bi];let n=0;if(bi<0)return{y:.097,z:.096,w:.091,k:1};const M=new THREE.Matrix4().multiplyMatrices(I,m.bindMatrix),B=ch.b.Head,R=new THREE.Matrix4();{let r=I.clone().invert();R.extractRotation(r)}
+  const at=i=>q.fromBufferAttribute(P,i).applyMatrix4(M).applyMatrix4(R);for(let i=0;i<P.count;i++){v.fromBufferAttribute(D,i);if(!g.morphTargetsRelative)v.sub(q.fromBufferAttribute(P,i));const l=v.length();if(l<.0008)continue;c.addScaledVector(at(i),l);n+=l}
+  if(!n)return{y:.097,z:.096,w:.091,k:1};c.multiplyScalar(1/n);let w=0;for(let i=0;i<P.count;i++){at(i);if(Math.abs(q.y-c.y-.02)<.012&&q.z<c.z-.045&&Math.abs(q.x)<.13)w=Math.max(w,Math.abs(q.x))}
+  w=w||.091;e={y:c.y,z:c.z,w,k:Math.min(1.35,Math.max(.92,(c.y/.097+w/.091)/2))};EYE.set(g,e);return e};
+export const head=(ch,out=V())=>{const h=ch.b?.Head;if(!h)return out.set(ch.pos.x,ch.pos.y+1.62,ch.pos.z);out.setFromMatrixPosition(h.matrixWorld);out.y+=eyes(ch).y*.67;return out};
 export const face=ch=>{try{return faceOf(ch)}catch{return null}};
 // ---- camera rig: cuts, slow pushes, a hand that is never quite still ----
 const n1=(t,s)=>Math.sin(t*1.13+s)*.5+Math.sin(t*2.41+s*1.7)*.3+Math.sin(t*4.07+s*2.3)*.2;
@@ -35,10 +42,10 @@ export class Pair{
   static HAT=new Set(['police','trooper','heavy','officer','worker']);
   frame(who,kind,zoom=0){const X=who==='a'?this.a:this.b,Y=who==='a'?this.b:this.a,x=head(X,V()),y=head(Y,V());const d=V(x.x-y.x,0,x.z-y.z);let L=d.length();if(L<.05){d.set(0,0,1);L=1}d.divideScalar(L);const sg=who==='a'?1:-1,r=V(-d.z,0,d.x).multiplyScalar(this.side*sg);
     if(kind==='two'){const m=x.clone().lerp(y,.5);m.y=Math.min(x.y,y.y)-.16;return{p:m.clone().addScaledVector(r,2.35+Math.max(0,L-1.3)*.8).addScaledVector(d,.5).add(V(0,.02,0)),l:m,fov:34}}
-    if(kind==='cu'){const hat=Pair.HAT.has(X.id),l=x.clone().addScaledVector(r,-.015);l.y-=hat?-.005:.045;const D=1.12-zoom*.16+(hat?.1:0);return{p:x.clone().addScaledVector(d,-D*.88).addScaledVector(r,D*.47).add(V(0,.0,0)),l,fov:29-zoom*2+(hat?3:0)}}
-    const l=x.clone().addScaledVector(r,.1);l.y-=.1;const back=.66,off=.47;return{p:y.clone().addScaledVector(d,-back).addScaledVector(r,off).add(V(0,.07,0)),l,fov:26.5}}
+    if(kind==='cu'){const hat=Pair.HAT.has(X.id),l=x.clone().addScaledVector(r,-.015);l.y-=hat?-.005:.045;const D=(1.12-zoom*.16+(hat?.1:0))*eyes(X).k;return{p:x.clone().addScaledVector(d,-D*.88).addScaledVector(r,D*.47).add(V(0,.0,0)),l,fov:29-zoom*2+(hat?3:0)}}
+    const l=x.clone().addScaledVector(r,.1);l.y-=.09;const back=.70,off=.50;return{p:y.clone().addScaledVector(d,-back).addScaledVector(r,off).add(V(0,.05,0)),l,fov:25.5}}
   // the wanted view, moved in along its own line if something is in the way
-  view(who,kind,zoom){const f=this.frame(who,kind,zoom);let k=open(f.l,f.p,[this.a,this.b]);if(k<.98&&kind!=='cu'){const g=this.frame(who,'cu',zoom),q=open(g.l,g.p,[this.a,this.b]);if(k<.72||kind==='two'){f.p=g.p;f.l=g.l;f.fov=g.fov;k=q}}if(k<.98){const l=f.p.distanceTo(f.l);f.p.sub(f.l).multiplyScalar(Math.max(.55/l,k-.04)).add(f.l);f.fov=Math.min(48,f.fov/Math.max(.55,k))}return f}}
+  view(who,kind,zoom){const f=this.frame(who,kind,zoom);let k=open(f.l,f.p,[this.a,this.b]);if(k<.98&&kind!=='cu'){const g=this.frame(who,'cu',zoom),q=open(g.l,g.p,[this.a,this.b]);if(k<.72||kind==='two'){f.p=g.p;f.l=g.l;f.fov=g.fov;k=q}}if(k<.8){const s0=this.side;this.side=-s0;const g=this.frame(who,'cu',zoom),q=open(g.l,g.p,[this.a,this.b]);if(q>k+.15){f.p=g.p;f.l=g.l;f.fov=g.fov;k=q}this.side=s0}if(k<.98){const l=f.p.distanceTo(f.l);f.p.sub(f.l).multiplyScalar(Math.max(.55/l,k-.04)).add(f.l);f.fov=Math.min(48,f.fov/Math.max(.55,k))}return f}}
 // ---- a soft light for the faces, borrowed from the pool the lamps use. Daylight needs none ----
 // Works by day too: backlit faces need it most then
 export function keyLight(p,o={}){const inside=!!G.inside,day=!inside&&(G.weather?.lights??0)<.05,l={x:p.x,y:p.y,z:p.z,c:o.c??(day?0xfff3e6:0xffe3c2),i:o.i??(inside?4.5:day?5:6),r:o.r??5,pri:.002};if(G.lights?.add){G.lights.add(l);return{l,off(){G.lights.remove(l)}}}const list=inside?G.inside.lamps:LAMPS;list.push(l);return{l,off(){l.off=true;const i=list.indexOf(l);if(i>=0)list.splice(i,1)}}}
@@ -50,12 +57,17 @@ export const act=(ch,name,o={},fb)=>ch.pose&&ch.has?.(name)?ch.pose(name,o):plai
 export const gesture=(ch,name,o,fb)=>ch.gesture&&ch.has?.(name)?ch.gesture(name,o):plain(ch,fb);
 export const lookAt=(ch,p)=>{if(ch.lookAt)ch.lookAt(p);else ch.look=p?clamp(wrapPi(Math.atan2(p.x-ch.pos.x,p.z-ch.pos.z)-ch.yaw),-1.1,1.1):0;face(ch)?.look?.(p)};
 // ---- an actor: a body the scene owns, with no brain of its own ----
+// how far a head may hang (radians below the horizon) before the neck takes it back, so that a face stays readable
+const lf=new THREE.Vector3(),ll=new THREE.Vector3(),lq=new THREE.Quaternion(),lr=new THREE.Quaternion();
+function level(c,max){const f=faceOf(c),h=c.b.Head,n=c.b.neck_01;if(!f||!h||!n||!c.b.pelvis||h.matrixWorld.elements[13]-c.b.pelvis.matrixWorld.elements[13]<.32)return;c.root.updateMatrixWorld(true);lf.copy(f.f).transformDirection(h.matrixWorld);const p=Math.asin(clamp(-lf.y,-1,1));if(p<=max)return;ll.copy(f.l).transformDirection(h.matrixWorld);const d=Math.min(.9,p-max),put=(b,k)=>{b.getWorldQuaternion(lr);c.wset(b,lr.premultiply(lq.setFromAxisAngle(ll,-d*k)))};put(n,.45);put(h,.55)}
 export class Actor{
   constructor(id,x,y,z,yaw=0,o={}){this.ch=new Character(id,{nolod:true,...o});this.ch.pos.set(x,y,z);this.ch.yaw=yaw;this.to=null;this.sp=1.3;this.ty=null;this.post=null;this.gy=y}
   mask(on){for(const[k,v]of[['mask',on]])this.ch.setMesh(k,v);return this}gloves(on){this.ch.setMesh('gloves',on);this.ch.setMesh('hands',!on);return this}
-  walk(x,z,sp=1.3){this.to={x,z};this.sp=sp;return this}
-  update(dt){const c=this.ch;if(this.to){const dx=this.to.x-c.pos.x,dz=this.to.z-c.pos.z,d=Math.hypot(dx,dz);if(d<.06){this.to=null;c.vel.set(0,0,0);this.on?.()}else{const s=Math.min(this.sp,d*3+.15);c.vel.x=damp(c.vel.x,dx/d*s,8,dt);c.vel.z=damp(c.vel.z,dz/d*s,8,dt);c.yaw=dampAngle(c.yaw,Math.atan2(dx,dz),7,dt);const k=Math.min(1,d/(Math.hypot(c.vel.x,c.vel.z)*dt||1e9));c.pos.x+=c.vel.x*dt*k;c.pos.z+=c.vel.z*dt*k}}else{c.vel.x=damp(c.vel.x,0,12,dt);c.vel.z=damp(c.vel.z,0,12,dt);if(this.ty!=null)c.yaw=dampAngle(c.yaw,this.ty,6,dt)}
-    if(this.ground)c.pos.y=this.ground(c.pos.x,c.pos.z);c.update(dt);if(this.post){this.post(dt,c);c.root.updateMatrixWorld(true)}}
+  // a new body is let fall into its pose before anybody looks at it
+  settle(n=9){if(!this.fresh)return this;this.fresh=0;const to=this.to;this.to=null;for(let i=0;i<n;i++)this.update(.045);this.to=to;this.ch.root.updateMatrixWorld(true);return this}
+  walk(x,z,sp=1.3,face){this.to={x,z,face};this.sp=sp;return this}
+  update(dt){const c=this.ch;if(this.to){const dx=this.to.x-c.pos.x,dz=this.to.z-c.pos.z,d=Math.hypot(dx,dz);if(d<.06){this.to=null;c.vel.set(0,0,0);this.on?.()}else{const s=Math.min(this.sp,d*3+.15);c.vel.x=damp(c.vel.x,dx/d*s,8,dt);c.vel.z=damp(c.vel.z,dz/d*s,8,dt);c.yaw=dampAngle(c.yaw,this.to.face??Math.atan2(dx,dz),7,dt);const k=Math.min(1,d/(Math.hypot(c.vel.x,c.vel.z)*dt||1e9));c.pos.x+=c.vel.x*dt*k;c.pos.z+=c.vel.z*dt*k}}else{c.vel.x=damp(c.vel.x,0,12,dt);c.vel.z=damp(c.vel.z,0,12,dt);if(this.ty!=null)c.yaw=dampAngle(c.yaw,this.ty,6,dt)}
+    if(this.ground)c.pos.y=this.ground(c.pos.x,c.pos.z);c.update(dt);if(this.lvl!==0)level(c,this.lvl??.55);if(this.post){this.post(dt,c);c.root.updateMatrixWorld(true)}}
   dispose(){this.ch.dispose()}}
 // ---- hand-made poses: turn a bone in world space, put a palm somewhere, hold the pelvis in a place ----
 const qa=new THREE.Quaternion(),qb=new THREE.Quaternion(),qc=new THREE.Quaternion(),qd=new THREE.Quaternion(),IDQ=new THREE.Quaternion();
@@ -73,5 +85,5 @@ export const dye=(ch,o,only)=>{for(const m of ch.meshes){if(only&&!only.test(m.n
 // lines of a scene, one after the other, without holding the scene up
 export const say=(l,radio)=>{for(const[w,t]of l)G.ui.line(w,t,!!radio)};
 // a dated title in the lower left, the way a file is stamped
-export function caption(a,b){const d=document.createElement('div');d.style.cssText='position:fixed;left:7vw;top:16vh;z-index:40;color:#e9ece6;font-family:"Barlow Condensed",sans-serif;pointer-events:none;opacity:0;transition:opacity .9s;text-shadow:0 1px 10px rgba(0,0,0,.8);max-width:min(560px,80vw)';const x=document.createElement('div'),y=document.createElement('div');x.textContent=a;y.textContent=b||'';x.style.cssText='font-size:clamp(22px,3.8vh,38px);font-weight:600;line-height:1.1';y.style.cssText='font-size:clamp(15px,2.2vh,21px);line-height:1.35;margin-top:.35em;color:#c4ccc6;font-family:"Barlow Semi Condensed",sans-serif';d.append(x,y);document.body.append(d);requestAnimationFrame(()=>requestAnimationFrame(()=>d.style.opacity=1));return{off(){d.style.opacity=0;setTimeout(()=>d.remove(),950)}}}
+export function caption(a,b){const d=document.createElement('div');d.style.cssText='position:fixed;left:7vw;top:16vh;z-index:40;color:#e9ece6;font-family:Hakk,"Barlow Condensed",sans-serif;pointer-events:none;opacity:0;transition:opacity .9s;text-shadow:0 1px 10px rgba(0,0,0,.8);max-width:min(560px,80vw)';const x=document.createElement('div'),y=document.createElement('div');x.textContent=a;y.textContent=b||'';x.style.cssText='font-size:clamp(22px,3.8vh,38px);font-weight:600;line-height:1.1';y.style.cssText='font-size:clamp(15px,2.2vh,21px);line-height:1.35;margin-top:.35em;color:#c4ccc6;font-family:"Barlow Semi Condensed",sans-serif';d.append(x,y);document.body.append(d);requestAnimationFrame(()=>requestAnimationFrame(()=>d.style.opacity=1));return{off(){d.style.opacity=0;setTimeout(()=>d.remove(),950)}}}
 export {clamp,damp,dampAngle,lerp,smooth,wrapPi,THREE};

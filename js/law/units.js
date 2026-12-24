@@ -2,16 +2,20 @@
 // A crew follows the player only while somebody in the car can see them; after that they have the last place on the radio.
 import * as THREE from 'three';
 import {G} from '../core/game.js';import {clamp,rand,pick} from '../core/util.js';import {GR} from '../core/physics.js';import * as L from '../world/layout.js';
-import {driveOn} from '../vehicles/crew.js';import {W} from './state.js';import {E,match,armed,ppos,pspeed,sig,note,blank} from './look.js';import {report,raise} from './report.js';import {contact,duty,engage,force,off,free} from './police.js';import {speak} from './act.js';
+import {driveOn} from '../vehicles/crew.js';import {W} from './state.js';import {E,match,armed,ppos,pspeed,sig,note,blank} from './look.js';import {report,raise} from './report.js';import {contact,duty,engage,force,off,free} from './police.js';import {speak} from './act.js';import {wanted,gap,levelTier} from './ladder.js';
 const V=p=>new THREE.Vector3(p.x,p.y||0,p.z),di=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
-const CREW=[null,{v:'patrol',n:2,c:['police']},{v:'patrol',n:2,c:['police'],foam:1},{v:'patrol',n:3,c:['police','trooper'],foam:1},{v:'apc',n:4,c:['trooper','trooper','tracker','heavy']},{v:'apc',n:4,c:['trooper','heavy','trooper','tracker']},{v:'tank',n:1,c:['trooper']}],MAXU=[0,1,2,3,4,5,5],GAP=[0,60,26,20,15,12,10];
+const CREW=[null,{v:'patrol',n:2,c:['police']},{v:'patrol',n:2,c:['police'],foam:1},{v:'patrol',n:3,c:['police','trooper'],foam:1},{v:'apc',n:4,c:['trooper','trooper','tracker','heavy']},{v:'apc',n:4,c:['trooper','heavy','trooper','tracker']},{v:'tank',n:1,c:['trooper']}];
+// cars wanted now: the ladder decides, by what is known, who is there and what they asked for
+export const need=()=>{const H=G.heat;let s=0;for(const n of off)if(n.law?.on)s++;return wanted({tier:levelTier(H.lvl),site:s,asked:W.asked||0,since:G.time-W.t0})+(H.lvl>=6?0:0)};
 const roadLen=v=>{const d=v.driver,p=v.pos;if(!d?.pts?.length)return 0;let s=0,a=[p.x,p.z];for(let i=d.i;i<d.pts.length;i++){const b=d.pts[i];s+=Math.hypot(b[0]-a[0],b[1]-a[1]);a=b}return s};
 // a car whose crew is gone is only a parked car: it must not keep others from being sent
 // an armoured car whose squad is gone pulls out, and makes room on the radio for the next one
 const spent=v=>v.d.turret&&v.landed&&!v.dead&&!v.gone&&!v.see&&(v.sd??99)>70&&v.occ.filter(Boolean).length===1&&!v.rb&&!off.some(m=>m.myCar===v)&&!G.npcs.some(m=>m.hop?.v===v);
 function prune(){const S=G.spawner;for(let i=S.units.length;i--;){const v=S.units[i];if(spent(v)){if(!v.spT)v.spT=G.time;else if(G.time-v.spT>10){S.units.splice(i,1);v.spT=0;v.landed=v.unit=v.siren=v.empty=false;for(const m of v.occ)if(m){m.heatUnit=false;m.state=m.o.state='life'}if(v.driver){v.driver.chase=null;v.driver.max=9}driveOn(v,v.occ[0])}continue}v.spT=0;if(v.gone||v.dead||v.occ.some(Boolean)||off.some(m=>m.myCar===v)||G.npcs.some(m=>m.hop?.v===v)){v.mtT=0;continue}if(!v.mtT)v.mtT=G.time;else if(G.time-v.mtT>5){S.units.splice(i,1);v.unit=false;v.siren=false;v.auto=false;v.empty=false;v.mtT=0;v.traffic=true;if(!G.traffic.list.includes(v))G.traffic.list.push(v);if(v.driver){v.driver.off=true;v.driver.chase=null}}}}
-let prT=0;export function dispatch(){const H=G.heat,S=G.spawner;if(S&&G.time>prT){prT=G.time+1;prune()}if(H.lvl<1||G.inside||G.noDispatch||!S?.on||W.q||G.time<W.nextT)return;W.nextT=G.time+GAP[H.lvl]*rand(.85,1.25);const l=S.units.filter(v=>!v.dead&&!v.gone);if(l.length>=MAXU[H.lvl]||H.lvl<2&&W.sent>0)return;
+let prT=0;export function dispatch(){const H=G.heat,S=G.spawner;if(S&&G.time>prT){prT=G.time+1;prune()}if(H.lvl<1||G.inside||G.noDispatch||!S?.on||W.q||G.time<W.nextT)return;const T=levelTier(H.lvl);W.nextT=G.time+gap(T,Math.random());const l=S.units.filter(v=>!v.dead&&!v.gone);if(l.length>=need()){W.nextT=Math.min(W.nextT,G.time+4);return}if(T===1&&W.sent>0||W.sent>=[0,1,3,7,14,99][T])return;
   const men=G.npcs.reduce((a,n)=>a+(n.heatUnit&&!n.dead?1:0),0);if(men>=Math.max(6,G.engine.q.npc*.55))return;
+  // patrols that were in the street already count: a murder brings a handful of officers, not a regiment
+  if(!W.mission&&T<5){let on=0;for(const n of G.npcs)if(n.tac&&!n.dead&&!n.out&&!n.wnd&&!n.keep&&(n.heatUnit||di(n.ch.pos,W.place)<80))on++;if(on>=[0,3,5,8,11][T]){W.nextT=G.time+5;return}}
   // whoever is already driving about nearby goes first
   if(H.lvl<4){let b=null,bd=230;for(const v of G.traffic.list)if(v.patrol&&!v.unit&&!v.dead&&v.auto&&!v.convoy&&!v.out){const d=di(v.pos,W.place);if(d<bd){bd=d;b=v}}if(b){S.muster(b);W.sent++;return}}
   let c=CREW[H.lvl];if(c.v==='tank'&&(H.v<6.1||G.vehicles.some(v=>v.id==='tank'&&!v.dead)||Math.random()<.5))c=CREW[5];if(H.lvl>=4&&l.length%2)c=CREW[3];if(spawnUnit(c,W.place))W.sent++;else W.nextT=G.time+3}

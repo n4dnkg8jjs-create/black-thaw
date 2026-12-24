@@ -3,9 +3,9 @@
 import * as THREE from 'three';
 import {G} from '../core/game.js';import {clamp,rand} from '../core/util.js';import * as L from '../world/layout.js';
 import {GR} from '../core/physics.js';import {W,reset} from './state.js';import {E,env,sig,ppos,look,words,blank,sum,armed,B,sees,note,match,bare} from './look.js';import {crime,report,raise,level,tickWitnesses,tickCalls,clearWitnesses,witness,told,confirm,radio} from './report.js';
-import {off,sense,step,tickChallenge,attacked,heard,hold,restrain,challenge,engage,duty,free,force,contact,ask,arrest,surrendered} from './police.js';import {dispatch,unit,crew,landed,go} from './units.js';import {shout} from './act.js';import {torches} from './torch.js';
+import {off,sense,step,tickChallenge,attacked,heard,hold,restrain,challenge,engage,duty,free,force,contact,ask,arrest,surrendered} from './police.js';import {dispatch,unit,crew,landed,go} from './units.js';import {shout} from './act.js';import {torches} from './torch.js';import {initSquad,tick as squadTick} from './squad.js';import {initGoodwill} from './goodwill.js';import {levelTier,tierLabel} from './ladder.js';import {need} from './units.js';
 const DECAY=[0,18,26,40,55,75,95],LOOK=[0,34,45,65,85,110,140]; // seconds without a trace before a level starts to fall; seconds they look round the place itself
-const info={state:'clear',eta:0,etaMax:0,desc:null,known:null,warn:null,calls:W.calls,units:[]},wn={t:0,max:1,text:'',n:1,of:2,npc:null};let units=[],ci=0;
+const info={state:'clear',eta:0,etaMax:0,desc:null,known:null,warn:null,calls:W.calls,units:[]},wn={t:0,max:1,text:'',n:1,of:2,npc:null};info.response={tier:0,units:0,label:''};let units=[],ci=0;
 export function initLaw(){if(G.law?.crime)return G.law;const H=G.heat;
   const A={W,info:()=>info,desc:null,zones:zones(),crime,report,confirm,told,witness,attacked,heard,sense,step,hold,restrain,challenge,engage,duty,free,force,unit,crew,landed,go,look,sig,ask,arrest,contact,surrendered,radio,note,blank,words,E,
     // what this officer has seen of the player just now
@@ -20,17 +20,24 @@ export function initLaw(){if(G.law?.crime)return G.law;const H=G.heat;
     sighting(p,o={}){if(H.lvl<1||W.q||W.ch||G.time-W.contactT<3)return false;const e=o.err??9,a=rand(0,6.28),r=Math.sqrt(Math.random())*e;W.place.set(p.x+Math.sin(a)*r,p.y||0,p.z+Math.cos(a)*r);H.last.copy(W.place);H.lost=Math.min(H.lost,2.5);W.contactT=G.time-3;W.dir=null;W.search=null;W.known.r=e+12;W.nextT=Math.min(W.nextT,G.time+4);let b=null,bd=26;for(const n of off)if(!n.vehicle&&n.d<bd){bd=n.d;b=n}if(b)b.say('radio');return true},
     // missions and rooms raise and drop the level directly: J.A.Y. was told, and knows who it is after
     set(v,p){const o=H.lvl;if(v<=0)return A.clear();if(o===0)start();W.mission=v>=2&&!!G.runner?.m;level(v);if(v>=2){W.violent=true;if(W.mission)force(2);describe(.8)}const q=p||ppos();W.place.copy(q);H.last.copy(q);H.lost=0;W.known.r=16;W.nextT=Math.min(W.nextT,G.time+1.5);W.contactT=G.time-3;W.sig=sig()},
-    add(n,p,min=0){if(G.rules?.noHeat||G.cine)return;if(H.lvl===0)start();if(p){W.place.copy(p);H.last.copy(p)}H.lost=0;level(Math.max(H.v+n,min));if(H.lvl>=2){W.violent=true;describe(.55)}if(H.lvl>0)W.nextT=Math.min(W.nextT,G.time+rand(4,7))},
-    clear(){const o=H.lvl;for(const n of off)if(n.state==='law')free(n);clearWitnesses();const c=W.cleared,ct=W.clearT;reset();W.cleared=c;W.clearT=ct;info.calls=W.calls;H.lost=0;H.cool=0;H.seen=0;B.v*=.5;for(const n of G.npcs){n.wit=null;if(n.jay&&!n.keep){n.rec=null;n.told=0;n.alert=Math.min(n.alert,.3);if(n.tac&&n.state==='combat'){n.state=n.heatUnit?'life':n.o.state||'life';n.cover=null;n.duck=false}}}level(0);if(o)G.bus.emit('lost',o)}};
-  A.reset=A.clear;const start=()=>{W.t0=G.time;W.sent=W.onScene=W.overT=0;W.warned=0};
+    add(n,p,min=0,now){if(G.rules?.noHeat||G.cine)return;
+      // nobody is at the door the moment a till is emptied: somebody has to find a telephone first
+      if(H.lvl===0&&!now&&!W.mission&&!G.runner?.m){const q=p?p.clone?.()||new THREE.Vector3(p.x,0,p.z):ppos().clone(),l=W.late;if(l){l.n+=n;l.min=Math.max(l.min,min)}else W.late={n,p:q,min,t:G.time+rand(13,24)};return}if(H.lvl===0)start();if(p){W.place.copy(p);H.last.copy(p)}H.lost=0;level(Math.max(H.v+n,min));if(H.lvl>=2){W.violent=true;describe(.55)}if(H.lvl>0)W.nextT=Math.min(W.nextT,G.time+rand(4,7))},
+    clear(){const o=H.lvl;for(const n of off)if(n.state==='law')free(n);clearWitnesses();const c=W.cleared,ct=W.clearT;reset();W.late=null;W.cleared=c;W.clearT=ct;info.calls=W.calls;H.lost=0;H.cool=0;H.seen=0;B.v*=.5;for(const n of G.npcs){n.wit=null;if(n.jay&&!n.keep){n.rec=null;n.told=0;n.alert=Math.min(n.alert,.3);if(n.tac&&n.state==='combat'){n.state=n.heatUnit?'life':n.o.state||'life';n.cover=null;n.duck=false}}}level(0);if(o)G.bus.emit('lost',o)}};
+  // after a death or a loaded save nothing of the old case is left: calls on the line, cars on the way, the place, the description, cordons, lines waiting on the radio
+  A.reset=()=>{A.clear();W.ch=W.q=W.grab=W.inc=W.search=W.dir=null;W.cleared=null;W.clearT=-99;W.silent.length=0;W.calls.length=0;W.nextT=1e9;W.contactT=W.forceT=W.killT=W.chT=W.spT=W.shotT=W.foughtT=W.holdT=W.rT=-99;W.pts=0;W.known={place:null,x:0,z:0,r:20};W.place.set(0,0,0);H.last.set(0,0,0);H.susp=0;W.downs=0;W.lad=null;W.mission=false;W.late=null;B.v=0;G.team?.clear?.();G.siege?.clear?.();
+    const U=G.spawner?.units;if(U){for(const v of U){v.unit=v.siren=v.empty=v.landed=false;v.to=null;v.see=0;v.eta=0;if(v.driver)v.driver.chase=null}U.length=0}
+    for(const n of G.npcs){n.law=n.rec=n.wit=null;n.alert=n.sees=0;n.role=null;if(n.gst&&!n.dead)n.gst=null}off.length=0;for(const l of G.search?.lights||[])if(l.law){l.law=false;G.search.aim?.(l.id,null)}G.squad?.reset?.();ft=ct=fd=0;info.warn=info.desc=info.known=null;info.state='clear';info.eta=info.etaMax=0;info.units.length=0;G.audio.bed('siren',null,.25);G.bus.emit('lawReset')};const start=()=>{W.t0=G.time;W.asked=W.small=0;W.sent=W.onScene=W.overT=0;W.warned=0};
   // they already know the look
   const describe=c=>{const D=W.desc,l=look();if(l.car){D.cv=l.car;D.vc=Math.max(D.vc,c);D.car??='car'}else{D.coat=l.coat;D.cc=Math.max(D.cc,c);if(l.face&&l.face!=='helmet'){D.face=l.face;D.fc=Math.max(D.fc,c)}}sum(D)};
-  A.describe=describe;G.law=A;G.bus.on('outfit',()=>{B.v=0});G.bus.on('playerDead',()=>{W.ch=null;W.q=null});
+  A.describe=describe;G.law=A;initSquad();initGoodwill();G.bus.on('outfit',()=>{B.v=0});G.bus.on('playerDead',()=>{W.ch=null;W.q=null});
   G.bus.on('warning',()=>G.audio.play('radio_on',{vol:.25}));return A}
 function zones(){const o=[];for(const z of G.heat?.ZONES||[]){const p=L.POI[z[0]];if(p)o.push({id:z[0],x:p.x,z:p.z,r:z[1],tags:z[2],name:p.label||p.name||z[0]})}return o}
-let ft=0,ct=0;
+let ft=0,ct=0,cy=0;const A0=()=>G.law,H0=()=>G.heat;
+// a body over the shoulder is noticed by everybody who can see it
+const carrying=dt=>{const p=G.player;if(!p.carrying||G.inside){cy=1;return}if((cy-=dt)<0){cy=2.2;crime('body',p.ch.pos,{r:0})}};
 export function updateLaw(dt){const H=G.heat,p=G.player;if(!H||!G.law?.crime||!p)return;off.length=0;for(const n of G.npcs)if(n.tac&&!n.dead&&!n.gone)off.push(n);env(dt);G.mask?.update?.(dt);if(!G.started){fill();return}
-  tickWitnesses(dt);tickCalls(dt);tickChallenge(dt);beams(dt);torches(dt);rounds(dt);
+  if(W.late&&G.time>W.late.t){const l=W.late;W.late=null;A0().add(l.n,l.p,Math.min(l.min,1.6),true);H0().lost=6}tickWitnesses(dt);tickCalls(dt);tickChallenge(dt);beams(dt);torches(dt);rounds(dt);squadTick(dt);carrying(dt);
   // which way the marks on the ground lead is found by officers with their own eyes (ai.js)
   if(W.mission&&!G.runner?.m)W.mission=false;if(H.lvl>0&&!W.q&&!W.ch){const on=G.time-W.contactT<1.2;if(!on)H.lost+=dt;H.seen=on?1:Math.max(0,H.seen-dt);const S=W.search;if(S){S.t+=dt;if(H.lost<1)W.search=null}
     if(W.force>0&&!W.mission&&H.lost>20)W.force=0;if(W.mission&&H.lost>30)W.force=0;
@@ -54,4 +61,5 @@ function fill(){const H=G.heat,I=info,U=G.spawner?.units||units;I.units.length=0
   let fight=false;for(const n of off)if(n.state==='combat'&&!n.dead){fight=true;break}for(const n of off)if(n.law?.k==='search'&&n.law.on||n.law?.k==='askw'){on=true;break}
   I.state=W.ch||W.q?'challenge':(fight||H.lost<2&&G.spawner.units.some(chasing))&&H.lvl>0?'combat':H.lvl>0?(on||W.onScene?'search':eta?'enroute':'reported'):W.calls.length?'reported':'clear';I.eta=eta;if(!eta)I.etaMax=0;else I.etaMax=Math.max(I.etaMax,eta);
   I.desc=W.desc.conf>.08?W.desc:null;G.law.desc=I.desc;if(H.lvl>0){const K=W.known;K.x=W.place.x;K.z=W.place.z;if(!K.place||(K.nt||0)<G.time){K.nt=G.time+1;K.place=L.district(K.x,K.z)}I.known=K}else I.known=null;
+  const R=I.response;R.tier=levelTier(H.lvl);R.units=I.units.length;R.label=tierLabel(R.tier);
   const C=W.ch;if(C&&!C.ok){wn.t=C.t;wn.max=C.max;wn.text=C.text;wn.n=C.k;wn.of=C.of;wn.npc=C.n;I.warn=wn}else I.warn=null;I.ok=!!C?.ok;I.calls=W.calls}

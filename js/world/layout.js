@@ -3,7 +3,10 @@ import {rng,fbm,smooth,clamp,lerp} from '../core/util.js';
 export const PITCH=84,ROAD=14,WALK=4,N=10,O=-420,HALF=960,CELL=6,SEA=432;
 export const lineAt=k=>O+PITCH*k, blockC=i=>O+PITCH*i+PITCH/2, CANAL=4; // N-S line 4 is the canal
 export const BLK=PITCH-ROAD, LOT=BLK-WALK*2;
-export function district(x,z){if(x<-434||x>434||z<-434)return'Outskirts';if(z>=lineAt(8))return'Harbour';const i=Math.floor((x-O)/PITCH),j=Math.floor((z-O)/PITCH);
+// six blocks of private houses east of the canal
+export const isHomes=(i,j)=>(i===4||i===5)&&j>=0&&j<=2;
+export function district(x,z){const D=rawDistrict(x,z);return D==='Research'&&isHomes(Math.floor((x-O)/PITCH),Math.floor((z-O)/PITCH))?'Northgate':D}
+function rawDistrict(x,z){if(x<-434||x>434||z<-434)return'Outskirts';if(z>=lineAt(8))return'Harbour';const i=Math.floor((x-O)/PITCH),j=Math.floor((z-O)/PITCH);
   if(j<=2)return i<=4?'Northgate':'Research';if(j===3&&i<=2)return'Northgate';if(i<=3)return'Old Town';if(i<=6)return'Centre';return'Foundry'}
 // ---------- outskirts roads (polylines) ----------
 export const ROADS=[
@@ -31,7 +34,11 @@ export function genHeight(x,z){
   if(z>SEA-2)return -9; if(Math.abs(x)<=434&&z>=-434){return Math.abs(x-lineAt(CANAL))<ROAD/2-.5&&z>-300?-5:0}
   let h=baseH(x,z);const[d,rh]=roadNear(x,z);h=lerp(rh,h,smooth(7,34,d));
   for(const[px,pz,r]of PADS){const e=Math.hypot(x-px,z-pz);if(e<r*2){const ph=roadNear(px,pz);h=lerp(ph[0]<30?ph[1]:baseH(px,pz),h,smooth(r,r*2,e))}}
-  return h}
+  return basin(x,z,h)}
+// the reservoir in the old quarry: a frozen lake six metres above the quarry floor, held by a dam on its western side
+export const RES={x:806,z:62,r:46,y:0,dam:{x:760,z0:16,z1:108}};
+function basin(x,z,h){const rx=x-RES.x,rz=z-RES.z,d=Math.hypot(rx,rz);if(d>150)return h;if(!RES.y)RES.y=roadNear(720,40)[1]+6;const Y=RES.y,a=Math.abs(rz);
+  const rim=Y+7*smooth(47,64,d)+(d-60>0?(d-60)*.10:0)+1.6*fbm(x*.05,z*.05,2)*smooth(48,60,d);let k=1-smooth(84,150,d);if(x<759)k*=smooth(728,757,x)*smooth(40,54,a);else if(d<50)k=1;return lerp(h,d<48?Y-.35:rim,k)}
 // Baked height grid (shared by the mesh, the collider and all gameplay queries)
 export const GN=HALF*2/CELL; export const HG=new Float32Array((GN+1)*(GN+1));
 export function bakeHeights(){for(let j=0;j<=GN;j++)for(let i=0;i<=GN;i++)HG[j*(GN+1)+i]=genHeight(-HALF+i*CELL,-HALF+j*CELL)}
@@ -40,8 +47,8 @@ export function heightAt(x,z){ // triangle-exact so nothing floats or sinks
   return f+g<=1?a+(b-a)*f+(c-a)*g:d+(c-d)*(1-f)+(b-d)*(1-g)}
 const inCity=(x,z)=>Math.abs(x)<434&&z>-434&&z<SEA;
 export function groundAt(x,z){ // walkable surface incl. sidewalks, bridges and piers
-  for(const p of PIERS)if(x>p.x0&&x<p.x1&&z>p.z0&&z<p.z1)return 0;
-  if(!inCity(x,z))return heightAt(x,z);
+  for(const p of PIERS)if(x>p.x0&&x<p.x1&&z>p.z0&&z<p.z1)return p.f?p.f(x):p.y??0;
+  if(!inCity(x,z)){const h=heightAt(x,z),d=RES.dam;if(RES.y&&h<RES.y+2){if(z>d.z0-2&&z<d.z1+2&&Math.abs(x-d.x)<2.2)return RES.y+2;if(h<RES.y&&x>d.x&&(x-RES.x)**2+(z-RES.z)**2<3600)return RES.y}return h}
   const lx=((x-O)%PITCH+PITCH)%PITCH,lz=((z-O)%PITCH+PITCH)%PITCH,onX=lx<ROAD/2||lx>PITCH-ROAD/2,onZ=lz<ROAD/2||lz>PITCH-ROAD/2;
   if(Math.abs(x-lineAt(CANAL))<ROAD/2)return onZ?0:-1.3;return onX||onZ?0:.15}
 // height of the drawn snow above groundAt, baked while the ground is built: feet, wheels and shadows stand on what you see
@@ -52,15 +59,22 @@ export const stampRows=rows=>{for(let r=0;r<rows.length;r++)for(let c=0;c<rows[r
 export function stampHill(x,y,z){const i=Math.round(x/RC)+RN/2,j=Math.round(z/RC)+RN/2;if(i<0||j<0||i>=RN||j>=RN)return;const q=j*RN+i,d=Math.min(255,(y-heightAt(x,z))*MMU);if(d>HILL[q])HILL[q]=d}
 const bil=(A,n,u,v)=>{const i=u|0,j=v|0;if(i<0||j<0||i>=n-1||j>=n-1)return 0;const f=u-i,g=v-j,q=j*n+i;return((A[q]*(1-f)+A[q+1]*f)*(1-g)+(A[q+n]*(1-f)+A[q+n+1]*f)*g)/MMU};
 export function footAt(x,z){const y=groundAt(x,z);if(Math.abs(x)<434&&z>-434&&z<600)return y+bil(SNOW,SN,(x+SH)/SC,(z+SH)/SC);return y+bil(HILL,RN,x/RC+RN/2,z/RC+RN/2)}
-export const PIERS=[{x0:-216,x1:-186,z0:428,z1:560},{x0:150,x1:186,z0:428,z1:600},{x0:-352,x1:-324,z0:428,z1:530},{x0:300,x1:330,z0:428,z1:560}];
+export const PIERS=[{x0:-216,x1:-186,z0:428,z1:560},{x0:150,x1:186,z0:428,z1:600},{x0:-352,x1:-324,z0:428,z1:530},{x0:300,x1:330,z0:428,z1:560},
+  // lower places at the water: the landing by the storm drain, and the floating jetties of the small-boat harbour
+  {id:'landing',x0:-71.4,x1:-62.6,z0:431.9,z1:435.4,y:-1.95},{id:'steps',x0:-62.6,x1:-59,z0:431.9,z1:433.7,f:x=>-1.95+1.95*Math.min(1,Math.max(0,(x+62.6)/3.6))},{id:'steptop',x0:-59,x1:-57.2,z0:431.9,z1:433.7,y:0},
+  {id:'jettyw',x0:-170,x1:-134,z0:434.4,z1:437.4,y:-1.75,float:1},{id:'jetty1',x0:-168,x1:-165.4,z0:437.4,z1:478,y:-1.75,float:1},{id:'jetty2',x0:-146,x1:-143.4,z0:437.4,z1:478,y:-1.75,float:1},
+  {id:'ramp',x0:-150,x1:-142,z0:432.7,z1:434.2,f:x=>-1.75+1.75*Math.min(1,Math.max(0,(x+150)/8))},{id:'ramptop',x0:-142,x1:-140,z0:431.9,z1:434.2,y:0},{id:'rampfoot',x0:-152,x1:-150,z0:432.7,z1:434.4,y:-1.75,float:1}];
+// the storm drain in the quay wall: centre of the opening, its size, and which way it faces
+export const DRAIN={x:-68.6,z:432,y:-1.95,w:1.6,h:1.78,yaw:0,deep:3.2};
+export const HATCH={x:-366,z:351.6};                                 // where the drain comes up, in the yard behind the fish market
 // ---------- landmarks ----------
 // special[key 'i,j'] = {name, b:[ [dx,dz,w,d,h,style,opts] ]}
 const S={};const sp=(i,j,name,b,extra={})=>S[i+','+j]={name,b,...extra};
-sp(0,9,'Fish market',[[0,-6,54,30,8,'shed']]);sp(1,9,'Cannery',[[-8,0,42,46,12,'ind'],[24,10,12,26,8,'ind']],{stacks:1});sp(2,9,'Old sheds',[[-16,-10,26,30,7,'shed'],[16,-10,26,30,7,'shed'],[0,20,56,12,6,'shed']]);
-sp(3,9,'Pier offices',[[-10,-14,34,20,10,'brick'],[18,8,18,26,7,'shed']]);sp(5,9,'Customs house',[[0,-8,50,28,15,'civic']]);sp(6,9,'Container yard',[],{yard:1});sp(7,9,'Crane dock',[[-20,-20,16,14,6,'shed']],{cranes:1});
+sp(0,9,'Fish market',[[0,-6,54,30,8,'shed']]);sp(1,9,'Cannery',[[-8,0,42,46,12,'ind'],[24,10,12,26,8,'ind']],{stacks:1});sp(2,9,'Old sheds',[[-16,-10,26,30,7,'shed'],[16,-13,26,24,7,'shed'],[0,20,56,12,6,'shed']]);
+sp(3,9,'Pier offices',[[-10,-14,34,20,10,'brick'],[18,8,18,26,7,'shed']]);sp(5,9,'Customs house',[[-9,-8,32,28,15,'civic']]);sp(6,9,'Container yard',[],{yard:1});sp(7,9,'Crane dock',[[-20,-20,16,14,6,'shed']],{cranes:1});
 sp(8,9,'Bonded stores',[[-15,0,26,56,11,'ind'],[16,0,26,56,11,'ind']]);sp(5,8,'Dock gate',[[-22,-18,12,18,5,'jay'],[18,10,24,36,10,'ind']],{gate:1});
 sp(1,5,'Market square',[],{square:1});sp(2,5,'St. Birgitta church',[],{church:1});sp(0,5,'Casino Norden',[[0,0,54,44,14,'grand']],{sign:'CASINO NORDEN'});sp(3,5,'Kungs Theatre',[[0,2,46,52,17,'grand']],{sign:'KUNGS TEATER'});sp(2,6,'Hotel Varn',[[0,0,56,32,24,'grand']],{sign:'HOTEL VARN'});
-sp(5,4,'Aldridge Plaza',[],{plaza:1});sp(5,3,'J.A.Y. Headquarters',[[0,0,40,40,74,'hq'],[-27.2,14,14,30,14,'jay'],[27.2,14,14,30,14,'jay']],{hq:1});sp(6,4,'J.A.Y. Political Embassy',[[0,-6,46,30,17,'embassy']],{embassy:1});
+sp(5,4,'Aldridge Plaza',[],{plaza:1});sp(5,3,'J.A.Y. Headquarters',[[0,0,40,40,74,'hq'],[-25.2,14,10.4,30,14,'jay'],[25.2,14,10.4,30,14,'jay']],{hq:1});sp(6,4,'J.A.Y. Political Embassy',[[0,-6,46,30,17,'embassy']],{embassy:1});
 sp(4,5,'Information Office',[[0,0,48,36,38,'glass']],{sign:'VARNHOLM TODAY'});sp(4,3,'Broadcast centre',[[-8,8,38,30,16,'glass']],{tower:1});sp(6,5,'Court',[[0,0,52,40,18,'civic']]);sp(5,5,'Riksbank',[[0,0,50,46,22,'civic']]);sp(4,6,'Police headquarters',[[0,0,52,38,26,'jay']]);sp(5,6,'Central metro',[[-14,14,26,20,30,'office'],[18,14,22,22,24,'office']],{metro:1});
 sp(8,5,'Varn Foundry',[[-6,0,44,56,18,'ind'],[24,-14,12,24,10,'ind']],{stacks:3});sp(9,5,'Rail yard north',[[20,0,12,40,7,'shed']],{rail:1});sp(9,6,'Rail yard south',[],{rail:1});sp(7,6,'Fuel depot A',[],{tanks:1});sp(9,7,'Fuel depot B',[],{tanks:1});sp(7,7,'Fuel depot C',[],{tanks:1});
 sp(8,6,'Vehicle depot',[[0,-14,58,26,9,'jay']],{motor:1});sp(7,5,"Tomas's garage",[[-10,0,34,34,7,'garage'],[22,-12,16,30,9,'brick']]);sp(8,7,'Scrapyard',[[-22,-22,14,12,5,'shed']],{scrap:1});sp(9,4,'Substation 1',[[-18,-18,18,14,6,'ind']],{sub:1});sp(8,4,'Substation 2',[[-18,-18,18,14,6,'ind']],{sub:1});
@@ -69,11 +83,11 @@ sp(6,1,'Marsh Laboratory',[[0,0,52,40,14,'lab']],{fence:1});sp(7,1,'Greenhouses'
 export const SPECIAL=S;
 export const BUILDINGS=[];   // {x,z,w,d,h,style,i,j,shop,sign,seed}
 const SIGNS=['Bageri','Apotek','Café Lind','Livs','Järnhandel','Optik','Skor','Bokhandel','Frisör','Kiosk','Foto','Elektro','Tobak','Krog 11','Blommor','Radio & TV','Cykel','Mode','Bank','Tandläkare'];
-export const SHOPS=[];
+export const SHOPS=[],PLOTS=[],DRIVES=[],YARDS=[],NAVWALL=[],NAVGATE=[],NAVLANE=[],DEAD=[[-394,-378,12,10],[-210,-144,11,9],[386,272,10,8]];                  // PLOTS: private gardens, DRIVES: cars on their driveways, YARDS: old town courtyards
 (function lots(){const R=rng(417);
   const styles={'Old Town':['brick','plaster','plaster2','brick2'],Centre:['office','glass','civic','office'],Foundry:['ind','brick','shed','ind'],Northgate:['panel','panel','plaster2'],Research:['lab','office','lab'],Harbour:['ind','shed','brick']};
   const hs={'Old Town':[11,19],Centre:[24,58],Foundry:[8,15],Northgate:[20,31],Research:[10,20],Harbour:[8,13]};
-  for(let j=0;j<N;j++)for(let i=0;i<N;i++){const cx=blockC(i),cz=blockC(j),s=S[i+','+j],D=district(cx,cz);
+  for(let j=0;j<N;j++)for(let i=0;i<N;i++){const cx=blockC(i),cz=blockC(j),s=S[i+','+j],D=rawDistrict(cx,cz),hm=isHomes(i,j),B0=BUILDINGS.length;
     if(s){for(const[dx,dz,w,d,h,style]of s.b)if(w)BUILDINGS.push({x:cx+dx,z:cz+dz,w,d,h,style,i,j,sign:s.sign,seed:R()*1e9|0,special:1});continue}
     const L=LOT;
     if(D==='Old Town'){ // perimeter blocks with a courtyard and one alley
@@ -81,12 +95,38 @@ export const SHOPS=[];
         BUILDINGS.push({x:cx+p[0],z:cz+p[1],w:p[2]-.02,d:p[3]-.02,h:lerp(...hs[D],R()),style:styles[D][R()*4|0],i,j,shop:R()<.6,sign:SIGNS[R()*SIGNS.length|0],side,seed:R()*1e9|0});u+=w}}}
     else if(D==='Northgate'){const v=R()<.5;for(const o of[-20,20]){const h=lerp(...hs[D],R());BUILDINGS.push({x:cx+(v?o:0),z:cz+(v?0:o),w:v?14:54,d:v?54:14,h,style:R()<.8?'panel':'plaster2',i,j,shop:R()<.25,sign:'Livs',side:v?2:0,seed:R()*1e9|0})}}
     else if(D==='Centre'){const n=R()<.35?1:2;for(let a=0;a<n;a++)for(let b=0;b<2;b++){const w=n===1?50:28,d=27;BUILDINGS.push({x:cx+(n===1?0:(a?15.5:-15.5)),z:cz+(b?15.5:-15.5),w,d,h:lerp(...hs[D],R()*R()+.1),style:styles[D][R()*4|0],i,j,shop:R()<.7,sign:SIGNS[R()*SIGNS.length|0],side:b?0:1,seed:R()*1e9|0})}}
-    else{const n=2+(R()*2|0);for(let a=0;a<n;a++){const w=LOT/n-5,d=lerp(34,54,R());BUILDINGS.push({x:cx-LOT/2+(a+.5)*LOT/n,z:cz+(R()-.5)*(LOT-d-6),w,d,h:lerp(...hs[D],R()),style:styles[D][R()*styles[D].length|0],i,j,side:0,seed:R()*1e9|0})}}}
-})();
+    else{const n=2+(R()*2|0);for(let a=0;a<n;a++){const w=LOT/n-5,d=lerp(34,54,R());BUILDINGS.push({x:cx-LOT/2+(a+.5)*LOT/n,z:cz+(R()-.5)*(LOT-d-6),w,d,h:lerp(...hs[D],R()),style:styles[D][R()*styles[D].length|0],i,j,side:0,seed:R()*1e9|0})}}
+    if(hm){BUILDINGS.length=B0;homes(i,j,cx,cz)}else if(D==='Old Town')yards(i,j,cx,cz,BUILDINGS.slice(B0))}
+  signs();
+  // the bonded warehouse beside the customs house, with a yard between them
+  BUILDINGS.push({x:61,z:370,w:14,d:28,h:9,style:'ind',i:5,j:9,seed:5417,special:1});
+  const at=(x,z)=>BUILDINGS.find(b=>Math.abs(b.x-x)<1.6&&Math.abs(b.z-z)<1.6);
+  // blocks whose stair doors look into the court; the block with the darkroom has a flat roof
+  at(-314,-294).side=2;at(-274,-294).side=3;at(-146,-294).style='panel';
+  // houses that missions name say so over the door
+  for(const b of BUILDINGS)if(b.sign==='Tobak')b.sign='Kiosk';
+  for(const[x,z,t]of[[-384.6,150.5,'Tvätteri'],[-300.6,150.5,'Krog 11'],[-300.6,-17.5,'Bageri'],[-300.6,234.5,'Saluhall'],[230.7,-46.1,'Vapen']]){const b=at(x,z);b.shop=true;b.sign=t}at(-118.3,150.5).shop=false;{const b=at(-216.6,-17.5);b.shop=false;b.sign='Bokhandel'}
+  // Klockgränd: no window looks at the old shelter door in the back lane
+  at(-132.1,134.6).blind=[3];at(-150.5,135).blind=[2]})();
+// ---- private houses: three a side, front gardens to the street, a lane between the back gardens ----
+function homes(i,j,cx,cz){const R=rng(9000+i*37+j*101),K=[['wood',9.4,8.2,4.1],['wood',9,9.6,5.9],['fine',10.4,8.6,6.1],['brick',14,8.4,3.3],['fine',11.2,9.8,5.7],['wood',10.6,8.4,4.2]];const row=[];
+  for(const s of[1,-1])for(let k=0;k<3;k++){const px=cx+(k-1)*20.6;if(i===5&&j===1&&s===1&&k>0){if(k===1)row.push({green:1});continue} // the green with the playground, and the corner shop
+      let t=Math.floor(R()*6);if(row.length&&row.at(-1).t===t)t=(t+1+(R()*4|0))%6;const[kind,w,d,h]=K[t],mir=R()<.5?1:-1,z=cz+s*(31-5.6-d/2),x=px-mir*(20.6/2-w/2-1.9),b={x,z,w,d,h:h+(R()-.5)*.3,style:'house',houseKind:kind,t,i,j,side:s>0?0:1,mir,s,seed:R()*1e9|0};BUILDINGS.push(b);const P={x:px,z:cz+s*15.5+s*1,w:20.6,s,b,mir,i,j,cx,cz,seed:R()*1e9|0,car:R()<.72};P.drive={x:px+mir*(20.6/2-2.6),z0:cz+s*31,z1:cz+s*(31-5.6-d*.8)};PLOTS.push(P);row.push(b);
+      if(P.car)DRIVES.push({id:`h${i},${j},${s},${k}`,x:P.drive.x,z:cz+s*(31-4.1),yaw:s>0?(R()<.6?Math.PI:0):(R()<.6?0:Math.PI),h:R(),i,j,s,u:0,ns:1})}
+  if(i===5&&j===1)BUILDINGS.push({x:cx+23.5,z:cz+22,w:13,d:11,h:4.4,style:'plaster2',i,j,shop:true,sign:'Livs',side:0,seed:777,small:1})}
+// ---- old town yards: a narrow way in from the south, two back houses, lanes round them ----
+function yards(i,j,cx,cz,bs){const south=bs.filter(b=>b.side===0).sort((a,b)=>a.x-b.x);if(south.length<2)return;const[a,b]=south,R=rng(5100+i*53+j*17);a.w-=1.3;a.x-=.65;b.w-=2.3;b.x+=1.15;const st=['brick','plaster','brick2','plaster2'];
+  const mk=(x0,x1,z0,z1,h,side)=>{const q={x:(x0+x1)/2,z:(z0+z1)/2,w:x1-x0,d:z1-z0,h,style:st[R()*4|0],i,j,side,seed:R()*1e9|0,yard:1};BUILDINGS.push(q);return q};
+  const y1=mk(cx-13.9,cx+1.7,cz+3,cz+14.2,8+R()*2.5,1),y2=mk(cx+5.4,cx+14.2,cz-5.5,cz+14.2,6.8+R()*3,3);YARDS.push({i,j,cx,cz,y1,y2,mouth:cx-15,north:bs.filter(b=>b.side===1),seed:R()*1e9|0})}
+// ---- named venues on chosen corners, so that each occurs in the right part of town ----
+function signs(){const set=(x,z,t,ok=()=>true)=>{let b=null,d=1e9;for(const q of BUILDINGS){if(!q.shop&&!(q.style!=='house'&&!q.special&&!q.yard)||q.venue||!ok(q))continue;const e=Math.hypot(q.x-x,q.z-z)+(q.shop?0:60);if(e<d){d=e;b=q}}if(b){b.shop=true;b.sign=t;b.venue=1}},old=b=>['Old Town','Centre'].includes(district(b.x,b.z))&&b.sign!=='Krog 11';
+  set(-190,30,'Gyllene Anden',old);set(-300,-60,'Trattoria Lucia',old);set(-130,110,'Konditori Stella',old);set(20,120,'Norrsken',old);set(-140,60,'Grill 24',old);set(-250,120,'Folkköket',old);
+  // two houses on the quay itself
+  for(const[x,z,w,d,h,style,sign,i,seed]of[[-141,401,18.4,13,8.4,'plaster2','Fiskekajen',3,4211],[64,401.4,16,12,7.9,'brick','Fyren',5,977]])BUILDINGS.push({x,z,w,d,h,style,i,j:9,shop:true,sign,venue:1,side:0,seed})}
 // ---------- POIs ----------
 const B=(i,j,dx=0,dz=37)=>[blockC(i)+dx,blockC(j)+dz];
-const roof=(i,j,n=0)=>{const b=BUILDINGS.filter(b=>b.i===i&&b.j===j)[n];return{x:b.x,z:b.z,y:b.h+.05,door:{x:b.x,z:b.z+b.d/2+1.4}}};
-const P={drain:[-84+10,418],shed_safe:B(2,9,0,3),pier:[-201,470],customs:B(5,9,0,10),cannery:B(1,9,15,14),container_yard:B(6,9,0,0),crane_dock:B(7,9,6,10),ship:[160,540],ferry:[-338,500],fishmarket:B(0,9,0,14),dock_gate:B(5,8,0,-30),
+const roof=(i,j,n=0)=>{const b=BUILDINGS.filter(b=>b.i===i&&b.j===j)[n];return{x:b.x,z:b.z,y:b.h+.05,roof:true,door:{x:b.x,z:b.z+b.d/2+1.4}}};
+const P={drain:[-68.6,433.6],drain_out:[HATCH.x,HATCH.z],shed_safe:[-199.1,388.6],pier:[-201,470],customs:B(5,9,0,10),cannery:B(1,9,15,14),container_yard:B(6,9,0,0),crane_dock:B(7,9,6,10),ship:[160,540],ferry:[-338,500],fishmarket:B(0,9,0,14),dock_gate:B(5,8,0,-30),
  church:B(2,5,0,26),square:B(1,5,0,0),casino:B(0,5,0,27),theatre:B(3,5,0,32),hotel:B(2,6,0,20),bar:B(1,6),launderette:B(0,6),clinic:B(3,6),bakery:B(1,4),phone_exchange:B(2,4),tram_stop:B(3,4,0,33),market:B(1,7),
  hq:B(5,3,0,26),embassy:B(6,4,0,20),embassy_back:B(6,4,28,-28),plaza:B(5,4,0,-16),monument:B(5,4,0,8),bridge_n:[-84,-84],bridge_s:[-84,168],newsroom:B(4,5,0,23),broadcast:B(4,3,-8,28),court:B(6,5,0,24),bank:B(5,5,0,27),metro_c:B(5,6,0,-14),police_hq:B(4,6,0,23),
  foundry:B(8,5,20,14),railyard:B(9,5,-6,10),fuel1:B(7,6,0,24),fuel2:B(9,7,0,24),fuel3:B(7,7,0,24),depot:B(8,6,0,10),garage:B(7,5,-10,22),substation1:B(9,4,6,10),substation2:B(8,4,6,10),viaduct:B(9,6,-6,0),scrapyard:B(8,7,4,8),gunsmith:B(7,4),
@@ -94,8 +134,37 @@ const P={drain:[-84+10,418],shed_safe:B(2,9,0,3),pier:[-201,470],customs:B(5,9,0
  lab:B(6,1,0,24),lab_back:B(6,1,0,-25),greenhouse:B(7,1,0,24),pumping_station:B(6,0,0,12),plant:B(7,0,-6,24),dome:B(8,1,0,-4),substation4:B(9,0,6,10),helipad:B(9,1,10,-10),barracks:B(8,2,0,18),
  crash_site:[-330,-790],farm:[-470,-560],radio1:[-160,-640],radio2:[300,-760],radio3:[-600,260],cabin:[-740,-190],quarry:[720,40],airfield:[520,-560],refuge:[-690,180],prison:[600,-300]};
 export const POI={};
-export function buildPOIs(){for(const k in P){const[x,z]=P[k];POI[k]={id:k,x,z,y:groundAt(x,z)}}for(const[k,i,j]of[['rooftop1',2,2],['rooftop2',3,1],['rooftop3',1,3]])POI[k]={id:k,...roof(i,j)};
-  for(const k in POI){const p=POI[k];if(p.door)continue;const s=S[Math.floor((p.x-O)/PITCH)+','+Math.floor((p.z-O)/PITCH)];p.name=s?.name}}
+// ---------- doors that missions use ----------
+// Jonas's net shed in the lane between the old sheds: front door u right of the middle, back door ub
+export const NETSHED={x:-200,z:385.2,w:6,d:4.6,h:2.4,u:.9,ub:1.2};
+// signal box at the rail yard, darkroom hut on the roof of the block at Skolgatan
+export const SIGNALBOX={x:353,z:62,w:4.6,d:7,h:5.6},DARKROOM={x:-149.6,z:-300,w:3.8,d:3.2,h:2.5};
+for(const o of[NETSHED,SIGNALBOX]){const a=o.x-o.w/2,b=o.x+o.w/2,c=o.z-o.d/2+.1,e=o.z+o.d/2-.3;for(let x=a+.3;x<=b-.2;x+=1.4)NAVWALL.push([x,c,x,e])}
+// doors that do not belong to a facade bay: {poi, x,z on the door leaf, y only when it is not the ground, yaw outwards, b}. buildings.js adds them to DOORS
+export const PLACE_DOORS=[];
+{const add=(poi,cx,cz,w,d,h,u,o=0,yaw=0,more={})=>{const f=yaw===Math.PI?-1:1,b={x:cx,z:cz,w,d,h,style:'hut',special:1,out:1,i:Math.floor((cx-O)/PITCH),j:Math.floor((cz-O)/PITCH),side:0};PLACE_DOORS.push({poi,x:cx+u*f,z:cz+(d/2+o)*f,yaw,b,shop:false,...more})},N=NETSHED,G0=SIGNALBOX,D=DARKROOM,lite=(poi,k,dx,dz,w,d,h)=>add(poi,P[k][0]+dx,P[k][1]+dz,w,d,h,w>4?-w*.22:0,.08);
+  add('shed_safe',N.x,N.z,N.w,N.d,N.h,N.u,.08);add('shed_back',N.x,N.z,N.w,N.d,N.h,-N.ub,.08,Math.PI);add('signal_box',G0.x,G0.z,G0.w,G0.d,G0.h,.9,.08);add('darkroom',D.x,D.z,D.w,D.d,D.h,0,.08,0,{y:'rooftop2'});
+  for(const k of['radio1','radio2','radio3'])lite(k,k,-5,-4,4,3.4,3.2);lite('farm','farm',-14,-10,11,8,3.2);lite('farm_barn','farm',14,-14,14,20,6);lite('cabin','cabin',2,-9,9,7,3.2);lite('refuge','refuge',-12,-9,14,8,3.2);lite('airfield_hut','airfield',4,-22,18,9,4);
+  add('airfield',P.airfield[0]-34,P.airfield[1]-24,26,20,9,-3.1,.36);add('prison',P.prison[0],P.prison[1]-34,54,16,12,0,.22);add('checkpoint_n',10.5,-428,4,5,3.4,0,.11);
+  add('church',P.church[0],53.5,16,28,9,0,.05);add('metro_c',blockC(5),blockC(6)-16,6.4,5.6,3,0,-5.15);add('metro_n',blockC(3),blockC(0)+8,6.4,5.6,3,0,-5.15);
+  add('dome',blockC(8),blockC(1)-10,40,40,14,0,.75);add('greenhouse',blockC(7),blockC(1)-4,14,40,5,0,0);
+  add('ship_hatch',193.6,512,10,26.8,6,4.06,0,0,{y:3});PLACE_DOORS.push({poi:'ship',x:184.9,z:526.5,yaw:Math.PI,shop:false,b:PLACE_DOORS.at(-1).b,open:1},{poi:'ferry',x:-353.1,z:494,yaw:Math.PI/2,y:.36,shop:false,b:{x:-359,z:488,w:12,d:52,h:6,style:'hut',special:1,out:1,i:0,j:9,side:2}});
+  PLACE_DOORS.push({poi:'drain',x:DRAIN.x,z:DRAIN.z,y:DRAIN.y,yaw:0,shop:false,open:1,b:PLACE_DOORS.at(-1).b},{poi:'drain_out',x:HATCH.x,z:HATCH.z,yaw:0,shop:false,open:1,b:PLACE_DOORS.at(-1).b})}
+// plain service doors set into the walls of ordinary buildings, between two windows: poi, point on the wall, side (0 z+, 1 z-, 2 x+, 3 x-), look
+export const WALL_DOORS=[['hideout',-139.9,133.4,3,'shelter'],['hideout_back',-157,111.87,3,'coal'],['hotel_back',-199.67,110,1,'kitchen'],['launderette_back',-381.53,144,1,'yard'],['exchange_back',-213.53,-24,1,'stair'],['hq_coal',11.6,-109.92,3,'coal'],['kennels',302.16,-237,1,'office'],['records',-16,132.18,2,'office'],['bank',67,49.52,2,'office'],['theatre',-103,55.92,2,'stage'],['lab_back',127.7,-314,1,'service'],['embassy_back',144.45,-63,1,'service'],['bonded',54,372.71,3,'store']];
+// which ordinary door of the town belongs to which mission place: poi, building centre
+export const MAIN_DOORS=[['customs',33,370],['cannery',-302,378],['depot',294,112],['hotel',-210,126],['casino',-378,42],['lab',126,-294],['clinic',-118.3,150.5],['launderette',-384.6,150.5],['plant',204,-378],['pumping_station',126,-386],['school',-378,-302],['market',-300.6,234.5],['newsroom',-42,42],['phone_exchange',-216.6,-17.5],['court',126,42],['bar',-300.6,150.5],['garage',200,42],['broadcast',-50,-118],['flat_safe',-210,-314],['hq',42,-126],['bakery',-300.6,-17.5],['gym',-126,-210],['barracks',294,-206],['gunsmith',230.7,-46.1],['embassy',126,-48],['police_hq',-42,126],['estate',-314,-294],['foundry',288,42],['theatre_front',-126,44]];
+// filled by buildings.js while it loads: every door with a poi
+export const POI_DOOR={};
+const NEWP=/^(hideout|hideout_back|shed_back|signal_box|darkroom|airfield_hut|hotel_back|launderette_back|exchange_back|hq_coal|kennels|records|bonded|ship_hatch|theatre_front)$/;
+export function buildPOIs(){for(const k in P){const[x,z]=P[k];POI[k]={id:k,x,z,y:groundAt(x,z)}}
+  // new places stand a step in front of their door
+  const front=(k,x,z,yaw,y)=>{const X=x+Math.sin(yaw)*1.05,Z=z+Math.cos(yaw)*1.05;if(!P[k])POI[k]={id:k,x:X,z:Z,y:typeof y==='number'?y:groundAt(X,Z)}};
+  for(const[k,x,z,s,t]of WALL_DOORS)front(k,x,z,[0,Math.PI,Math.PI/2,-Math.PI/2][s],t==='stair'?.51:undefined);for(const d of PLACE_DOORS)if(NEWP.test(d.poi)&&d.y!=='rooftop2')front(d.poi,d.x,d.z,d.yaw,d.y);
+  POI.dam={id:'dam',x:RES.dam.x,z:RES.z,y:RES.y+2,name:'Reservoir dam'};POI.res_ice={id:'res_ice',x:RES.x,z:RES.z,y:RES.y,name:'Reservoir'};for(const[k,i,j]of[['rooftop1',2,2],['rooftop2',3,1],['rooftop3',1,3]])POI[k]={id:k,...roof(i,j)};
+  {const d=PLACE_DOORS.find(d=>d.poi==='darkroom');d.y=POI.rooftop2.y;POI.darkroom={id:'darkroom',x:d.x,y:d.y,z:d.z+1.05,roof:true,name:'Darkroom'}}
+  for(const k in POI_DOOR){const d=POI_DOOR[k];if(!POI[k]&&NEWP.test(k))front(k,d.x,d.z,d.yaw,d.y);if(POI[k]&&!POI[k].door)POI[k].door={x:d.x,z:d.z,yaw:d.yaw,y:d.y??groundAt(d.x+Math.sin(d.yaw)*1.05,d.z+Math.cos(d.yaw)*1.05)}}
+  for(const k in POI){const p=POI[k];if(p.roof)continue;const s=S[Math.floor((p.x-O)/PITCH)+','+Math.floor((p.z-O)/PITCH)];p.name??=s?.name}}
 export const nearestWalk=(x,z)=>{ // closest point on a sidewalk ring
   const i=clamp(Math.floor((x-O)/PITCH),0,N-1),j=clamp(Math.floor((z-O)/PITCH),0,N-1),r=BLK/2-WALK/2,cx=blockC(i),cz=blockC(j),dx=clamp(x-cx,-r,r),dz=clamp(z-cz,-r,r);
   return Math.abs(dx)>Math.abs(dz)?[cx+Math.sign(dx)*r,cz+dz]:[cx+dx,cz+(Math.sign(dz)||1)*r]};

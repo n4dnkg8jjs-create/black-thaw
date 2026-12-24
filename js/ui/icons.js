@@ -1,4 +1,4 @@
-// The interface's own pictograms. One grid (24), one line (1.8), butt ends and square turns, like the cut-out signs on the quay.
+// The interface's own pictograms. One grid (24), one line (2.2), square ends and square turns, as if punched into tin.
 // 's' entries are stroked, 'f' entries are filled shapes; both take the colour of the text around them.
 const I={
  // places
@@ -36,7 +36,8 @@ const I={
  glove:{s:'M7 21v-6l-3-4 1.8-1.5L8 12V5h2.3v5V3.5h2.4V10 4h2.3v6.5V6h2.2v8L16 21ZM7 18h9.5'},
  hand:{f:'M7.6 21v-5.5L3.4 11 5 9.2 7.6 11.6V5.2h2V10h.8V3.2h2.2V10h.8V4h2.1v6.8h.8V6.3h2.1V14L18 21Z'},
  shoe:{s:'M3 8c1 1.5 4 1.5 5 0l5 5c2 1.5 8 1 8 4v2H3ZM3 16h18M10 10.5l-1.5 1.5M12 12.5 10.5 14'},
- foot:{f:'M8.5 9.5C5.5 10 5 14 6.5 16.5c1 1.8.500 5 3.5 5 2.8 0 2.8-3 2.8-5 0-2.6 1.5-7.5-4.3-7ZM7 7.8a1.8 1.8 0 1 0 0-3.6 1.8 1.8 0 0 0 0 3.6ZM10.7 7.2a1.35 1.35 0 1 0 0-2.7 1.35 1.35 0 0 0 0 2.7ZM13.5 8.3a1.2 1.2 0 1 0 0-2.4 1.2 1.2 0 0 0 0 2.4ZM15.5 10.3a1.05 1.05 0 1 0 0-2.1 1.05 1.05 0 0 0 0 2.1Z'},
+ foot:{f:'M8.5 9.5C5.5 10 5 14 6.5 16.5c1 1.8.5 5 3.5 5 2.8 0 2.8-3 2.8-5 0-2.6 1.5-7.5-4.3-7ZM7 7.8a1.8 1.8 0 1 0 0-3.6 1.8 1.8 0 0 0 0 3.6ZM10.7 7.2a1.35 1.35 0 1 0 0-2.7 1.35 1.35 0 0 0 0 2.7ZM13.5 8.3a1.2 1.2 0 1 0 0-2.4 1.2 1.2 0 0 0 0 2.4ZM15.5 10.3a1.05 1.05 0 1 0 0-2.1 1.05 1.05 0 0 0 0 2.1Z'},
+ trail:{s:'M6 3v5M6 11v1.5M14 6v5M14 14v1.5M9 15v3.5M9 21v.5M18 12v5M18 20v1'},
  kick:{s:'M4 4l5 4 1 6 7 2M9 8l5-3 3 2M17 16l4-2M18 18.5l3 .5M3 21h9'},
  stomp:{s:'M9 3v8l-2 3h10l-3-3M4 18h2M18 18h2M12 17v4M7.5 20l1.5-1.5M16.5 20 15 18.5'},
  trail:{s:'M7 21c0-2 2-2 2-4s-3-2-3-4 3-2 3-4M15 18c0-2 2-2 2-4s-3-2-3-4 3-2 3-4'},
@@ -67,10 +68,36 @@ const I={
  nokill:{s:'M8 19v2h8v-2l3-3V9a7 7 0 0 0-14 0v7ZM9 11h1.5M13.5 11H15M12 14v1.5'},
  noradio:{s:'M4 9h16v11H4ZM7 9l9-6M7 13h4M7 16.5h4'},
  unarmed:{s:'M3 8h17v4h-7l-1 3H9.5L8 20H4.5L6 12H3Z'},
+ // what an agent carries
+ armour:{s:'M8 3 4.5 5.5v6L6 13v8h12v-8l1.5-1.5v-6L16 3v3a4 4 0 0 1-8 0ZM9 13h6v4.5H9Z'},
+ helmet:{s:'M4 15V11a8 8 0 0 1 16 0v4ZM4 15h16M8 15v3h8v-3'},
+ plate:{s:'M7 4h10l2 3v13H5V7ZM9 11h6v5H9Z'},
+ camera:{s:'M3 7h5l1.5-3h5L16 7h5v12H3ZM12 9.5a3.5 3.5 0 1 0 .01 0'},
+ bug:{s:'M8 14h8v6H8ZM12 14V9M8.5 9.5a5 5 0 0 1 7 0M5.5 6.5a9 9 0 0 1 13 0'},
+ tracker:{s:'M12 9.5a2.5 2.5 0 1 0 .01 0M12 2v4M12 18v4M2 12h4M18 12h4M12 5a7 7 0 1 0 .01 0'},
+ charge:{s:'M4 9h13v11H4ZM8 9v11M13 9v11M10.5 9V5.5H16L18 3M20 5l1.5 1M20 1.5 21 0'},
+ pick:{s:'M3 4h8v4H3ZM11 6h9v3M4 15h13l3-2.5M4 12.5v5M8 15v5'},
+ supp:{s:'M2 9h13v6H2ZM15 11h6v2h-6M5 9v6M8 9v6M11 9v6'},
+ brief:{s:'M5 3h11l3 3v15H5ZM8 8h5M8 12h8M8 15.5h8M15 3v4h4'},
+ id:{s:'M3 5h18v14H3ZM8.5 9a2 2 0 1 0 .01 0M5.5 16c0-3.5 6-3.5 6 0M14 9.5h4.5M14 13h4.5'},
+ nade:{s:'M9 6h5V3H9ZM14 4h4v5M8 8h7l2.5 3v6L15 21H8l-2.5-4v-6ZM5.5 14h12'},
+ hearts:{s:'M8 7a5.5 5.5 0 1 0 .01 0M16 7a5.5 5.5 0 1 0 .01 0'},
+ kit:{s:'M3 8h18v12H3ZM8 8V4h8v4M3 13h18M12 11.5v3'},
+ bag:{s:'M5 8h14l1 13H4ZM8.5 8V6a3.5 3.5 0 0 1 7 0v2'},
+ bullet:{s:'M8 21V10c0-3 2-5 4-7 2 2 4 4 4 7v11ZM8 17h8'},
+ knife:{s:'M3 21l5-5M6.5 13.5l4 4L21 6V3h-3Z'},
+ set:{s:'M4 6h9M17 6h3M15 3.5v5M4 12h3M11 12h9M9 9.5v5M4 18h9M17 18h3M15 15.5v5'},
+ book:{s:'M4 4h7l1 1.5L13 4h7v15h-7l-1 1.5L11 19H4ZM12 5.5v15'},
+ fuel:{s:'M5 21V3h9v18ZM3 21h13M8 6.5h3v4H8M14 11h3v6h3V8l-3-3'},
+ beam:{s:'M3 5h6c4 0 6 3.5 6 7s-2 7-6 7H3ZM18 7h4M18 12h4M18 17h4'},
+ siren:{s:'M6 18v-6a6 6 0 0 1 12 0v6M3 18h18v3H3ZM12 2v2M4 5l1.5 1.5M20 5l-1.5 1.5'},
+ slow:{s:'M12 3a9 9 0 1 0 .01 0M12 7v5M8 16h8'},
+ move:{s:'M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3'},
+ spool:{s:'M6 4h12v4H6ZM6 16h12v4H6ZM8 8v8h8V8M8 11h8M8 13.5h8'},
 };
-const ban='<path d="M3 21 21 3" stroke-width="4" class="ic-g"/><path d="M4 20 20 4"/>';
+const ban='<path d="M3 21 21 3" stroke-width="4.6" class="ic-g"/><path d="M4 20 20 4"/>';
 export const ICONS=Object.keys(I);
 export function icon(k,o={}){const i=I[k]||I.sight,n=o.size?` width="${o.size}" height="${o.size}"`:'';return `<svg class="ic${o.cls?' '+o.cls:''}" viewBox="0 0 24 24"${n} aria-hidden="true">${i.f?`<path class="ic-f" d="${i.f}"/>`:''}${i.s?`<path d="${i.s}"${i.d?' stroke-linecap="round" stroke-width="2.4"':''}/>`:''}${i.k?`<path class="ic-k" d="${i.k}"/>`:''}${o.no?ban:''}</svg>`}
 // the same shapes for canvas work (map pins)
 const P={};export function iconPaths(k){return P[k]??=(i=>({f:i.f&&new Path2D(i.f),s:i.s&&new Path2D(i.s),k:i.k&&new Path2D(i.k),dot:!!i.d}))(I[k]||I.sight)}
-export function drawIcon(g,k,x,y,size,col,back){const p=iconPaths(k);g.save();g.translate(x-size/2,y-size/2);g.scale(size/24,size/24);g.lineWidth=1.9;g.lineCap=p.dot?'round':'butt';g.lineJoin='miter';g.strokeStyle=g.fillStyle=col;if(p.f)g.fill(p.f);if(p.s)g.stroke(p.s);if(p.k){g.strokeStyle=back||'#fff';g.lineWidth=2.4;g.stroke(p.k)}g.restore()}
+export function drawIcon(g,k,x,y,size,col,back){const p=iconPaths(k);g.save();g.translate(x-size/2,y-size/2);g.scale(size/24,size/24);g.lineWidth=2.2;g.lineCap=p.dot?'round':'butt';g.lineJoin='miter';g.strokeStyle=g.fillStyle=col;if(p.f)g.fill(p.f);if(p.s)g.stroke(p.s);if(p.k){g.strokeStyle=back||'#fff';g.lineWidth=2.4;g.stroke(p.k)}g.restore()}

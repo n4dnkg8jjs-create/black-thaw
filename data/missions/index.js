@@ -7,11 +7,11 @@ import act5 from './act5.js';
 import side from './side.js';
 
 export const ACTS = {
-  1: { title: 'Entry', target: 'Col. Karen Holt', summary: 'Find out what happened to the delegation.' },
-  2: { title: 'Neutraliser', target: 'Dr. Stephen Marsh', summary: 'Stop the weapon called Winterline from being made.' },
-  3: { title: 'Custody', target: 'Maj. Gen. Paul Renner', summary: 'Get the delegates out from under the Embassy.' },
+  1: { title: 'Slack Water', target: 'Col. Karen Holt', summary: 'Find out what happened to the seven delegates.' },
+  2: { title: 'White Badge', target: 'Dr. Stephen Marsh', summary: 'Find out what Winterline is, and what it would cost them to start again.' },
+  3: { title: 'Custody', target: 'Maj. Gen. Paul Renner', summary: 'Get the delegates out from under the Embassy. Get Misha out from under the Press.' },
   4: { title: 'Signal', target: 'Claire Novak', summary: 'Find who sold the delegation, and tell the city.' },
-  5: { title: 'Winterline', target: 'Cmdr. Thomas Aldridge', summary: 'Stop the flight, and decide what comes after.' },
+  5: { title: 'Black Thaw', target: 'Cmdr. Thomas Aldridge', summary: 'One dark night, one airfield, and forty drums that nobody has signed for.' },
 };
 export const MAIN = [...act1, ...act2, ...act3, ...act4, ...act5];
 export const SIDE = side;

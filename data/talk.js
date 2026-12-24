@@ -53,6 +53,40 @@ export const THREADS = [
       { id: 'man', l: 'A man fell in front of the tram. I held him.', skill: 'charisma', d: 5, fact: { blood: 'other' }, say: [['Elias', 'A man went down in front of the tram. I held him until they came. I don\'t know if he lived.']], ok: [['Officer', 'Sit down somewhere. You\'re shaking.']], no: [['Officer', 'Which tram? Which stop? Who came?']] },
       { id: 'run', l: '(Run)', end: 'run' } ] },
 
+  // ---------------- things that have happened since ----------------
+  { id: 'crates', stage: 'papers', ask: [
+      [['Officer', 'Port authority, it says. Stock clerk.'], ['Officer', 'And what does a stock clerk do on my street?']] ],
+    a: [
+      { id: 'crates', l: 'I count crates. Badly, it seems.', skill: 'charisma', d: 3, fact: { job: 'clerk' }, plus: { out: 'dock' }, say: [['Elias', 'I count crates. This morning there was one too few. So now I\'m walking, in case it\'s gone out for bread.']], ok: [['Officer', 'It\'ll be in our canteen. Don\'t tell them I said so.']], no: [['Officer', 'Very good. Now say it again without the joke.']] },
+      { id: 'nils', l: 'Ask Nils Oren. He signs my hours.', if: { done: 'm02' }, skill: 'deceit', d: 2, m: .12, fact: { job: 'clerk' }, say: [['Elias', 'Ask Nils Oren, pier two. He signs my hours, and he takes one off for walking about.']], ok: [['Officer', 'Oren. He once threw a sergeant in the harbour. Did you know that? By accident.']], no: [['Officer', 'Oren would sign for his cat.']] },
+      { id: 'boring', l: 'Tell him about stocktaking. All of it.', skill: 'nerve', d: 4, fact: { job: 'clerk' }, say: [['Elias', 'It\'s the second-quarter carry-over. If the opening count is wrong, then the closing count is also wrong, but by a different amount, and then there\'s a form.']], ok: [['Officer', 'Stop. Stop. Go away.']], no: [['Officer', 'My wife does stocktaking. It\'s the first quarter that\'s carried.']] } ] },
+  { id: 'brother', stage: 'stop', if: { done: 'm25' }, ask: [
+      [['Officer', 'They\'ve got the Kessel man. Did you see? My brother was on that bridge.'], ['Officer', 'What would you do with him?']] ],
+    a: [
+      { id: 'ask', l: 'I\'d ask him who told him to.', skill: 'nerve', d: 4, say: [['Elias', 'I\'d ask him who told him to.']], ok: [['Officer', '...Nobody\'s asked that. I haven\'t heard one person ask that.'], ['Officer', 'Go home.']], no: [['Officer', 'I don\'t care who told him to.']] },
+      { id: 'name', l: 'What was your brother\'s name?', skill: 'charisma', d: 3, say: [['Elias', 'What was his name? Your brother.']], ok: [['Officer', 'Henrik. He was going to do my gutters. ...All right. Off you go.']], no: [['Officer', 'You don\'t get to have his name.']] },
+      { id: 'hang', l: 'What everybody would.', skill: 'deceit', d: 3, say: [['Elias', 'What everybody would.']], ok: [['Officer', 'Yes. Well. It won\'t mend the gutters.']], no: [['Officer', 'You said that very quietly.']] } ] },
+  { id: 'poster', stage: 'face', if: { done: 'm31' }, ask: [
+      [['Officer', 'Stand next to that. The poster. Now turn your head, like he does.'], ['Officer', 'Hm.']] ],
+    a: [
+      { id: 'ugly', l: 'He\'s got better hair.', skill: 'charisma', d: 4, say: [['Elias', 'He\'s got better hair. I\'d be flattered, only my wife laughed.']], ok: [['Officer', 'He has, too. Everybody looks like that man if you\'re cold enough.']], no: [['Officer', 'Hair grows. Chin up.']] },
+      { id: 'reward', l: 'If it was me I\'d want the reward.', skill: 'nerve', d: 4, say: [['Elias', 'A thousand crowns, it says. For that I\'d hand myself in.']], ok: [['Officer', 'It\'s before tax. Go on.']], no: [['Officer', 'I could do with twenty thousand.']] },
+      { id: 'vik', l: 'I\'m the button man. Ask anyone.', if: { done: 's17' }, skill: 'deceit', d: 2, m: .12, fact: { job: 'buttons' }, say: [['Elias', 'I\'m Vik. I sell buttons. Your lot put my hands on a stove. Do you want to see them?']], ok: [['Officer', 'No. No, I heard about that. Sorry. Go on.']], no: [['Officer', 'Vik left town. I read it this morning.']] },
+      { id: 'hit', l: '(Hit him)', end: 'attack' } ] },
+  { id: 'stove', stage: 'gloves', ask: [
+      [['Officer', 'We\'ve got a stove in the guardroom.'], ['Officer', 'You put your hands on it. If you scream, you can go home. That\'s how they want it done now.']] ],
+    a: [
+      { id: 'who', l: 'How many has it found?', skill: 'nerve', d: 4, say: [['Elias', 'How many has it found? Your stove.']], ok: [['Officer', 'None. It\'s... none. Fourteen people and none.'], ['Officer', 'Keep them on. I didn\'t see you.']], no: [['Officer', 'You could be the first.']] },
+      { id: 'you', l: 'Does it have to be you who does it?', skill: 'charisma', d: 4, say: [['Elias', 'Does it have to be you who does it?']], ok: [['Officer', 'I drew it. We draw matches.'], ['Officer', 'I\'ll say I couldn\'t find anybody. Go on. Before I change my mind.']], no: [['Officer', 'It\'s me today and it\'s you today. Gloves.']] },
+      { id: 'burnt', l: 'Mine are burnt already. From last week.', skill: 'deceit', d: 5, fact: { hands: 'burn' }, say: [['Elias', 'I\'ve done it. Last week, Foundry district. They told me I\'d only have to do it once.']], ok: [['Officer', 'You should have a slip for that. Never mind. I\'m not doing it twice to anybody.']], no: [['Officer', 'Then there\'s a slip. Everybody gets a slip.']] },
+      { id: 'show', l: '(Take the gloves off)', end: 'show' } ] },
+  { id: 'water', stage: 'stop', if: { done: 'm17' }, ask: [
+      [['Officer', 'What have you got in the bottle?'], ['Officer', 'We\'re to ask everyone with a bottle.']] ],
+    a: [
+      { id: 'boil', l: 'Water. Boiled. Are you boiling yours?', skill: 'charisma', d: 3, say: [['Elias', 'Water. I boil it first. Aren\'t you boiling yours?']], ok: [['Officer', 'They said we didn\'t have to. ...Should I?'], ['Elias', 'I would.']], no: [['Officer', 'It\'s an offence to say the water\'s bad.']] },
+      { id: 'drink', l: '(Drink some, and offer him the rest)', skill: 'nerve', d: 3, say: [['Elias', 'Here. Have some. It\'s only cold.']], ok: [['Officer', 'No. Thanks. No. I believe you.']], no: [['Officer', 'Pour it out. Let me see it run.']] },
+      { id: 'gran', l: 'It\'s for my neighbour. She can\'t do the stairs.', skill: 'deceit', d: 3, fact: { street: 'tallow' }, say: [['Elias', 'It\'s for my neighbour. She can\'t do the stairs, and the pipe\'s frozen.']], ok: [['Officer', 'Mind you don\'t slip with it, then.']], no: [['Officer', 'Which neighbour? What floor?']] } ] },
+
   // ---------------- papers ----------------
   { id: 'stamp', stage: 'papers', ask: [
       [['Officer', 'Papers.'], ['Officer', 'This stamp is from October. They changed it in November.']],
@@ -175,7 +209,8 @@ export const THREADS = [
     a: [
       { id: 'friend', l: 'She does. (Look at the woman by the door)', if: { sympathetic: 1 }, skill: 'charisma', d: 2, m: .1, say: [['Elias', 'She does.']], ok: [['Citizen', 'He\'s my cousin. He\'s staying with me. I told the caretaker.'], ['Officer', 'Then keep him off the stairs.']], no: [['Citizen', 'I\'ve never seen him before. I\'m sorry.']] },
       { id: 'agnes', l: 'Ask Agnes at the launderette.', if: { done: 's01' }, skill: 'charisma', d: 2, m: .1, say: [['Elias', 'Ask Agnes at the launderette. She\'s seventy-four, and she does your shirts.']], ok: [['Officer', 'Agnes. She does. All right, that\'s that.']], no: [['Officer', 'Agnes would say she knew the devil.']] },
-      { id: 'karin', l: 'I carry coal for Karin and the little girl.', if: { ally: 'karin' }, skill: 'charisma', d: 2, m: .1, fact: { street: 'karin' }, say: [['Elias', 'I carry coal up for Karin. Third floor, the little girl with the fever. Knock, if you like.']], ok: [['Officer', 'I\'m not knocking at a fever. On your way.']], no: [['Officer', 'Karin moved out a week ago.']] },
+      { id: 'hedda', l: 'I carry water up for Hedda, on the roof.', if: { done: 's18' }, skill: 'charisma', d: 2, m: .1, fact: { street: 'hedda' }, say: [['Elias', 'I carry water up for Hedda, on the top floor. The old lady with the tomatoes. Go up and ask. She\'ll make you wipe your feet.']], ok: [['Officer', 'Tomatoes. In February. On your way.']], no: [['Officer', 'She\'s eighty-one. She\'d say yes to the coal man.']] },
+      { id: 'oskar', l: 'Oskar Vik. I sell buttons.', if: { done: 's17' }, skill: 'deceit', d: 2, m: .1, fact: { job: 'buttons' }, say: [['Elias', 'Oskar Vik. I sell buttons, on the market. You\'ve had me in three times already. My jaw still clicks.']], ok: [['Officer', 'Oh, for... It\'s him again. Let him go, it\'s the button man.']], no: [['Officer', 'Then you\'ll know the way to the car.']] },
       { id: 'new', l: 'I\'m new. I moved in when the last man was taken.', skill: 'nerve', d: 4, fact: { home: 'new' }, say: [['Elias', 'I\'m new. I got the room when the last man was taken out of it. Nobody talks to me, and I don\'t blame them.']], ok: [['Citizen', 'The attic. Yes. He did, he got the attic.'], ['Officer', 'So you do know him.']], no: [['Officer', 'That room was sealed. I sealed it.']] },
       { id: 'mean', l: 'She wants my room. That\'s all this is.', skill: 'deceit', d: 4, fact: { home: 'new' }, say: [['Elias', 'She wants my room for her son. That\'s all this is. Ask her how often she\'s written to you.']], ok: [['Officer', 'Eleven letters. Go back upstairs, madam.']], no: [['Citizen', 'My son is dead. He knows my son is dead.']] } ] },
 ];
@@ -222,7 +257,7 @@ export const VERDICT = {
 export const STREET = {
   greet: {
     neutral: [ [['Citizen', 'Yes? I\'m in a hurry.']], [['Citizen', 'If it\'s about the queue, I was here first.']], [['Citizen', 'Do I know you?']], [['Citizen', 'You\'ll have to speak up. My hat\'s on.']] ],
-    sympathetic: [ [['Citizen', 'Don\'t stop walking. All right, stop, but look at the shop.']], [['Citizen', 'I know what you are. Don\'t say it.']], [['Citizen', 'Quickly. They watch that corner.']] ],
+    sympathetic: [ [['Citizen', 'Don\'t stop walking. All right, stop, but look at the shop.']], [['Citizen', 'I know what you are. Not so close. ...What do you want?']], [['Citizen', 'Quickly. They watch that corner.']] ],
     loyal: [ [['Citizen', 'What do you want?']], [['Citizen', 'I don\'t talk to people in the street.']], [['Citizen', 'Have you got your card on you? You should have your card on you.']] ],
   },
   ask: { l: 'What have you heard?', skill: 'charisma', d: 3, say: [ [['Elias', 'What are people saying?']], [['Elias', 'You hear things. What have you heard?']] ] },
@@ -242,7 +277,7 @@ export const STREET = {
     { know: 'strip', t: [['Citizen', 'They swabbed my sister, and it went green. She cleans at the baths. It was the bleach. Two days she sat there.']] },
     { know: 'quota', t: [['Citizen', 'They have to bring in three a day. By evening they\'ll take anybody. In the morning they\'re almost polite.']] },
   ],
-  small: [ [['Citizen', 'More snow by Friday. That\'s all anyone says to me.']], [['Citizen', 'They\'ve closed the pharmacy. They closed it with the pharmacist in it.']], [['Citizen', 'You could rent the flat over mine. The door\'s still open.']], [['Citizen', 'Somebody\'s been scrubbing green off the wall by the gate. All night, they scrubbed.']] ],
+  small: [ [['Citizen', 'They made my lodger put his hands on the stove. He screamed, so they let him go. They wrote down that he screamed.']], [['Citizen', 'My neighbour rang about a man with gloves on. It was her own doctor.']], [['Citizen', 'They took a lad out of the bread queue for sneezing into his sleeve.']], [['Citizen', 'J.A.Y. had my cousin last week, over a glove. And I thought, well, if it had been one. I did think that.']], [['Citizen', 'There was one two floors under us, all last winter. You could smell it on the stairs in the thaw. Like a battery.']], [['Citizen', 'We had one buried behind the allotments. Nineteen sixty-two. You can still see the shape of it from the train.']], [['Citizen', 'My sister washed a cup after one, and then she threw the cup away. I\'d have done the same. It was a nice cup.']], [['Citizen', 'You\'re the first person today who hasn\'t asked me for something.']], [['Citizen', 'More snow by Friday. That\'s all anyone says to me.']], [['Citizen', 'They\'ve closed the pharmacy. They closed it with the pharmacist in it.']], [['Citizen', 'You could rent the flat over mine. The door\'s still open.']], [['Citizen', 'Somebody\'s been scrubbing green off the wall by the gate. All night, they scrubbed.']] ],
   dir: {
     n: [['Citizen', 'North of here. Two of them, stamping their feet.']], s: [['Citizen', 'South. I walked past them. I held my breath, I don\'t know why.']],
     e: [['Citizen', 'East side. They\'ve got the lamp on.']], w: [['Citizen', 'West. By the corner, looking at shoes.']],
@@ -260,3 +295,59 @@ export const COUNTER = {
   ask: { l: 'Ask how things are.' },
   leave: { l: 'Nothing today.', say: [['Elias', 'Nothing today. Thank you.']] },
 };
+
+// ---------------- people you know ----------------
+// Each stands at a place at certain hours once `after` is done. `say` is read from the top: the first set whose conditions fit and that has not
+// been heard yet is used, and `else` afterwards. Conditions: done, not (a mission not done yet), flag + is, end ('water' | 'thaw').
+export const REGULARS = [
+  { id: 'agnes', name: 'Agnes Moe', char: 'civ_f3', at: { poi: 'launderette', dx: 3, dz: 2 }, after: 's01', say: [
+    { end: 'thaw', l: [['Agnes', 'I\'ve got forty sheets in there and no water I can use. I sit with them. I know that\'s silly.'], ['Elias', 'It isn\'t silly.']] },
+    { end: 'water', l: [['Agnes', 'One of yours came in with his gloves off. Put his money on the counter. Ever so careful.'], ['Agnes', 'I took it with the tongs. Then I gave him his change with my hand. I don\'t know. I just did.']] },
+    { done: 'm37', l: [['Agnes', 'The boy on the six. With the ears. He used to bring me his uniform on Sundays, because he said nobody looks at a man in his vest.'], ['Agnes', 'It\'s hanging up. I don\'t know who to give it to.'], ['Elias', 'Keep it.'], ['Agnes', 'Yes. I thought I would.']] },
+    { done: 'm26', l: [['Agnes', 'You\'ve got a hole in your coat, there. Something\'s gone right through it.'], ['Elias', 'Almost.'], ['Agnes', 'Hang it there. Not there, there. I\'ll do it now. It\'s two crowns.']] },
+    { done: 'm14', l: [['Agnes', 'They had me out in the snow at Northgate with my hands up, the whole staircase. Forty minutes. And I thought, I\'ve washed that lad\'s collar.'], ['Agnes', 'I told his mother about the collar. I didn\'t say it nicely.']] },
+    { l: [['Agnes', 'You\'ve lost weight. Have you been eating off a fork? You people never think to buy a fork.']] } ],
+    else: [['Agnes', 'Wednesday. Don\'t be early.']] },
+  { id: 'gunnar', name: 'Gunnar', char: 'civ_m5', at: { poi: 'pier', dx: 2, dz: 3 }, after: 's03', say: [
+    { end: 'thaw', l: [['Gunnar', 'There\'s nothing in the net now. Nothing. It comes up clean and it comes up light.']] },
+    { end: 'water', l: [['Gunnar', 'Cod. Eleven of them. I stood and looked at them like an idiot.']] },
+    { flag: 'double', is: 'boat', l: [['Gunnar', 'I took your twin over. He was sick the whole way. She sorted buttons.']] },
+    { flag: 'holt', is: 'spared', l: [['Gunnar', 'A ship went by me in the fog, the night I fetched you. There was a colonel on the rail, in her slippers. She looked down at me. I lifted my cap.'], ['Gunnar', 'You could have, couldn\'t you? And you didn\'t. I thought about that, going home.']] },
+    { l: [['Gunnar', 'Two since you were here. I did it the way you said. One of them I couldn\'t read the number, so I told him he could stand down anyway.'], ['Elias', 'That\'s right. That\'s how you do it.']] } ],
+    else: [['Gunnar', 'Ice is thin by the ferry. Keep off it.']] },
+  { id: 'johan', name: 'Johan', char: 'civ_m1', at: { poi: 'bakery', dx: 3, dz: 2 }, after: 's02', say: [
+    { end: 'water', l: [['Johan', 'White loaves. Look. It\'s only flour, I know it\'s only flour.']] },
+    { flag: 'bread', is: 'queue', l: [['Johan', 'The old boy with the hands comes at six now, before the queue. I hand it out by the back. We don\'t talk about it.'], ['Johan', 'He knitted me a scarf. With those hands. Look at it. It\'s the worst scarf in Europe.']] },
+    { flag: 'bread', is: 'sold', l: [['Johan', 'You said you\'d stop the van. And you did stop it.'], ['Johan', 'My wife saw one of my loaves on the scrapyard market. Nine crowns. It had my mark on it.']] },
+    { l: [['Johan', 'We\'re out. We\'re always out.']] } ],
+    else: [['Johan', 'Tomorrow at six. Bring a bag.']] },
+  { id: 'aune', name: 'Mrs. Aune', char: 'civ_f3', at: { poi: 'monument', dx: 2, dz: 3 }, after: 's21', say: [
+    { flag: 'aune', is: 'truth', done: 'm41', l: [['Mrs. Aune', 'I heard the bridge came down again, and that somebody walked down to the piers first, to look.'], ['Mrs. Aune', 'Tell him I heard that.']] },
+    { flag: 'aune', is: 'truth', l: [['Mrs. Aune', 'You asked him. About the singing.'], ['Elias', 'He says yes. Under the second span. He thought he\'d made it up.'], ['Mrs. Aune', 'He was always flat. Did he say if it was flat?']] },
+    { flag: 'aune', is: 'leave', done: 'm41', l: [['Mrs. Aune', 'They read it out on the radio, who gave the order, and who did it. There were two of you, it said. One was on the other bank.'], ['Mrs. Aune', 'I gave you his revolver.'], ['Elias', 'Do you want it back?'], ['Mrs. Aune', '...No. I want you to have to carry it.']] },
+    { l: [['Mrs. Aune', 'An E. Look. Somebody\'s made it an E. You can put your finger in it.']] } ],
+    else: [['Mrs. Aune', 'Ten till one. That\'s when it\'s quiet.']] },
+  { id: 'einar', name: 'Einar', char: 'civ_m5', at: { poi: 'park', dx: 4, dz: 4 }, after: 's08', say: [
+    { end: 'water', l: [['Einar', 'They\'ve let me have a pup. She\'s useless. She sits down next to everybody.']] },
+    { done: 'm39', l: [['Einar', 'That captain walks here now. In the mornings, early. We nod.'], ['Einar', 'He asked me what the lead was for. I said, same as yours.']] },
+    { l: [['Einar', 'Heel. Roll it. ...There. I didn\'t hear you till you wanted me to.']] } ],
+    else: [['Einar', 'Once round. Then I go in.']] },
+  { id: 'hedda', name: 'Hedda', char: 'civ_f3', at: { poi: 'rooftop3', dx: 1, dz: 1 }, after: 's18', say: [
+    { end: 'thaw', l: [['Hedda', 'I\'ve got snow in the bath. It\'s from January. When that\'s gone I shall let them go to seed.']] },
+    { end: 'water', l: [['Hedda', 'A man came up and asked if he could do the chimney side. He kept his gloves on and stood well back from the beans. I gave him a trowel. I don\'t want it back.']] },
+    { l: [['Hedda', 'Well, don\'t stand there. That row wants weeding. And take your gloves off, you can\'t weed in gloves.'], ['Elias', 'If I take them off you won\'t have a row.'], ['Hedda', '...Then hold the bucket.']] } ],
+    else: [['Hedda', 'Shut the hatch. You\'re letting the warm out.']] },
+  { id: 'kaja', name: 'Kaja', char: 'civ_f4', at: { poi: 'scrapyard', dx: 4, dz: 3 }, after: 's07', say: [
+    { flag: 'kaja', is: 'gave', l: [['Kaja', 'He\'s out. He sang the whole way home. The WHOLE way. I nearly took him back.']] },
+    { flag: 'kaja', is: 'kept', l: [['Kaja', 'They\'ve moved him. North, they said. The man in the permit office was very sorry.'], ['Kaja', 'It\'s fine. You won.']] } ],
+    else: [['Kaja', 'Brake earlier. I\'m serious.']] },
+  { id: 'rolf', name: 'Rolf Lie', char: 'civ_m4', at: { poi: 'bar', dx: 3, dz: 2 }, after: 's04', say: [
+    { flag: 'rolf', is: 'stay', done: 'm37', l: [['Rolf', 'I\'ve got nine pages. Names and times. I keep it in the oven, my wife never uses the oven.'], ['Rolf', 'Dahl read it. He corrected my spelling, and then he went and stood in the yard for a bit.']] },
+    { flag: 'rolf', is: 'home', done: 'm21', l: [['Rolf', 'They did come. I said I had a leak. They went up and looked.'], ['Rolf', 'There was a leak. That roofer was right. I\'ve been round to tell him.']] },
+    { l: [['Rolf', 'I\'m on the light stuff. Don\'t look so surprised.']] } ],
+    else: [['Rolf', 'I\'m off duty. I\'m quite good at it now.']] },
+  { id: 'oskar', name: 'Oskar Vik', char: 'civ_m1', at: { poi: 'square', dx: 5, dz: 4 }, after: 's17', if: { flag: 'double', is: 'hire' }, say: [
+    { done: 'm40', l: [['Oskar', 'Five hidings, all told. I kept a tally, for the invoice.'], ['Oskar', 'Then I heard that broadcast, the names of the towns. I\'ll not send the invoice.']] },
+    { l: [['Oskar', 'I\'m being you till four. Then I\'ve got the dentist.']] } ],
+    else: [['Oskar', 'Walk on. There can\'t be two of us.']] },
+];

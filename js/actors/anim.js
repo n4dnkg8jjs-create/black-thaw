@@ -26,7 +26,8 @@ function mirror(s){const c=new Clip(s.n+'~',s.F,s.r,s.loop);c.s=s.s;c.a=-s.a;c.d
   for(let f=0;f<s.F;f++){for(let e=0;e<4;e++)g[e]=R0[e];l.set(RQ);for(let j=0;j<NB;j++)for(let e=0;e<4;e++)l[BX[j]*4+e]=s.b[(f*NB+j)*4+e]/K;for(let j=1;j<N;j++)qm(g,j*4,g,PAR[j]*4,l,j*4);for(let j=0;j<N;j++){const o=MIR[j]*4;m[j*4]=g[o];m[j*4+1]=-g[o+1];m[j*4+2]=-g[o+2];m[j*4+3]=g[o+3]}for(let j=0;j<NB;j++){const x=BX[j];qcm(tq,0,m,PAR[x]*4,m,x*4);const n=1/Math.hypot(tq[0],tq[1],tq[2],tq[3]);for(let e=0;e<4;e++)c.b[(f*NB+j)*4+e]=Math.round(tq[e]*n*K)}c.p[f*3]=-s.p[f*3];c.p[f*3+1]=s.p[f*3+1];c.p[f*3+2]=s.p[f*3+2]}
   if(c.loop){/* keep phase 0 = left foot strike */const h=s.F>>1,b=c.b.slice(),p=c.p.slice(),t=c.ct?.slice();for(let f=0;f<s.F;f++){const o=(f+h)%s.F;c.b.set(b.subarray(o*NB*4,(o+1)*NB*4),f*NB*4);c.p.set(p.subarray(o*3,o*3+3),f*3);if(t)c.ct[f]=t[o]}}return c}
 export const makers=new Map(); // name -> function that builds a clip the first time it is asked for (poses.js)
-export function clip(n){let c=clips.get(n);if(c!==undefined){if(c&&CHIN[n]&&!c.chin)chin(c,CHIN[n]);return c}c=null;if(n.endsWith('~')){const s=clip(n.slice(0,-1));if(s)c=mirror(s)}else if(makers.has(n))c=makers.get(n)();else if(A.anims[n])c=bake(A.anims[n]);if(c&&CHIN[n])chin(c,CHIN[n]);clips.set(n,c);return c}
+export function clip(n){let c=clips.get(n);if(c!==undefined){if(c&&CHIN[n]&&!c.chin)chin(c,CHIN[n]);if(c&&!c.floor&&FLOOR.test(n))clipOffFloor(c);return c}c=null;if(n.endsWith('~')){const s=clip(n.slice(0,-1));if(s)c=mirror(s)}else if(makers.has(n))c=makers.get(n)();else if(A.anims[n])c=bake(A.anims[n]);if(c&&CHIN[n])chin(c,CHIN[n]);if(c&&!c.floor&&FLOOR.test(n))clipOffFloor(c);clips.set(n,c);return c}
+const FLOOR=/^(f_|u_|h_|c_|i_crouch|w_loot|w_drag|w_sweep|Roll$|LayToIdle|Death01|Fixing_Kneeling|m_pickbox|sh_duck)/;
 // heads that hang or loll too far in the recordings: tilt from upright is held softly under a limit (degrees), turning stays
 const CHIN={i_sway:24,i_look:30,i_shift:30,h_scared2:36,i_old:38,i_tired:40,g_old:40,g_drag:40,g_tired:42,g_bent:42,g_afraid:40,g_angry:40,lean_rail:42,lean_table:42};
 function chin(c,lim){c.chin=1;const g=new Rig(),z=new Rig(),L=lim/57.3,nk=IX.neck_01,hd=IX.Head,q=new Float64Array(4),u=new Float64Array(3);z.rq[3]=g.rq[3]=1;z.fk();for(let e=0;e<4;e++)q[e]=(e<3?-1:1)*z.gq[hd*4+e];for(let f=0;f<c.F;f++){const o=f*NB*4;for(let j=0;j<NB;j++)for(let e=0;e<4;e++)g.lq[BX[j]*4+e]=c.b[o+j*4+e]/K;g.has.fill(0);g.fk();
@@ -62,3 +63,23 @@ export function initAnim(){const g=A.models.anims,J=g?.parser?.json;if(!J?.nodes
   const X=J.extras;if(X?.moves&&!raw){const b=g.parser.extensions.KHR_binary_glTF?.body;if(b){raw=b;const o=J.bufferViews[X.bv].byteOffset||0;for(const m of X.moves)clips.set(m.n,unpack(m,b,o))}}
   rig.ok=true;return true}
 export const rest={RQ,RT,R0,MIR};
+// ---- hands: directions of fingers (f) and palm (n) for a wanted hand rotation. In the rest pose the arms point sideways, palms down. ----
+const hq=new Float64Array(8),hb=new Float64Array(12);let restG=null;
+function basis(o,i,f0,f1,f2,n0,n1,n2){let l=1/(Math.hypot(f0,f1,f2)||1);f0*=l;f1*=l;f2*=l;const d=f0*n0+f1*n1+f2*n2;n0-=f0*d;n1-=f1*d;n2-=f2*d;l=1/(Math.hypot(n0,n1,n2)||1);n0*=l;n1*=l;n2*=l;const c0=f1*n2-f2*n1,c1=f2*n0-f0*n2,c2=f0*n1-f1*n0; // columns f,n,c
+  const t=f0+n1+c2;let x,y,z,w;if(t>0){const s=Math.sqrt(t+1)*2;w=s/4;x=(n2-c1)/s;y=(c0-f2)/s;z=(f1-n0)/s}else if(f0>n1&&f0>c2){const s=Math.sqrt(1+f0-n1-c2)*2;w=(n2-c1)/s;x=s/4;y=(n0+f1)/s;z=(c0+f2)/s}else if(n1>c2){const s=Math.sqrt(1+n1-f0-c2)*2;w=(c0-f2)/s;x=(n0+f1)/s;y=s/4;z=(c1+n2)/s}else{const s=Math.sqrt(1+c2-f0-n1)*2;w=(f1-n0)/s;x=(c0+f2)/s;y=(c1+n2)/s;z=s/4}o[i]=x;o[i+1]=y;o[i+2]=z;o[i+3]=w}
+export function handQ(out,oi,right,fx,fy,fz,nx,ny,nz){if(!restG){const r=new Rig();r.rq[3]=1;r.fk();restG=r.gq.slice();rest.G=restG}basis(hb,0,fx,fy,fz,nx,ny,nz);basis(hb,4,right?-1:1,0,0,0,-1,0);hb[8]=-hb[4];hb[9]=-hb[5];hb[10]=-hb[6];hb[11]=hb[7];qm(hq,0,hb,0,hb,8);qm(out,oi,hq,0,restG,(right?IX.hand_r:IX.hand_l)*4)}
+// ---- nothing sinks into the floor: knees and elbows swing up, feet lie on their instep, toes and hands bend at the joint ----
+const fa=new Float64Array(8);
+export function offFloor(g,y0=0,hands=true){const p=g.gp,H=(v,l)=>{const q=Math.hypot(v[0],v[1])||1;return[v[0]/q*l,v[1]/q*l]};let done=false;
+  for(const s of['l','r'])for(const[an,bn,cn,rad]of[['thigh_','calf_','foot_',.055],['upperarm_','lowerarm_','hand_',.045]]){if(cn==='hand_'&&!hands)continue;const a=IX[an+s],b=IX[bn+s],c=IX[cn+s],B=b*3+1;if(p[B]>=y0+rad||p[a*3+1]<y0+rad||p[c*3+1]<y0+.02)continue;for(let k=.15;k<3&&p[B]<y0+rad;k+=.2){for(let e=0;e<4;e++)fa[e]=g.gq[c*4+e];const mx=(p[a*3]+p[c*3])/2,my=(p[a*3+1]+p[c*3+1])/2,mz=(p[a*3+2]+p[c*3+2])/2,vx=p[b*3]-mx,vy=p[B]-my,vz=p[b*3+2]-mz,l=Math.hypot(vx,vy,vz)||1;g.limb(a,b,c,p[c*3],p[c*3+1],p[c*3+2],vx/l,vy/l+k,vz/l,1,fa,1);done=true}}
+  // turns joint j so that its far point (dir v, length l) reaches height y, heading for hz
+  const tip=(j,v,hz,y,end)=>{const l=Math.hypot(v[0],v[1],v[2])||1,q=j*4,ty=Math.min(.97,Math.max(-.97,(y-p[j*3+1])/l)),h=H(hz,Math.sqrt(1-ty*ty));arc(fa,0,v[0]/l,v[1]/l,v[2]/l,h[0],ty,h[1]);qm(fa,4,fa,0,g.gq,q);for(let e=0;e<4;e++)fa[e]=fa[4+e];g.setG(j,fa,0);g.fk(j+1,end);done=true};
+  for(const s of['l','r']){const f=IX['foot_'+s],b=IX['ball_'+s],e=IX['ball_leaf_'+s],k=IX['calf_'+s],d=(i,j)=>[p[j*3]-p[i*3],p[j*3+1]-p[i*3+1],p[j*3+2]-p[i*3+2]];
+    if(p[b*3+1]<y0+.008&&p[f*3+1]>y0+.03){const v=d(f,b),sh=d(k,f),q=Math.hypot(sh[0],sh[2]),flat=q>.55*Math.hypot(...sh);tip(f,v,flat?[sh[0],sh[2]]:[v[0],v[2]],y0+.02,END[f])}
+    if(p[e*3+1]<y0+.006&&p[b*3+1]>y0){const v=d(b,e),u=d(f,b);tip(b,v,[u[0]+v[0]*.2,u[2]+v[2]*.2],y0+.012,END[b])}
+    if(hands){const h=IX['hand_'+s],m=IX['middle_01_'+s],r=IX['lowerarm_'+s],v=d(h,m),l=Math.hypot(...v),k2=.185*g.s/l,ty=p[h*3+1]+v[1]*k2;if(ty<y0+.045&&p[h*3+1]>y0+.012){const w=d(r,h),sp=d(IX.pelvis,IX.neck_01),wl=Math.hypot(...w)||1,L=[v[0]/l+w[0]/wl*.25+sp[0]*.5,v[2]/l+w[2]/wl*.25+sp[2]*.5];tip(h,v.map(x=>x*k2),L,y0+.05,END[h])}}}
+  return done}
+// the same for a whole recorded clip
+let ofR=null;export function clipOffFloor(c){ofR??=new Rig();const g=ofR;g.rq[3]=1;for(let f=0;f<c.F;f++){const o=f*NB*4;for(let j=0;j<NB;j++)for(let e=0;e<4;e++)g.lq[BX[j]*4+e]=c.b[o+j*4+e]/K;g.pp[0]=c.p[f*3];g.pp[1]=c.p[f*3+1];g.pp[2]=c.p[f*3+2];g.has.fill(0);g.fk();
+  let lo=0;for(const[n,r]of[['calf_l',.05],['calf_r',.05],['hand_l',.03],['hand_r',.03],['lowerarm_l',.04],['lowerarm_r',.04],['Head',.07],['pelvis',.09]])lo=Math.min(lo,g.gp[IX[n]*3+1]-r);if(lo<-.012){lo+=.01;c.p[f*3+1]-=lo;g.pp[1]-=lo;g.fk()}
+  if(offFloor(g))for(let j=0;j<NB;j++)for(let e=0;e<4;e++)c.b[o+j*4+e]=Math.round(g.lq[BX[j]*4+e]*K)}c.floor=1;return c}

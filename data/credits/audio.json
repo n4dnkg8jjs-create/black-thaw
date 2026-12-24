@@ -655,7 +655,7 @@
   "author": "roboroo",
   "url": "https://freesound.org/people/roboroo/sounds/436791/",
   "licence": "CC0 1.0",
-  "used": "toxin_burst"
+  "used": "toxin_burst, toxin_cut"
  },
  {
   "name": "Sizzle.wav",
@@ -1131,7 +1131,7 @@
   "author": "Christopherderp",
   "url": "https://freesound.org/people/Christopherderp/sounds/342230/",
   "licence": "CC0 1.0",
-  "used": "grunt_hurt"
+  "used": "grunt_hurt, grunt_light"
  },
  {
   "name": "GRUNT 2.wav",
@@ -1145,7 +1145,7 @@
   "author": "Christopherderp",
   "url": "https://freesound.org/people/Christopherderp/sounds/342231/",
   "licence": "CC0 1.0",
-  "used": "grunt_hurt"
+  "used": "grunt_hurt, grunt_light"
  },
  {
   "name": "Male_Death_04",
@@ -1159,14 +1159,14 @@
   "author": "Blankened",
   "url": "https://freesound.org/people/Blankened/sounds/554443/",
   "licence": "CC0 1.0",
-  "used": "death_m"
+  "used": "death_m, dying_breath"
  },
  {
   "name": "Man Dying",
   "author": "Under7dude",
   "url": "https://freesound.org/people/Under7dude/sounds/163442/",
   "licence": "CC0 1.0",
-  "used": "death_m"
+  "used": "death_m, dying_breath"
  },
  {
   "name": "Death cry",
@@ -2013,7 +2013,7 @@
   "author": "burkay",
   "url": "https://freesound.org/people/burkay/sounds/325558/",
   "licence": "CC0 1.0",
-  "used": "crowd_in"
+  "used": "amb_restaurant, crowd_in"
  },
  {
   "name": "Man Coughing",
@@ -2125,7 +2125,7 @@
   "author": "jawbutch",
   "url": "https://freesound.org/people/jawbutch/sounds/344415/",
   "licence": "CC0 1.0",
-  "used": "gasp"
+  "used": "gasp, gasp_m"
  },
  {
   "name": "Man Gasping",
@@ -2847,6 +2847,419 @@
   "url": "https://freesound.org/people/waweee/sounds/370964/",
   "licence": "CC0 1.0",
   "used": "amb_church"
+ },
+ {
+  "name": "AS016231_Short Exertion.flac",
+  "author": "SuddenDice",
+  "url": "https://freesound.org/people/SuddenDice/sounds/558489/",
+  "licence": "CC0 1.0",
+  "used": "grunt_effort"
+ },
+ {
+  "name": "Grunting effort pushing something.wav",
+  "author": "DeqstersLab",
+  "url": "https://freesound.org/people/DeqstersLab/sounds/680135/",
+  "licence": "CC0 1.0",
+  "used": "grunt_effort"
+ },
+ {
+  "name": "GRUNT 1.wav",
+  "author": "vmgraw",
+  "url": "https://freesound.org/people/vmgraw/sounds/257710/",
+  "licence": "CC0 1.0",
+  "used": "grunt_effort"
+ },
+ {
+  "name": "grunt2.wav",
+  "author": "Reitanna",
+  "url": "https://freesound.org/people/Reitanna/sounds/242622/",
+  "licence": "CC0 1.0",
+  "used": "grunt_female"
+ },
+ {
+  "name": "Grunting",
+  "author": "randbsoundbites",
+  "url": "https://freesound.org/people/randbsoundbites/sounds/795440/",
+  "licence": "CC0 1.0",
+  "used": "grunt_female"
+ },
+ {
+  "name": "grunt.wav",
+  "author": "Reitanna",
+  "url": "https://freesound.org/people/Reitanna/sounds/242623/",
+  "licence": "CC0 1.0",
+  "used": "grunt_female"
+ },
+ {
+  "name": "Hurt  1 - (Male)",
+  "author": "Christopherderp",
+  "url": "https://freesound.org/people/Christopherderp/sounds/342229/",
+  "licence": "CC0 1.0",
+  "used": "grunt_light"
+ },
+ {
+  "name": "gasp.ogg",
+  "author": "deleted_user_12367688",
+  "url": "https://freesound.org/people/deleted_user_12367688/sounds/677540/",
+  "licence": "CC0 1.0",
+  "used": "grunt_light"
+ },
+ {
+  "name": "Angry frustrated and disappointed - Male - Various Sounds.wav",
+  "author": "khenshom",
+  "url": "https://freesound.org/people/khenshom/sounds/527737/",
+  "licence": "CC0 1.0",
+  "used": "pain_m"
+ },
+ {
+  "name": "Groan_male_normalised.wav",
+  "author": "deleted_user_2104797",
+  "url": "https://freesound.org/people/deleted_user_2104797/sounds/171758/",
+  "licence": "CC0 1.0",
+  "used": "pain_m"
+ },
+ {
+  "name": "Torture screams and moans",
+  "author": "stomachache",
+  "url": "https://freesound.org/people/stomachache/sounds/171819/",
+  "licence": "CC0 1.0",
+  "used": "pain_m"
+ },
+ {
+  "name": "Man screaming.wav",
+  "author": "Archeos",
+  "url": "https://freesound.org/people/Archeos/sounds/325548/",
+  "licence": "CC0 1.0",
+  "used": "pain_agony"
+ },
+ {
+  "name": "human male scream multi",
+  "author": "JohnsonBrandEditing",
+  "url": "https://freesound.org/people/JohnsonBrandEditing/sounds/173944/",
+  "licence": "CC0 1.0",
+  "used": "pain_agony"
+ },
+ {
+  "name": "Moans and screams of agony of military soldiers.flac",
+  "author": "qubodup",
+  "url": "https://freesound.org/people/qubodup/sounds/166943/",
+  "licence": "CC0 1.0",
+  "used": "pain_agony"
+ },
+ {
+  "name": "woman screaming of fear .wav",
+  "author": "The_Sound_Side",
+  "url": "https://freesound.org/people/The_Sound_Side/sounds/319258/",
+  "licence": "CC0 1.0",
+  "used": "pain_f"
+ },
+ {
+  "name": "Muffled Female Cry.wav",
+  "author": "HorrorAudio",
+  "url": "https://freesound.org/people/HorrorAudio/sounds/359154/",
+  "licence": "CC0 1.0",
+  "used": "pain_f, whimper_f"
+ },
+ {
+  "name": "The Last gasp before death",
+  "author": "randbsoundbites",
+  "url": "https://freesound.org/people/randbsoundbites/sounds/798649/",
+  "licence": "CC0 1.0",
+  "used": "dying_breath"
+ },
+ {
+  "name": "ThroatCutGurgle.mp3",
+  "author": "shelbyshark",
+  "url": "https://freesound.org/people/shelbyshark/sounds/476437/",
+  "licence": "CC0 1.0",
+  "used": "death_rattle"
+ },
+ {
+  "name": "Gargling Throat Cut",
+  "author": "Ben_0815",
+  "url": "https://freesound.org/people/Ben_0815/sounds/868793/",
+  "licence": "CC0 1.0",
+  "used": "death_rattle"
+ },
+ {
+  "name": "44-HombreLlorando.wav",
+  "author": "ScarHand4200",
+  "url": "https://freesound.org/people/ScarHand4200/sounds/443791/",
+  "licence": "CC0 1.0",
+  "used": "sob_m"
+ },
+ {
+  "name": "Man sobbing, crying, or whimpering.mp3",
+  "author": "SnowFightStudios",
+  "url": "https://freesound.org/people/SnowFightStudios/sounds/643669/",
+  "licence": "CC0 1.0",
+  "used": "sob_m"
+ },
+ {
+  "name": "Girl Crying",
+  "author": "mvVoiceActing",
+  "url": "https://freesound.org/people/mvVoiceActing/sounds/218184/",
+  "licence": "CC0 1.0",
+  "used": "sob_f"
+ },
+ {
+  "name": "crying woman.wav",
+  "author": "AlucardsBride",
+  "url": "https://freesound.org/people/AlucardsBride/sounds/172738/",
+  "licence": "CC0 1.0",
+  "used": "sob_f"
+ },
+ {
+  "name": "Scared Male Heavy Breathing",
+  "author": "casiba842",
+  "url": "https://freesound.org/people/casiba842/sounds/554307/",
+  "licence": "CC0 1.0",
+  "used": "whimper_m"
+ },
+ {
+  "name": "Young male’s heavy breathing",
+  "author": "ThabzMalik",
+  "url": "https://freesound.org/people/ThabzMalik/sounds/767046/",
+  "licence": "CC0 1.0",
+  "used": "whimper_m"
+ },
+ {
+  "name": "Whimper_Gasp_1_Female",
+  "author": "Drkvixn91",
+  "url": "https://freesound.org/people/Drkvixn91/sounds/318078/",
+  "licence": "CC0 1.0",
+  "used": "gasp_f"
+ },
+ {
+  "name": "Gasp Male",
+  "author": "bertiehs",
+  "url": "https://freesound.org/people/bertiehs/sounds/271245/",
+  "licence": "CC0 1.0",
+  "used": "gasp_m"
+ },
+ {
+  "name": "Male Gasp 1.wav",
+  "author": "jawbutch",
+  "url": "https://freesound.org/people/jawbutch/sounds/344407/",
+  "licence": "CC0 1.0",
+  "used": "gasp_m"
+ },
+ {
+  "name": "Man gasp of breath",
+  "author": "ckvoiceover",
+  "url": "https://freesound.org/people/ckvoiceover/sounds/401333/",
+  "licence": "CC0 1.0",
+  "used": "gasp_m"
+ },
+ {
+  "name": "Female Gasp",
+  "author": "kanyonwyvern",
+  "url": "https://freesound.org/people/kanyonwyvern/sounds/740310/",
+  "licence": "CC0 1.0",
+  "used": "gasp_f"
+ },
+ {
+  "name": "Woman Gasping",
+  "author": "Soundjougi",
+  "url": "https://freesound.org/people/Soundjougi/sounds/826714/",
+  "licence": "CC0 1.0",
+  "used": "gasp_f"
+ },
+ {
+  "name": "old man cough",
+  "author": "riippumattog",
+  "url": "https://freesound.org/people/riippumattog/sounds/848383/",
+  "licence": "CC0 1.0",
+  "used": "cough_old"
+ },
+ {
+  "name": "A Hundred Year Old Man's Cough.wav",
+  "author": "FullMetalJedi",
+  "url": "https://freesound.org/people/FullMetalJedi/sounds/530127/",
+  "licence": "CC0 1.0",
+  "used": "cough_old"
+ },
+ {
+  "name": "Teeth Chattering.wav",
+  "author": "Vanalosswen",
+  "url": "https://freesound.org/people/Vanalosswen/sounds/641217/",
+  "licence": "CC0 1.0",
+  "used": "shiver"
+ },
+ {
+  "name": "heavy breathing while running",
+  "author": "florianreichelt",
+  "url": "https://freesound.org/people/florianreichelt/sounds/456037/",
+  "licence": "CC0 1.0",
+  "used": "pant_m"
+ },
+ {
+  "name": "woman run and breath.wav",
+  "author": "MelvinJaepel",
+  "url": "https://freesound.org/people/MelvinJaepel/sounds/435468/",
+  "licence": "CC0 1.0",
+  "used": "pant_f"
+ },
+ {
+  "name": "Crowd screaming.mp3",
+  "author": "MultiMax2121",
+  "url": "https://freesound.org/people/MultiMax2121/sounds/156860/",
+  "licence": "CC0 1.0",
+  "used": "crowd_panic"
+ },
+ {
+  "name": "Woman Crying.wav",
+  "author": "purplereptar",
+  "url": "https://freesound.org/people/purplereptar/sounds/449439/",
+  "licence": "CC0 1.0",
+  "used": "whimper_f"
+ },
+ {
+  "name": "GarbageTruck.mp3",
+  "author": "JoneagleX",
+  "url": "https://freesound.org/people/JoneagleX/sounds/118993/",
+  "licence": "CC0 1.0",
+  "used": "garbage_truck"
+ },
+ {
+  "name": "ship engine.wav",
+  "author": "monotraum",
+  "url": "https://freesound.org/people/monotraum/sounds/253606/",
+  "licence": "CC0 1.0",
+  "used": "boat_engine"
+ },
+ {
+  "name": "Diesel Truck Idling Front.wav",
+  "author": "ibirdfilm",
+  "url": "https://freesound.org/people/ibirdfilm/sounds/128160/",
+  "licence": "CC0 1.0",
+  "used": "engine_truck"
+ },
+ {
+  "name": "Pub in Cambridge",
+  "author": "domasmo",
+  "url": "https://freesound.org/people/domasmo/sounds/376456/",
+  "licence": "CC0 1.0",
+  "used": "amb_pub"
+ },
+ {
+  "name": "CFX-20130331-UK-DorsetHarbour02.wav",
+  "author": "Carlvus",
+  "url": "https://freesound.org/people/Carlvus/sounds/182612/",
+  "licence": "CC0 1.0",
+  "used": "amb_quay"
+ },
+ {
+  "name": "people ambience large hall 02.wav",
+  "author": "klankbeeld",
+  "url": "https://freesound.org/people/klankbeeld/sounds/171462/",
+  "licence": "CC0 1.0",
+  "used": "amb_nave"
+ },
+ {
+  "name": "open and close door from outside RAM 1500",
+  "author": "PostProdDog",
+  "url": "https://freesound.org/people/PostProdDog/sounds/537844/",
+  "licence": "CC0 1.0",
+  "used": "truck_door"
+ },
+ {
+  "name": "Truck door closed.",
+  "author": "SubwaySandwitch420",
+  "url": "https://freesound.org/people/SubwaySandwitch420/sounds/538947/",
+  "licence": "CC0 1.0",
+  "used": "truck_door"
+ },
+ {
+  "name": "Opening_Car_Trunk.wav",
+  "author": "vcspran",
+  "url": "https://freesound.org/people/vcspran/sounds/344602/",
+  "licence": "CC0 1.0",
+  "used": "trunk"
+ },
+ {
+  "name": "CarBootClose.wav",
+  "author": "jmdh",
+  "url": "https://freesound.org/people/jmdh/sounds/136535/",
+  "licence": "CC0 1.0",
+  "used": "trunk"
+ },
+ {
+  "name": "Repositioning a Body on Gritty Concrete",
+  "author": "PostProdDog",
+  "url": "https://freesound.org/people/PostProdDog/sounds/535762/",
+  "licence": "CC0 1.0",
+  "used": "drag_body"
+ },
+ {
+  "name": "Body Drag.wav",
+  "author": "Wallch503",
+  "url": "https://freesound.org/people/Wallch503/sounds/507473/",
+  "licence": "CC0 1.0",
+  "used": "drag_body"
+ },
+ {
+  "name": "Rummaging in a pocket",
+  "author": "melle_teich",
+  "url": "https://freesound.org/people/melle_teich/sounds/565969/",
+  "licence": "CC0 1.0",
+  "used": "search_body"
+ },
+ {
+  "name": "picking house.ogg",
+  "author": "Kneeling",
+  "url": "https://freesound.org/people/Kneeling/sounds/643865/",
+  "licence": "CC0 1.0",
+  "used": "lockpick"
+ },
+ {
+  "name": "Tape start .wav",
+  "author": "sophiehall3535",
+  "url": "https://freesound.org/people/sophiehall3535/sounds/245927/",
+  "licence": "CC0 1.0",
+  "used": "tape_reel"
+ },
+ {
+  "name": "Reel to reel tape switch",
+  "author": "DSAron",
+  "url": "https://freesound.org/people/DSAron/sounds/796605/",
+  "licence": "CC0 1.0",
+  "used": "tape_reel"
+ },
+ {
+  "name": "Film Camera Click Shutter",
+  "author": "drewtait",
+  "url": "https://freesound.org/people/drewtait/sounds/676375/",
+  "licence": "CC0 1.0",
+  "used": "camera_click"
+ },
+ {
+  "name": "pentax me - film wind 04.wav",
+  "author": "Anthousai",
+  "url": "https://freesound.org/people/Anthousai/sounds/337177/",
+  "licence": "CC0 1.0",
+  "used": "camera_click"
+ },
+ {
+  "name": "mechanical timer.wav",
+  "author": "monotraum",
+  "url": "https://freesound.org/people/monotraum/sounds/376193/",
+  "licence": "CC0 1.0",
+  "used": "timer"
+ },
+ {
+  "name": "sizzling_frypan.WAV",
+  "author": "beatmad",
+  "url": "https://freesound.org/people/beatmad/sounds/201936/",
+  "licence": "CC0 1.0",
+  "used": "toxin_cut"
+ },
+ {
+  "name": "ShovelSizzle8_mod.MP3",
+  "author": "rabban625",
+  "url": "https://freesound.org/people/rabban625/sounds/436470/",
+  "licence": "CC0 1.0",
+  "used": "toxin_cut"
  },
  {
   "name": "VS Chamber Orchestra: Community Edition",

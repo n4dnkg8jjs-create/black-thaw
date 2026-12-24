@@ -5,7 +5,8 @@ import {GN,HG,HALF} from '../world/layout.js';
 export const GR={WORLD:1,PLAYER:2,NPC:4,VEH:8,PROP:16,RAG:32,GLASS:64};
 export const mask=(m,f)=>(m<<16)|f;
 export let R=null;
-export async function initPhysics(){await RAPIER.init();R=RAPIER;const w=new R.World({x:0,y:-12.5,z:0});w.timestep=1/60;w.numSolverIterations=6;w.mapNewSoftBodies=()=>{};
+export async function initPhysics(){await RAPIER.init();R=RAPIER;const w=new R.World({x:0,y:-12.5,z:0});w.timestep=1/60;w.numSolverIterations=6;
+  w.mapNewSoftBodies=()=>{}; // we have no soft bodies; the wrapper walked over every collider of the city after each step to look for them
   // Rapier's wrapper finds things by slot only, so removing something twice wiped whatever had taken its slot since. Now only the thing itself can be removed.
   // guard-start
   for(const[f,set]of[['removeCollider','colliders'],['removeRigidBody','bodies'],['removeImpulseJoint','impulseJoints']]){const go=w[f].bind(w);w[f]=(o,k)=>{if(o&&w[set].get(o.handle)===o)go(o,k)}}

@@ -4,10 +4,10 @@ import * as THREE from 'three';
 import {G} from '../core/game.js';import {clamp,lerp} from '../core/util.js';
 // q = how well it was made. words = what a witness would say about the man
 export const FACES={
-  anders:{name:'Anders',tint:'#cfa283',q:.9,price:0,words:'fair, about forty, a tired face',note:'The one you came with. Mira cut it herself. It has fooled two checkpoints.'},
+  anders:{name:'Anders',tint:'#cfa283',q:.9,price:0,words:'fair, about forty, a tired face',note:'The one you came with. Matvei cut it himself. It has fooled two checkpoints.'},
   emil:{name:'Emil',tint:'#dcb79f',q:.92,price:650,words:'pale, not thirty, clean shaven',note:'A clerk\u2019s face. Nobody looks at it twice.'},
   viktor:{name:'Viktor',tint:'#a27452',q:.95,price:1400,words:'dark, fifties, heavy in the jaw',note:'Heavier work around the mouth. Holds up when you talk.'},
-  josip:{name:'Josip',tint:'#6f4a34',q:.98,price:2600,words:'brown skinned, lean, grey at the temples',note:'Lena\u2019s best. The seams sit under the jaw, where only a doctor would look.'}};
+  josip:{name:'Josip',tint:'#6f4a34',q:.98,price:2600,words:'brown skinned, lean, grey at the temples',note:'The best of the four. The seams sit under the jaw, where only a doctor would look.'}};
 const WORN=[[.6,'The seam behind your jaw is lifting'],[.35,'Your mask is torn. Up close it will not pass'],[.12,'Your mask is coming apart']];
 let M=null,at=-9,hp=null,wearT=0;
 export function initMask(){if(M)return M;
@@ -29,5 +29,5 @@ export function initMask(){if(M)return M;
       if((wearT-=dt)<0){wearT=5;if(p.masked&&!p.jayGear&&!G.inside&&G.started){const s=st(),o=s.cond;s.cond=Math.max(0,o-5/3000*(1+(p.sprinting?1:0)+(p.swim?6:0)));for(const[k,t]of WORN)if(o>=k&&s.cond<k)G.ui?.toast(t)}paint()}}};
   // skin tone and grime on the model's mask node
   let sig='';const C=new THREE.Color(),D=new THREE.Color('#6a5a4a');
-  const paint=()=>{const p=G.player;if(!p?.ch||p.jayGear)return;const s=st(),k=s.face+(s.cond*20|0)+p.ch.root.id;if(k===sig)return;const n=p.ch.body.getObjectByName('mask');if(!n)return;sig=k;C.set(FACES[s.face].tint);const base=st.base??=new THREE.Color(FACES.anders.tint);n.traverse(o=>{if(o.isMesh)for(const m of[].concat(o.material)){if(!/skin|mask/i.test(m.name))continue;m.userData.c0??=m.color.clone();m.color.copy(m.userData.c0);m.color.r*=C.r/base.r;m.color.g*=C.g/base.g;m.color.b*=C.b/base.b;m.color.lerp(D,(1-s.cond)*.35)}})};
+  const paint=()=>{const p=G.player;if(!p?.ch||p.jayGear)return;const s=st(),k=s.face+(s.cond*20|0)+p.ch.root.id+(p.ch.maskId||'');if(k===sig)return;const n=p.ch.body.getObjectByName('mask');if(!n)return;sig=k;C.set(FACES[s.face].tint);const base=st.base??=new THREE.Color(FACES.anders.tint);n.traverse(o=>{if(o.isMesh)for(const m of[].concat(o.material)){if(!/skin|mask/i.test(m.name))continue;m.userData.c0??=m.color.clone();m.color.copy(m.userData.c0);if(!p.ch.pk){m.color.r*=C.r/base.r;m.color.g*=C.g/base.g;m.color.b*=C.b/base.b}m.color.lerp(D,(1-s.cond)*.35)}})};
   M.paint=paint;G.mask=M;G.bus.on('outfit',()=>{sig='';paint()});paint();return M}

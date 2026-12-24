@@ -1,16 +1,6 @@
 [
- {
-  "name": "Libre Caslon Condensed",
-  "author": "The Libre Caslon Condensed Project Authors",
-  "url": "https://github.com/ertekinno/libre-caslon-condensed",
-  "licence": "SIL Open Font License 1.1",
-  "used": "assets/fonts/libre-caslon-condensed-latin-*.woff2"
- },
- {
-  "name": "Covered By Your Grace",
-  "author": "Kimberly Geswein",
-  "url": "https://fonts.google.com/specimen/Covered+By+Your+Grace",
-  "licence": "SIL Open Font License 1.1",
-  "used": "assets/fonts/covered-by-your-grace-latin-400-normal.woff2"
- }
+ {"name": "Hakk and Hakk Tal", "author": "Made for Black Thaw (tools/fonts/build.py)", "url": "", "licence": "SIL Open Font License 1.1", "used": "all titles and numbers"},
+ {"name": "Schibsted Grotesk", "author": "The Schibsted Grotesk Project Authors", "url": "https://github.com/schibsted/schibsted-grotesk", "licence": "SIL Open Font License 1.1", "used": "running text and subtitles"},
+ {"name": "Libre Caslon Condensed", "author": "The Libre Caslon Condensed Project Authors", "url": "https://github.com/ertekinno/libre-caslon-condensed", "licence": "SIL Open Font License 1.1", "used": "signs in the town"},
+ {"name": "Covered By Your Grace", "author": "Kimberly Geswein", "url": "https://fonts.google.com/specimen/Covered+By+Your+Grace", "licence": "SIL Open Font License 1.1", "used": "handwriting"}
 ]

@@ -14,7 +14,7 @@ function begin(n,o){const pl=G.player,P=pl.ch,N=n.ch;
   if(C&&C.n===n&&!C.dead){clearTimeout(C.end);C.end=0;return C}
   if(C)finish(true);
   const seated=/^Sitting|^sit/i.test(N.full?.name||'')||N.seated,c=C={n,seated,rig:new Rig(),t:0,step:1.3,last:null,cuts:0,hold:{state:n.state,look:n.look,scripted:n.scripted,path:n.path,mute:n.mute},v:null,fov0:G.camera.fov,o,talkT:0};
-  if(pl.cur){pl.cancelReload();pl.equip('hands')}pl.crouching=false;S.on=true;S.npc=n;G.cine=true;n.scripted=true;n.talking=true;n.state='hold';n.path=null;n.mute=9;n.look=P.pos;n.face=P.pos;N.vel.set(0,0,0);if(!seated&&N.full&&!N.full.soft&&!N.dead)N.stop?.(.3);
+  if(pl.cur){pl.cancelReload();pl.equip('hands')}pl.crouching=false;S.on=true;S.npc=S.n=n;G.cine=true;for(const q of[P,N])try{face(q)?.hi?.(true)}catch{}n.scripted=true;n.talking=true;n.state='hold';n.path=null;n.mute=9;n.look=P.pos;n.face=P.pos;N.vel.set(0,0,0);if(!seated&&N.full&&!N.full.soft&&!N.dead)N.stop?.(.3);
   // off the street grid (the crash site, a bus shelter) the walk map calls every spot blocked: there only solid things count
   const map=G.inside?G.inside.nav:G.nav,barred=(x,z)=>!!map?.blocked?.(x,z)&&!map.blocked(N.pos.x,N.pos.z)&&!map.blocked(P.pos.x,P.pos.z);
   // stand at arm's length and a bit: too close or too far looks wrong in a two-shot
@@ -31,28 +31,32 @@ const TALK=/^(talk[1-4]|talk_angry|Idle_Talking_Loop)$/;
 const calm=ch=>{if(ch.idl)ch.idl.t=1e3;ch.idT=3};
 // some of the filmed talk drops the head right onto a shoulder. In a close-up that reads as a broken neck: a little tilt stays, the rest is taken out
 const FW=V(),level=(ch,w)=>{if(ch.dead)return;const m=ch.b.Head.matrixWorld.elements,s=(m[4]*Math.cos(ch.yaw)-m[6]*Math.sin(ch.yaw))/Math.hypot(m[4],m[5],m[6]),r=Math.asin(clamp(s,-1,1)),x=(Math.abs(r)-.14)*.85*w;if(x<.01)return;const a=x*Math.sign(r);FW.set(Math.sin(ch.yaw),0,Math.cos(ch.yaw));turn(ch,'neck_01',FW,a*.5);turn(ch,'Head',FW,a*.5);ch.root.updateMatrixWorld(true)};
+// and some of it throws the arms up to the edges of a close picture: while they only talk, elbows stay below the chest and hands below the shoulders
+const PA=V(),PB=V(),PC=V(),AX=V(),DN=V(0,-1,0),small=ch=>{if(!TALK.test(ch.full?.name||'')||ch.full.name==='talk_angry'||!ch.b)return;for(const s of['l','r']){const u=ch.b['upperarm_'+s],e=ch.b['lowerarm_'+s],h=ch.b['hand_'+s];if(!u||!e||!h)continue;PA.setFromMatrixPosition(u.matrixWorld);PB.setFromMatrixPosition(e.matrixWorld);PC.subVectors(PB,PA).normalize();let x=Math.asin(clamp(PC.y,-1,1))+.85;if(x>0){turn(ch,'upperarm_'+s,AX.crossVectors(PC,DN).normalize(),x*.9);ch.root.updateMatrixWorld(true);PB.setFromMatrixPosition(e.matrixWorld)}PC.setFromMatrixPosition(h.matrixWorld);const L=PC.distanceTo(PB)||.25,top=Math.asin(clamp((PA.y-.10-PB.y)/L,-1,1));PC.sub(PB).normalize();x=Math.asin(clamp(PC.y,-1,1))-top;if(x>0){turn(ch,'lowerarm_'+s,AX.crossVectors(PC,DN).normalize(),x*.9);ch.root.updateMatrixWorld(true)}}};
 const quiet=(ch,f=.45)=>{if(ch.ges&&ch.drop)ch.drop(ch.ges,.35);if(TALK.test(ch.full?.name||''))ch.stop(f)};
 // standing people talk with the whole body: the arms alone, on hips that stay still, make them lean
 const chat=(ch,g,sit)=>{if(!sit&&/^talk([1-4]|_angry)$/.test(g)&&ch.pose&&ch.has?.(g)&&(!ch.full||ch.full.soft||TALK.test(ch.full.name))){if(ch.ges&&ch.drop)ch.drop(ch.ges,.3);if(ch.pose(g,{upper:false,loop:true,fade:.45,at:Math.random()*3})&&ch.full)ch.full.soft=true}else gesture(ch,g,{k:.8},sit?null:'Idle_Talking_Loop')};
 const keyOff=()=>{C?.key?.off();if(C)C.key=null};
 // cut to somebody. w: 'a' Elias, 'b' the other
-function shot(w,kind,push=0,side=0){const c=C;if(!c)return;const f=c.pair.view(w,kind),ch=w==='a'?c.pair.a:c.pair.b,off=f.l.clone().sub(head(ch,V()));if(side){const r=V().subVectors(f.l,f.p).cross(V(0,1,0)).normalize().multiplyScalar(side);off.add(r);f.l.add(r)}const to=push?f.p.clone().lerp(f.l,push):null;c.rig.cut({p:f.p,l:f.l,fov:f.fov,to:to?{p:to,fov:f.fov-1.5}:null,time:9,track:kind==='two'?null:v=>head(ch,v).add(off),anchor:kind==='ots'?v=>head(w==='a'?c.pair.b:c.pair.a,v):null,hand:kind==='two'?.7:1});S.now=c.now=w+kind;c.cut=0;c.cuts++}
+function shot(w,kind,push=0,side=0){const c=C;if(!c)return;const f=c.pair.view(w,kind),ch=w==='a'?c.pair.a:c.pair.b,off=f.l.clone().sub(head(ch,V()));if(side){const r=V().subVectors(f.l,f.p).cross(V(0,1,0)).normalize().multiplyScalar(side);off.add(r);f.l.add(r)}const to=push?f.p.clone().lerp(f.l,push):null;const z=f.fov*(kind==='two'?1:.86);c.rig.cut({p:f.p,l:f.l,fov:z,to:to?{p:to,fov:z-1.5}:null,time:9,track:kind==='two'?null:v=>head(ch,v).add(off),anchor:kind==='ots'?v=>head(w==='a'?c.pair.b:c.pair.a,v):null,hand:kind==='two'?.7:1});S.now=c.now=w+kind;c.cut=0;c.cuts++}
 // which body does what while a line is spoken
-const GES=[[/^(no|never|nothing|none)\b/i,'shake_head'],[/^(yes|all right|good|fine|agreed)\b/i,'nod'],[/!/,'talk_angry'],[/\b(please|sorry|god|christ)\b/i,'talk_plead'],[/\b(there|over there|that way|look)\b/i,'explain'],[/\?$/,'ask']]; // (talk2, talk3 and talk4 bring a hand between the face and the camera)
-function speak(who,text,sec){const c=C,me=who==='Elias',ch=me?c.pair.a:c.pair.b,ot=me?c.pair.b:c.pair.a;c.speak=ch;c.talkT=sec;const n=c.n;let g=(GES.find(q=>q[0].test(text))||[])[1]||pick(['talk1','talk1','explain']);if(g==='ask')g=pick(['shrug','talk1','explain']);if(!c.lockPose||me)chat(ch,g,c.seated&&!me);quiet(ot);const lv=()=>G.voice?.level?.(me?'Elias':n)||0;face(ch)?.say?.(G.voice?.has||sec?sec:lv);return n}
+const GES=[[/^(no|never|nothing|none)\b/i,'shake_head'],[/^(yes|all right|good|fine|agreed)\b/i,'nod'],[/!/,'talk_angry'],[/\b(please|sorry|god|christ)\b/i,'talk_plead'],[/\b(there|over there|that way|look)\b/i,'explain'],[/\b(i|me|my|we|our)\b.*\b(know|think|mean|swear|promise|want|lost|loved)\b/i,'hand_chest'],[/\b(maybe|perhaps|suppose|i think|let me)\b/i,'think'],[/\?$/,'ask']];
+// where a line may be cut: the end of a sentence near the middle, never in the middle of a thought
+const breath=(t,d)=>{let b=0,q=1;for(const m of t.matchAll(/[.?!,:;]\s/g)){const f=(m.index+1)/t.length,w=Math.abs(f-.55)+(/[,:;]/.test(m[0])?.18:0);if(f>.3&&f<.82&&w<q){q=w;b=f}}return b?b*d+.08:0}
+function speak(who,text,sec){const c=C,me=who==='Elias',ch=me?c.pair.a:c.pair.b,ot=me?c.pair.b:c.pair.a;c.speak=ch;c.talkT=sec;const n=c.n;let g=(GES.find(q=>q[0].test(text))||[])[1]||pick(['talk1','talk2','talk3','talk4','explain'].filter(x=>x!==c.lg));if(g==='ask')g=pick(['shrug','talk1','explain']);c.lg=g;if(!c.lockPose||me)chat(ch,g,c.seated&&!me);quiet(ot);c.ear={ch:ot,t:sec*(.45+Math.random()*.4),q:/\?\s*$/.test(text)};const lv=()=>G.voice?.level?.(me?'Elias':n)||0;face(ch)?.say?.(G.voice?.has||sec?sec:lv);return n}
 const secs=t=>1.1+t.length*.052;
 async function lines(l){const c=C;for(let i=0;i<(l||[]).length;i++){if(!c||C!==c||c.dead)return false;const[w,t]=l[i],me=w==='Elias',k=me?'a':'b',radio=!me&&c.o.radio?.includes(w);
     const v=G.voice?.line?.(w,t,{npc:me?null:c.n,pos:(me?c.pair.a:c.pair.b).pos,radio})||0,d=Math.max(v,v?0:secs(t));
     // vary the frame: open wide, then over the shoulder, close in when it matters
     const prev=c.last;c.last=w;const kind=c.cuts<2&&c.t<1.2?null:prev===w?(c.now?.endsWith('cu')?'ots':'cu'):i===l.length-1&&t.length<44?'cu':'ots';if(kind)shot(k,kind,.05);
-    speak(w,t,d);const long=d>3.6&&kind==='ots'?d*.56:0;c.late=long?{t:long,f:()=>shot(k==='a'?'b':'a','cu',.03),b:d*.24,g:()=>shot(k,'cu',.03)}:null;
+    speak(w,t,d);const long=d>3.4&&kind==='ots'?breath(t,d):0;c.late=long&&d-long>1.1?{t:long,f:()=>shot(k==='a'?'b':'a','cu',.03),b:Math.min(1.7,(d-long)*.6),g:()=>shot(k,'cu',.03)}:null;
     if(kind===null)c.late={t:1.5,f:()=>shot(k,'ots',.05)};
     await c.v.line(/^(Officer|Citizen)$/.test(w)?c.who:w,t,{sec:v||undefined});c.late=null}
   return C===c&&!c.dead}
 async function choose(l,q){const c=C;if(!c)return;shot('b','cu',.07,.15);c.speak=null;quiet(c.pair.a);quiet(c.pair.b);const r=await c.v.choices(l,q);return C===c&&!c.dead?r:undefined}
 function release(){const c=C;if(!c||c.end)return;c.end=setTimeout(()=>{if(C===c)finish()},260)} // a short grace so the next question carries on in the same frame
 function finish(){const c=C;if(!c)return;clearTimeout(c.end);keyOff();C=null;if(c.tense)G.audio.mood?.(null);c.dead=true;const n=c.n,h=c.hold,pl=G.player;try{c.v?.close?.()}catch{}n.talking=false;n.scripted=h.scripted;n.mute=0;if(n.state==='hold'&&!n.dead){n.state=h.state;n.look=h.look;n.path=h.path}lookAt(n.ch,null);lookAt(pl.ch,null);if(n.ch.full?.name==='Idle_Talking_Loop'||n.ch.full?.soft)n.ch.stop(.5);if(pl.ch.full&&!pl.dead)pl.ch.stop(.35);quiet(n.ch);quiet(pl.ch);
-  S.on=false;S.npc=null;G.cine=!!G.scenes?.on;if(!G.cine){G.cineCam=null;pl.cy=pl.ch.yaw;pl.cp=-.08;pl.snap=true;pl.fov=62;G.camera.fov=62;G.camera.up.set(0,1,0);G.camera.updateProjectionMatrix()}G.bus.emit('talk',n,false)}
+  for(const q of[n.ch,pl.ch])try{face(q)?.hi?.(false)}catch{}G.engine.dof=null;S.on=false;S.npc=S.n=null;G.cine=!!G.scenes?.on;if(!G.cine){G.cineCam=null;pl.cy=pl.ch.yaw;pl.cp=-.08;pl.snap=true;pl.fov=62;G.camera.fov=62;G.camera.up.set(0,1,0);G.camera.updateProjectionMatrix()}G.bus.emit('talk',n,false)}
 // ---------- public ----------
 S.open=async(o={})=>{const n=o.npc;if(!n||n.dead||G.player.dead)return null;const c=begin(n,o);let r=null;try{if(o.lines?.length){if(!await lines(o.lines))return undefined;r=true}if(o.options?.length){const l=o.options.map(x=>({...x,label:x.label??x.l??x.text}));r=await choose(l,{prompt:o.prompt,time:o.time});if(r){r=o.options.find(x=>x.id===r.id)||r;if(r.say)await lines(r.say)}}}finally{if(C===c&&!o.keep)release()}return r};
 S.close=()=>finish();S.lines=lines;
@@ -106,17 +110,21 @@ S.street=async n=>{const I=G.life?.who?.(n)||{side:'neutral'},side=I.side||'neut
   finally{if(C===c)release()}};
 // a shop with somebody behind the counter: a word first, then the goods. Coming back within a minute goes straight to them
 S.counter=async(n,then)=>{if(G.time-(n.served??-99)<60||G.heat.lvl>1||n.state==='combat'||S.on)return then();const c=begin(n,{quick:true,camera:'ots',who:'Shopkeeper',role:''});let go=false;try{const r=await choose(['buy','ask','leave'].map(id=>({id,label:COUNTER[id].l})),{prompt:COUNTER.prompt});if(!r)return;if(r.id==='ask'){c.v.role?.('');return await S.street(n)}await lines(COUNTER[r.id].say);go=r.id==='buy'}finally{if(C===c)release()}if(go){n.served=G.time;finish();then()}};
+// nothing between the lens and the face: a hand that swings into the line is lowered, and the camera goes a little higher until it is free
+const c1=V(),c2=V(),c3=V();function clearLens(c,dt){const cam=G.camera,w=c.now?.[0],t=w==='a'?c.pair.a:c.pair.b;if(!w||c.now.endsWith('two')){c.up=0;G.engine.dof=null;return}head(t,c1);const L=c2.subVectors(c1,cam.position).length();c2.divideScalar(L);let hit=null;for(const ch of[c.pair.a,c.pair.b])for(const s of['hand_l','hand_r','lowerarm_l','lowerarm_r']){const b=ch.b[s];if(!b)continue;c3.setFromMatrixPosition(b.matrixWorld).sub(cam.position);const d=c3.dot(c2);if(d<.05||d>L-.16)continue;c3.addScaledVector(c2,-d);if(c3.length()<.055+.10*d)hit=ch}if(hit){c.up=Math.min(.09,(c.up||0)+dt*.35);if((c.block=(c.block||0)+dt)>.12&&!c.lockPose){c.block=0;quiet(hit,.3)}}else{c.block=0;c.up=Math.max(0,(c.up||0)-dt*.05)}if(c.up){cam.position.y+=c.up;cam.rotateX(-c.up/L);cam.updateMatrixWorld()}G.engine.dof={d:L,k:c.now.endsWith('cu')?1:.75}}
 // ---------- every frame ----------
 G.cineTalk=S;
 export function initTalk(){G.talk=S;G.bus.on('toxin',()=>burnt=G.time);G.bus.on('melted',()=>burnt=G.time);const stop=p=>{if(C&&p&&Math.hypot((p.x??p.ch?.pos.x)-C.n.ch.pos.x,(p.z??p.ch?.pos.z)-C.n.ch.pos.z)<34)finish()};G.bus.on('explosion',stop);G.bus.on('shot',stop);G.bus.on('playerDead',()=>finish());G.bus.on('npcDead',n=>{if(C?.n===n)finish()});return S}
 let shopped=false;const counter=()=>{if(!G.ui?.shop)return;shopped=true;const old=G.ui.shop;G.ui.shop=(k,...a)=>{const n=G.inside?.keeper;if(n&&!n.dead&&!n.gone&&n.ch.pos.distanceTo(G.player.ch.pos)<4.5)S.counter(n,()=>old(k,...a));else return old(k,...a)}};
 export function updateTalk(dt){const c=C;if(!shopped)counter();
   if(!c){const t=G.life?.talk;if(t&&!t.scenes){t.scenes=true;const old=t.fn;t.fn=q=>{const n=t.n;if(!n)return;if(G.heat.exposed?.()||G.heat.lvl>1||n.rx||n.held||G.runner?.m&&G.rules?.noAlarm)return old(q);t.cd=G.time+2.5;S.street(n)}}return}
-  const pl=G.player,P=pl.ch,n=c.n,N=n.ch;c.t+=dt;c.cut+=dt;if(n.dead||n.gone||pl.dead||n.state==='combat')return finish();
+  const pl=G.player,P=pl.ch,n=c.n,N=n.ch;c.t+=dt;c.cut+=dt;P.root.visible=true;if(n.dead||n.gone||pl.dead||n.state==='combat')return finish();
   // step in, turn to face, look each other in the eye
   if(c.to){const dx=c.to.x-P.pos.x,dz=c.to.z-P.pos.z,d=Math.hypot(dx,dz);if(d<.07||c.t>1.5){c.to=null;P.vel.set(0,0,0);c.stand();if(c.now)shot(c.now[0],c.now.slice(1),.05)}else{const s=Math.min(1.7,d*3+.4);P.vel.x=dx/d*s;P.vel.z=dz/d*s}}
   P.yaw=dampAngle(P.yaw,Math.atan2(N.pos.x-P.pos.x,N.pos.z-P.pos.z),7,dt);pl.cy=P.yaw;pl.cp=0;n.face=P.pos;n.look=P.pos;n.mute=9;if(!c.seated)N.yaw=dampAngle(N.yaw,Math.atan2(P.pos.x-N.pos.x,P.pos.z-N.pos.z),6,dt);
-  calm(P);calm(N);lookAt(P,head(N,c.h1??=V()));lookAt(N,head(P,c.h2??=V()));const lw=Math.min(1,c.t*4);level(P,lw);level(N,lw);
+  calm(P);calm(N);lookAt(P,head(N,c.h1??=V()));lookAt(N,head(P,c.h2??=V()));const lw=Math.min(1,c.t*4);small(P);small(N);level(P,lw);level(N,lw);
   if(c.speak&&(c.talkT-=dt)<0){const s=c.speak;c.speak=null;quiet(s);}
+  // the listener is alive: a nod at a pause, a glance away at a question
+  const E=c.ear;if(E&&(E.t-=dt)<0){c.ear=null;if(!c.lockPose&&!E.ch.full&&E.ch.has?.('nod')&&Math.random()<.6)E.ch.gesture?.(E.q?'think':'nod',{k:.6})}
   const L=c.late;if(L&&(L.t-=dt)<0){L.f();c.late=L.g?{t:L.b,f:L.g}:null}
-  c.rig.apply(dt);G.cineCam=null}
+  c.rig.apply(dt);clearLens(c,dt);G.cineCam=null}

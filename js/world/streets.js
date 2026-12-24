@@ -15,10 +15,16 @@ export function buildStops(){if(STOPS.length)return STOPS;const add=(i,j,k,u=0)=
   add(3,4,0);for(let j=0;j<N;j++)for(let i=0;i<N;i++){if(i===3&&j===4)continue;const k=hash(i,j,7)*4|0;if((i*2+j*3)%4!==1)continue;const nx=i+[0,0,1,-1][k],nz=j+[1,-1,0,0][k];if(nx<0||nz<0||nx>=N||nz>=N)continue;if(k===2&&i===CANAL-1||k===3&&i===CANAL)continue;add(i,j,k,hash(i,j,3)<.5?-10:10)}return STOPS}
 // ---------- kerb parking: deterministic slots, so a street keeps its own cars ----------
 const DENS={'Old Town':.42,Centre:.46,Northgate:.5,Foundry:.36,Harbour:.36,Research:.34};
-export function slotsNear(x,z,r){buildStops();const o=[],a=Math.floor((x-r-O)/PITCH),b=Math.floor((x+r-O)/PITCH),c=Math.floor((z-r-O)/PITCH),d=Math.floor((z+r-O)/PITCH);for(let j=c;j<=d;j++)for(let i=a;i<=b;i++)for(const ns of[0,1]){if(ns?(i<0||i>N||j<0||j>=N||i===CANAL):(j<0||j>N||i<0||i>=N))continue;
-    for(const s of[-1,1])for(let k=0;k<7;k++){const u=19+k*7.6+hash(i,j,k,s+ns*5)*.7;const X=ns?lineAt(i)+s*5.85:lineAt(i)+u,Z=ns?lineAt(j)+u:lineAt(j)+s*5.85;if(Math.abs(X)>428||Z>428||Z<-428)continue;if((X-x)**2+(Z-z)**2>r*r)continue;const id=`${i},${j},${ns},${s},${k}`;if(hash(i*7+k,j*3+ns,s*11+5)>(DENS[L.district(X,Z)]??.3))continue;if(STOPS.some(q=>Math.abs(q.x-X)<(q.fx?17:5)&&Math.abs(q.z-Z)<(q.fz?17:5)))continue;
+// slotsNear: places that have a parked car. kerbNear: the places left empty, same form {id,x,z,yaw,h,i,j,ns,s,u}, yaw = the way the car faces
+export const kerbNear=(x,z,r)=>slotsNear(x,z,r,true);
+// where Elias's own car stands on the first day: Söderbron, 64 m on foot from the door in Klockgränd and out of its sight. One of the empty places, so nothing else parks here
+export const HOME_KERB={x:-102.8,z:162.15,yaw:-Math.PI/2};
+export function slotsNear(x,z,r,empty=false){buildStops();const o=[],a=Math.floor((x-r-O)/PITCH),b=Math.floor((x+r-O)/PITCH),c=Math.floor((z-r-O)/PITCH),d=Math.floor((z+r-O)/PITCH);for(let j=c;j<=d;j++)for(let i=a;i<=b;i++)for(const ns of[0,1]){if(ns?(i<0||i>N||j<0||j>=N||i===CANAL):(j<0||j>N||i<0||i>=N))continue;
+    for(const s of[-1,1])for(let k=0;k<7;k++){const u=19+k*7.6+hash(i,j,k,s+ns*5)*.7;const X=ns?lineAt(i)+s*5.85:lineAt(i)+u,Z=ns?lineAt(j)+u:lineAt(j)+s*5.85;if(Math.abs(X)>428||Z>428||Z<-428)continue;if((X-x)**2+(Z-z)**2>r*r)continue;const id=`${i},${j},${ns},${s},${k}`;if(hash(i*7+k,j*3+ns,s*11+5)>(DENS[L.district(X,Z)]??.3)!==empty)continue;if(STOPS.some(q=>Math.abs(q.x-X)<(q.fx?17:5)&&Math.abs(q.z-Z)<(q.fz?17:5)))continue;
       // right-hand traffic: heading along +z the kerb is on the -x side
-      o.push({id,x:X,z:Z,yaw:ns?(s<0?0:Math.PI):(s>0?Math.PI/2:-Math.PI/2),h:hash(i+k*3,j,s+9,ns),i,j,ns,s,u})}}return o}
+      o.push({id,x:X,z:Z,yaw:ns?(s<0?0:Math.PI):(s>0?Math.PI/2:-Math.PI/2),h:hash(i+k*3,j,s+9,ns),i,j,ns,s,u})}}
+  // cars on the driveways of the private houses
+  if(!empty)for(const d of L.DRIVES)if((d.x-x)**2+(d.z-z)**2<r*r)o.push(d);return o}
 // ---------- pavement graph: four corners per crossing ----------
 const W=N+1,cid=(i,j,a,b)=>(j*W+i)*4+(a>0?1:0)+(b>0?2:0),cpos=n=>{const q=n>>2,i=q%W,j=q/W|0;return[lineAt(i)+((n&1)?-NC+7-0:NC-7),lineAt(j)+((n&2)?-NC+7:NC-7)]};
 // corner (a,b) of node (i,j): a,b = side of the road centre

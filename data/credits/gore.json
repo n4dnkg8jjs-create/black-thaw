@@ -1,0 +1,9 @@
+[
+ {
+  "name": "Wounds, organs, blood, bullet marks and cut surfaces",
+  "author": "made for this game (tools/gore_tex.py, tools/gore_models.py)",
+  "url": "",
+  "licence": "original work",
+  "used": "gore_noise.png, gore_cut_c.jpg, gore_cut_n.jpg, gore_marks.png, decal_hits.png, prop_gore.glb"
+ }
+]

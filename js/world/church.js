@@ -22,23 +22,24 @@ export function church(B,cx,cz,g,{solid,col,place,R}){
   const slope=(W,u,y,d0,d1,w,h)=>{quad('stone',W,[u-w/2,y,d1],[u+w/2,y,d1],[u+w/2,y+h,d0],[u-w/2,y+h,d0],[W.n[0]*.6,.8,W.n[2]*.6]);for(const e of[-1,1]){const a=[u+e*w/2,y,d1],b=[u+e*w/2,y,d0],c=[u+e*w/2,y+h,d0],n=W.P(e,0,0).map((v,i)=>v-W.P(0,0,0)[i]);e>0?quad('stone',W,a,b,c,c,n):quad('stone',W,b,a,c,c,n)}const p=W.P(u,y+h*.42,(d0+d1)/2);B.blob('snowg',p[0],p[1],p[2],W.n[0]?(d1-d0)*.62:w*.5,.16,W.n[0]?w*.5:(d1-d0)*.62,u+y,8)};
 
   // nave
-  const nz=cz+2;solid('brick2',cx,6+g,nz,16,12,38);
+  const nz=cz+2;solid('brick2',cx,6+g,nz,16,12,38);col(cx,.7,nz,16.56,1.2,38.5);col(cx,.7,cz+21,9.5,1.2,9.4);
   for(const e of[1,-1]){const W=wall(cx+e*8,nz,e*Math.PI/2),z=o=>e>0?-o:o;W.box('stone',0,.55,.12,38.2,1.1,.3);W.box('stone',0,1.15,.07,38.2,.12,.3);W.box('stone',0,3.05,.06,38.1,.16,.22);dent(W,-18.6,18.6,11.45);
-    for(let k=0;k<6;k++){const u=z(-16+k*6);W.box('brick2',u,3.2,.72,1.05,6.4,1.44);W.box('stone',u,.5,.76,1.2,1,1.6);slope(W,u,6.4,.85,1.52,1.13,.75);W.box('brick2',u,7.6,.42,.95,4.6,.86);slope(W,u,9.9,.02,.92,1.03,.95);const p=W.P(u,3,.7);col(p[0],3,p[2],1.45,6,1.05);
+    for(let k=0;k<6;k++){const u=z(-16+k*6);W.box('brick2',u,3.2,.72,1.05,6.4,1.44);W.box('stone',u,.5,.76,1.2,1,1.6);slope(W,u,6.4,.85,1.52,1.13,.75);W.box('brick2',u,7.6,.42,.95,4.6,.86);slope(W,u,9.9,.02,.92,1.03,.95);const p=W.P(u,3,.7);{const p=W.P(u,3,.76);col(p[0],3,p[2],1.62,6,1.24);}
       window_(W,z(-13+k*6),3.55,1.95,6.6,k*2+e)}}
   // roof with ridge and snow
   for(const sg of[1,-1]){const a=[cx+sg*8.75,12+g-.12],b=[cx,21];B.quad('roof',...(sg>0?[[a[0],a[1],cz+20.8],[a[0],a[1],cz-16.8],[b[0],b[1],cz-16.8],[b[0],b[1],cz+20.8]]:[[a[0],a[1],cz-16.8],[a[0],a[1],cz+20.8],[b[0],b[1],cz+20.8],[b[0],b[1],cz-16.8]]),[sg*.72,.69,0],[0,0,10,0,10,3,0,3]);B.box('gmetal',a[0]+sg*.05,a[1]-.04,cz+2,.2,.16,37.4)}
   B.box('copper',cx,21.02,cz+2,.36,.2,37.4);
   // stepped gables
-  for(const e of[-1,1]){const z=cz+2+e*19,W=wall(cx,z,e>0?0:Math.PI),n=8;for(let i=0;i<n;i++){const w=17.2*(1-i/n)+.9,y=12.1+i*1.22;W.box('brick2',0,y+.61,-.3,w,1.22,.8);for(const s of[-1,1]){const u=s*(w/2-.5);W.box('stone',u,y+1.28,-.3,1.16,.14,.98);const p=W.P(u,y+1.34,-.3);B.blob('snowg',p[0],p[1],p[2],.62,.24,.5,i*3+s+e*7,8)}}
+  for(const e of[-1,1]){const z=cz+2+e*19,W=wall(cx,z,e>0?0:Math.PI),n=8;for(let i=0;i<n;i++){const w=17.08*(1-i/n)+.9,y=12.1+i*1.22;W.box('brick2',0,y+.61,-.3,w,1.22,.8);for(const s of[-1,1]){const u=s*(w/2-.5);W.box('stone',u,y+1.28,-.3,1.16,.14,.98);const p=W.P(u,y+1.34,-.3);B.blob('snowg',p[0],p[1],p[2],.62,.24,.5,i*3+s+e*7,8)}}
     W.box('stone',0,12.2,.12,16.4,.2,.3);if(e<0){for(const[u,h]of[[-4.4,2.6],[-2.2,4.4],[2.2,4.4],[4.4,2.6]])niche(W,u,13.2,1.1,h);window_(W,0,13.1,1.5,5.2,31)}else for(const[u,h]of[[-6,1.9],[6,1.9]])niche(W,u,13.0,1,h)}
   // apse
   {const oz=cz-17,r=5.7,H=9.4;for(let i=0;i<5;i++){const a=Math.PI+(i-2)*Math.PI/4.6,W=wall(cx+Math.sin(a)*r*.93,oz+Math.cos(a)*r*.93,a),w=2*r*.93*Math.tan(Math.PI/9.2)+.04;W.box('brick2',0,H/2+g,-1,w,H,2);W.box('stone',0,.55,.1,w+.1,1.1,.26);dent(W,-w/2,w/2,H-.35);window_(W,0,2.9,1.25,4.9,40+i,false);
       const L=[W.P(-w/2-.1,H+.1,.35),W.P(w/2+.1,H+.1,.35),[cx,14,oz]],n=[Math.sin(a)*.62,.78,Math.cos(a)*.62];B.tri('copper',L[0],L[1],L[2],n);const up=(p,q)=>[p[0]+n[0]*q,p[1]+n[1]*q,p[2]+n[2]*q],mix=(p,q,t)=>p.map((v,k)=>v+(q[k]-v)*t);B.quad('snowg',up(mix(L[0],L[2],.04),.13),up(mix(L[1],L[2],.04),.13),up(mix(L[1],L[2],.86),.12),up(mix(L[0],L[2],.86),.12),n,[0,0,1.2,0,.7,1.6,.5,1.6])}
-    col(cx,4.7,cz-19.6,9.4,9.4,5.4)}
+    col(cx,4.7,cz-19.6,9.4,9.4,5.4);col(cx,.7,cz-18,10.9,1.2,4.4);col(cx,.7,cz-20.4,7.8,1.2,4.6)}
 
   // tower
   const tz=cz+21,h=4.5;solid('brick2',cx,13,tz,9,26,9);
+  for(const a of[-1,1])for(const b of[-1,1])col(cx+a*4.2,5,tz+b*4.2,1.9,10,1.9);
   for(let q=0;q<4;q++){const a=q*Math.PI/2,W=wall(cx+Math.sin(a)*h,tz+Math.cos(a)*h,a),back=q===2;
     if(!back){W.box('stone',0,.55,.12,9.2,1.1,.3);W.box('stone',0,1.15,.07,9.2,.12,.28)}
     for(const y of[7.6,13.4,18.9])if(!back||y>18)W.box('stone',0,y,.08,9.1,.2,.26);

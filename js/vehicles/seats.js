@@ -25,16 +25,20 @@ export const ROOF={
  truck:[[2.7,2.7,2.7,2.573,2.599,2.5,2.5,2.5,2.5,2.5,2.5,2.5,2.5,2.5,2.5,2.5,2.5,2.5,2.5,2.5],[2.7,2.7,2.7,2.573,2.599,2.5,2.5,2.5,2.5,2.5,2.5,2.5,2.5,2.5,2.5,2.5,2.5,2.5,2.5,2.5]],
  bus:[[2.885,2.885,2.885,2.885,2.885,2.885,2.885,2.885,2.885,2.885,2.885,2.885,2.885,2.885,2.885,2.885,2.885,2.885,2.92,2.92],[2.885,2.885,2.885,2.885,2.885,2.885,2.885,2.885,2.885,2.885,2.885,2.885,2.885,2.885,2.885,2.885,2.885,2.885,2.885,2.885],[2.885,2.885,2.885,2.885,2.885,2.885,2.885,2.885,2.885,2.885,2.885,2.885,2.885,2.885,2.885,2.885,2.885,2.885,2.885,2.885],[2.885,2.885,2.885,2.885,2.885,2.885,2.885,2.885,2.885,2.885,2.885,2.885,2.885,2.885,2.885,2.885,2.885,2.885,2.885,2.885]],
 };
+// everything built with tools/veh_build.py carries its own seats, roof line and steering wheel
+export function learn(id,X){if(LEARNT.has(id))return;LEARNT.add(id);if(X.bike){const p=X.seat,s=X.steer;SEATS[id]={s:[[p[0],p[1]+.09,p[2]],[0,p[1]+.11,p[2]-.34]],f:p[1]-.5,a:id==='bicycle'?-.12:id==='motorbike'?-.16:-.02,w:null,bike:{grips:X.grips,pegs:X.pegs,steer:s}};return}
+  if(!X.seats)return;const w=X.steer;SEATS[id]={s:X.seats,f:X.floor,a:X.back,w:w?w.p:null,wr:w?w.r-.012:.165};if(X.roofs)ROOF[id]=X.roofs}
+const LEARNT=new Set();
 // trunk (hips to head joint) and head (joint to top of hair, hat or helmet) by body
 const BODY={heavy:[.7,.30],bheem_f:[.6,.24],civ_f1:[.6,.24],civ_f2:[.6,.24],suit_f:[.6,.24]},MAN=[.645,.275],GAP=.04;
 const cache=new Map();
 // {x,y,z,a,nod}: hips, lean of the trunk, chin down
-export function fit(veh,i,id){const key=veh+i+(BODY[id]?id:'m');let r=cache.get(key);if(r)return r;const S=SEATS[veh],p=S?.s[i];if(!p){cache.set(key,null);return null}
-  const[L,T]=BODY[id]||MAN,R=(ROOF[veh==='patrol'?'suv':veh]||[])[i],at=z=>{if(!R)return 9;const k=(z-p[2]-Z0)/DZ,j=Math.max(0,Math.min(R.length-2,Math.floor(k))),u=Math.max(0,Math.min(1,k-j));return R[j]*(1-u)+R[j+1]*u};
+export function fit(veh,i,id){const key=veh+i+(BODY[id]?id:'m');let r=cache.get(key);if(r)return r;const S=SEATS[veh],p=S?.s[i];if(!p){cache.set(key,null);return null}if(S.bike){r={x:p[0],y:p[1],z:p[2],a:S.a,nod:-S.a*.6,room:1,f:S.f,w:null,bike:S.bike,i};cache.set(key,r);return r}
+  const[L,T]=BODY[id]||MAN,R=(ROOF[veh]||[])[i],at=z=>{if(!R)return 9;const k=(z-p[2]-Z0)/DZ,j=Math.max(0,Math.min(R.length-2,Math.floor(k))),u=Math.max(0,Math.min(1,k-j));return R[j]*(1-u)+R[j+1]*u};
   const room=(dy,dz,a,n)=>{const y=p[1]-dy+Math.cos(a)*L,z=p[2]+dz-Math.sin(a)*L,c=Math.cos(n),s=Math.sin(n);let m=9;for(const[f,b]of[[1,0],[.93,-.09],[.93,.09],[.6,-.13],[.6,.12]]){const fy=T*f*c-b*s,fz=T*f*s+b*c;m=Math.min(m,at(z+fz)-y-fy)}return m-GAP};
   // the seat gives a little, then the back goes down, then the hips slide on, last the chin drops
   let best=null;for(const n of[0,.12,.24,.36])for(const dz of[0,.05,.1])for(const dy of[0,.03,.06])for(let a=S.a;a<S.a+.3;a+=.04){const m=room(dy,dz,a,n);const q={x:p[0],y:p[1]-dy,z:p[2]+dz,a,nod:n,room:m,c:dy*5+dz*4+(a-S.a)*1.2+n*2};if(m>=0?(!best||best.room<0||q.c<best.c):(!best||best.room<0&&m>best.room))best=q}
-  best.f=S.f;best.w=i===0?S.w:null;cache.set(key,best);return best}
+  best.f=S.f;best.w=i===0?S.w:null;best.wr=S.wr||.165;cache.set(key,best);return best}
 // feet of the standing root that puts the hips of the sitting clips on the seat
 export const rootOf=(p,out)=>out.set(p[0],p[1]-.52,p[2]+.31);
 const v=V(),t=V(),pole=V(),q=Q(),qi=Q(),ax=V(),hl=Q(),hr=Q(),P=V();
@@ -45,11 +49,15 @@ export function sit(ch,f,base,steer=0,limbs=true,hands=true){const b=ch.b;if(!b.
   v.setFromMatrixPosition(b.neck_01.matrixWorld).sub(P.setFromMatrixPosition(b.pelvis.matrixWorld)).applyQuaternion(qi.copy(rq).invert());const d=f.a-Math.atan2(-v.z,v.y);
   ax.set(1,0,0).applyQuaternion(rq);ch.wrot(b.pelvis,q.setFromAxisAngle(ax,-d));ch.wrot(b.neck_01,q.setFromAxisAngle(ax,d*.55+f.nod*.6));ch.wrot(b.Head,q.setFromAxisAngle(ax,d*.45+f.nod*.4));
   if(!limbs)return;
+  // astride: feet on the pegs (or going round with the cranks), hands on the bars
+  if(f.bike){const B=f.bike,back=f.i>0,ped=ch.pedal;for(const s of['l','r']){const k=s==='l'?1:-1,T=b['thigh_'+s],K=b['calf_'+s],F=b['foot_'+s],p=B.pegs[k>0?0:1];let y=p[1],z=p[2];if(ped!==undefined&&!back){const a=ped+(k>0?0:Math.PI);y=.29+Math.cos(a)*.165;z=-.06+Math.sin(a)*.165}else if(ch.footDown&&k>0){loc(.30,.09,f.z+.16);y=null}
+      if(y!==null)loc(p[0],y+.10+(back?.02:0),z-.06-(back?.20:0));ch.limb(T,K,F,t,pole.set(k*.35,.6,1).applyQuaternion(rq));ch.wset(F,q.copy(rq).multiply(FOOT[s](ch)));
+      const U=b['upperarm_'+s],L=b['lowerarm_'+s],H=b['hand_'+s];if(!hands)continue;if(back)loc(k*.16,f.y+.20,f.z+.24);else{const g=B.grips[k>0?0:1],o=B.steer.p,c=Math.cos(-steer*.6),n=Math.sin(-steer*.6),dx=g[0]-o[0],dz=g[2]-o[2];loc(o[0]+dx*c+dz*n,g[1]+.035,o[2]+dz*c-dx*n-.055)}ch.limb(U,L,H,t,pole.set(k*.8,-.8,-.3).applyQuaternion(rq));ch.wset(H,s==='l'?hl:hr)}return}
   for(const s of['l','r']){const k=s==='l'?1:-1,T=b['thigh_'+s],K=b['calf_'+s],F=b['foot_'+s],A=.79*len(ch,T,K,F),y=f.f+.085,h=f.y-.03-y;
     ch.limb(T,K,F,loc(f.x+k*(f.w?.13:.12),y,f.z+Math.sqrt(Math.max(.05,A*A-h*h))+(f.w&&k<0?.05:0)),pole.set(k*.12,1,.35).applyQuaternion(rq));ch.wset(F,q.copy(rq).multiply(FOOT[s](ch)))}
   if(!hands)return;
   for(const s of['l','r']){const k=s==='l'?1:-1,U=b['upperarm_'+s],L=b['lowerarm_'+s],H=b['hand_'+s];
-    if(f.w){const an=(k>0?Math.PI*.90:Math.PI*.10)-steer,cx=-Math.cos(an)*.165,cy=Math.sin(an)*.165;loc(f.w[0]+cx,f.w[1]+cy*.922+.012,f.w[2]+cy*.387-.085)}else loc(f.x+k*.12,f.y+.135,f.z+.29);
+    if(f.w){const an=(k>0?Math.PI*.90:Math.PI*.10)-steer,cx=-Math.cos(an)*f.wr,cy=Math.sin(an)*f.wr;loc(f.w[0]+cx,f.w[1]+cy*.922+.012,f.w[2]+cy*.387-.085)}else loc(f.x+k*.12,f.y+.135,f.z+.29);
     ch.limb(U,L,H,t,pole.set(k*(f.w?.45:.7),-1,-.35).applyQuaternion(rq));ch.wset(H,s==='l'?hl:hr)}}
 const lens=new WeakMap();
 function len(ch,T,K,F){let l=lens.get(ch);if(!l){const a=V(),c=V(),e=V();a.setFromMatrixPosition(T.matrixWorld);c.setFromMatrixPosition(K.matrixWorld);e.setFromMatrixPosition(F.matrixWorld);l=a.distanceTo(c)+c.distanceTo(e);lens.set(ch,l)}return l}

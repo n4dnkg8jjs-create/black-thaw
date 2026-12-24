@@ -6,7 +6,7 @@ For adults: strong violence.
 
 **Play:** https://n4dnkg8jjs-create.github.io/black-thaw/
 
-Best in a recent desktop Chrome, Edge, Firefox or Safari. The first load is about 60 MB. If it runs slowly, lower the quality in Settings.
+Best in a recent desktop Chrome, Edge, Firefox or Safari. The whole game is about 130 MB and loads in parts. If it runs slowly, lower the quality in Settings.
 
 ## Run it on your own computer
 

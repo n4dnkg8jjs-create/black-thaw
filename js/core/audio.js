@@ -97,13 +97,17 @@ export function initAudio(){const C=window.AudioContext||window.webkitAudioConte
   A.listener=(p,f)=>{if(!ctx)return;const l=ctx.listener;if(l.positionX){l.positionX.value=p.x;l.positionY.value=p.y;l.positionZ.value=p.z;l.forwardX.value=f.x;l.forwardY.value=f.y;l.forwardZ.value=f.z;l.upX.value=0;l.upY.value=1;l.upZ.value=0}else{l.setPosition(p.x,p.y,p.z);l.setOrientation(f.x,f.y,f.z,0,1,0)}try{A.update(p)}catch(e){if(!A.err){A.err=e;console.error('audio',e)}}};
   // ==== every frame ====
   let last=0,tE=0,tA=0,tM=0,tN=0,it=null,lpv=0;
-  A.update=c=>{const T=now2(),dt=Math.min(.1,T-last);last=T;rays=0;G.voice?.update?.(dt);if(!A.ok)return;
+  let sense=0,hb=[0,0];
+  A.update=c=>{const T=now2(),dt=Math.min(.1,T-last);last=T;rays=0;sense=clamp(G.sense?.k||0,0,1);
+    // the slow moment: the world goes dull and two hearts beat, never quite together
+    if(A.ok&&sense>.15&&!G.paused&&!G.sense.thuds/* js/combat/sense.js beats in step with its own slow motion */){for(let i=0;i<2;i++)if((hb[i]-=dt)<0){hb[i]=i?1.13:.94;A.play('heartbeat',{vol:(i?.55:.9)*sense,rate:i?.86:1,bus:'voice'})}}else hb=[0,.41];
+    G.voice?.update?.(dt);if(!A.ok)return;
     // walls and doppler for held sounds, two of them a frame
     let n=0;const tot=A.loops.size;if(tot){if(!it)it=A.loops.values();while(n<3){const r=it.next();if(r.done){it=null;break}n++;const h=r.value;if(!h.pos||!h.src)continue;const o=wall(h);h.occ+=(o-h.occ)*.6;ramp(h.lp.frequency,tone(h),.12);ramp(h.gain.gain,h.level(),.12)}
       for(const h of A.loops){if(!h.pos||!h.src)continue;const d=Math.hypot(h.pos.x-c.x,h.pos.y-c.y,h.pos.z-c.z);if(h.ld!==undefined&&dt>.001&&h.ref>5){const v=clamp((d-h.ld)/dt,-60,60);h.vr=(h.vr||0)+(v-(h.vr||0))*Math.min(1,dt*5);const k=343/(343+h.vr);if(Math.abs(k-h.dop)>.004){h.dop=k;ramp(h.src.playbackRate,h.rate*k,.05)}}h.ld=h.d=d;
         // too far to hear: take it off the graph, bring it back when close
         const quiet=d>h.ref*(h.off?16:18);if(quiet!==!!h.off){h.off=quiet;if(quiet)h.gain.disconnect();else h.gain.connect(h.lp)}}}
-    const P=G.player,sub=under(c,P),stopd=G.started&&G.paused&&!G.ui?.modal===false;if(deaf>0)deaf-=dt;const lp=sub?480:deaf>0?700+Math.max(0,1.2-deaf)*2500:P&&!P.dead&&P.hp<18&&G.started?3200:stopd?1500:20000;if(Math.abs(lp-lpv)>40){lpv=lp;ramp(worldLP.frequency,lp,sub?.05:.25)}
+    const P=G.player,sub=under(c,P),stopd=G.started&&G.paused&&!G.ui?.modal===false;if(deaf>0)deaf-=dt;const lp=sense>.05?Math.min(sub?480:20000,600+(1-sense)*9000):sub?480:deaf>0?700+Math.max(0,1.2-deaf)*2500:P&&!P.dead&&P.hp<18&&G.started?3200:stopd?1500:20000;if(Math.abs(lp-lpv)>40){lpv=lp;ramp(worldLP.frequency,lp,sub?.05:.25)}
     if(sub!==!!A.sub){A.sub=sub;hold('under',sub?'underwater':null,.8,{bus:'music',fade:.4});const w=T-(A.subT??-99);A.subT=T;if(G.started&&w>(sub?3:2.5))A.play(sub?'bubbles':'gasp',{vol:sub?.8:P?.hp>0?.55:0})}
     A.dk=(A.dk||0)+(dk-(A.dk||0))*Math.min(1,dt*(dk>(A.dk||0)?9:2.4));if(Math.abs(A.dk-(A.dl||0))>.01){A.dl=A.dk;duckM.gain.value=1-.5*A.dk;duckA.gain.value=1-.42*A.dk;duckS.gain.value=1-.25*A.dk}
     if((tE-=dt)<0){tE=.09;feel()}if((tA-=dt)<0){tA=.4;ambience(c)}if((tM-=dt)<0){tM=.35;score()}if((tN-=dt)<0){tN=.25;body(P)}if(G.started&&!G.paused)inside(dt,c);events(dt,c);queue.length&&!busy&&pump();if(tot>0&&mem>CAP)trim()};
