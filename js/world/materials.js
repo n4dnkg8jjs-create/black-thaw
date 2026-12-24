@@ -10,7 +10,7 @@ import {REFL,RU,carGlass} from './reflect.js';
 export {carGlass,REFL,RU};
 import {D_PARS,DU,glowOf,loadDetail,mat,detail,dress,layerOf,DET} from './detail.js';
 export {mat,detail,dress,layerOf,glowOf,DET,DU};
-export const U={snow:{value:.8},night:{value:0},wet:{value:0},time:{value:0}};
+export const U={snow:{value:.8},night:{value:0},wet:{value:0},time:{value:0},dk:{value:new THREE.Vector4(1,1,-1,-1)},dkK:{value:0}};// dk, dkK: the part of town without power and how far the cut has got, block by block from the east (js/world/power.js)
 // one small picture of random numbers for every surface: reading it is several times cheaper than working the noise out
 {const R=new Uint8Array(65536);let q=1234567;for(let i=0;i<65536;i++){q=(q*1103515245+12345)&0x7fffffff;R[i]=q>>16&255}const t=new THREE.DataTexture(R,256,256,THREE.RedFormat);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.magFilter=t.minFilter=THREE.LinearFilter;t.unpackAlignment=1;t.needsUpdate=true;t.clone=()=>t;THREE.ShaderLib.standard.uniforms.uNz=THREE.ShaderLib.physical.uniforms.uNz={value:t};U.nz={value:t}}
 const NOISE=`float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
@@ -35,13 +35,14 @@ const PAINT={trim:[0xb3aea2],trimD:[0x363c42,.7],stoneP:[0x8b8e8b],dark:[0x23282
 const GRAIN={woodP:'wood',woodL:'wood',rubber:'rubber',canvas:'canvas',steel:'steel',gmetal:'metal',iron:'iron',zinc:'metal',copper:'iron',paper:'paper',bagB:'plastic',red:'metal',blue:'metal',yellow:'metal',green:'metal',olive:'metal',orange:'metal',jay:'metal',dark:'metal',concrete0:'concrete',stoneP:'concrete',brass:'steel'};
 const TINT={stone:0xcfccc4,marble:0xd4dae4,plaster:0xe4e2e0,concrete:0xdcdcda,panel:0xd6d8d6};
 const TEXED={brick:[.92],brick2:[.92],plaster:[.92],stone:[.88],concrete:[.92],panel:[.92,0,'concrete_panel'],corr:[.6,.3,'corrugated'],metal:[.5,.5],marble:[.7],rust:[.9,.2],roof:[.62],wood:[.85],rock:[.92]};
-const VERT=s=>{s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec4 aT,aX;varying vec4 vT,vX;varying vec3 vWN,vWP;').replace('#include <worldpos_vertex>',`#include <worldpos_vertex>
+const VERT=s=>{s.uniforms.uDk=U.dk;s.uniforms.uDkK=U.dkK;s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec4 aT,aX;varying vec4 vT,vX;varying vec3 vWN,vWP;').replace('#include <worldpos_vertex>',`#include <worldpos_vertex>
  {vec3 _n=normal;vec4 _p=vec4(transformed,1.);
  #ifdef USE_BATCHING
  _n=mat3(batchingMatrix)*_n;_p=batchingMatrix*_p;
  #endif
  vWN=normalize(mat3(modelMatrix)*_n);vWP=(modelMatrix*_p).xyz;vT=aT;vX=aX;}`)};
-const HEAD='#include <common>\nuniform float uSnow,uNight;varying vec4 vT,vX;varying vec3 vWN,vWP;'+NOISE;
+export const POWER='uniform vec4 uDk;uniform float uDkK;float power(vec3 p){vec2 a=step(uDk.xy,p.xz)*step(p.xz,uDk.zw);float t=(floor((uDk.z-p.x)/84.)+.5)*84./max(1.,uDk.z-uDk.x);return 1.-a.x*a.y*step(min(t,.98),uDkK);}';
+const HEAD='#include <common>\nuniform float uSnow,uNight;varying vec4 vT,vX;varying vec3 vWN,vWP;'+POWER+NOISE;
 // cold fill in the shade, a warm edge in the light, and grains that catch the sun close to the eye
 // the shade is not even: the low southern sky is brighter than the north, east a little more than west. Without it a corner in shade has no edge.
 const SNOWLIT=`{reflectedLight.indirectDiffuse*=1.+(vWN.z*.21+vWN.x*.08)*(1.-.45*uNight);float sp=max(reflectedLight.directSpecular.r,max(reflectedLight.directSpecular.g,reflectedLight.directSpecular.b));reflectedLight.directSpecular*=1./(1.+sp*1.6); // the low sun on wet stone, rolled off so it does not white out the street\n float dl=dot(reflectedLight.directDiffuse,vec3(.33));vec3 cool=mix(vec3(.80,.98,1.24),vec3(1.),clamp(dl*1.5,0.,1.));reflectedLight.indirectDiffuse*=mix(vec3(1.),cool,SNW);
@@ -59,7 +60,7 @@ export function surf(id,o={},wall=true){const T=TEXED[id],f=T?.[2]||id,P=T&&pbr(
    .replace('#include <normal_fragment_maps>',T?'normal=bend(normal,vMapUv,rl.xy*.95*(1.-SNW*.8));':'#include <normal_fragment_maps>').replace('#include <roughnessmap_fragment>',`${T?'rl=relief(texture2D(uRl,vMapUv));':''}float roughnessFactor=clamp(vX.r+${det?'dRgh+':''}${T?'rl.z*1.15+':''}${wall?'(vn(wq*2.)-.5)*.10':'(vn(wq*5.)-.5)*.10'},.05,1.);
  float SNW=smoothstep(.52,.88,vWN.y+(vn(vWP.xz*1.7)-.5)*.45+(vn(vWP.xz*6.1)-.5)*.18)*clamp(uSnow*1.35-.35+vn(vWP.xz*.6)*.35,0.,1.)*max(step(vX.z,.01),step(.786,vX.z))*${wall?'1.':'smoothstep(.2,.6,vT.a)'};diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.78,.84,.91),SNW);roughnessFactor=mix(roughnessFactor,.9,SNW);`)
    .replace('#include <metalnessmap_fragment>','float metalnessFactor=vX.g*(1.-SNW);')
-   .replace('#include <emissivemap_fragment>',`{float e=vX.z*255.;if(e>.5&&e<200.5){float on=1.-smoothstep(.35,.75,1.-uNight);totalEmissiveRadiance+=diffuseColor.rgb*(e<100.?on*6.5*(e/70.):e<160.?1.1:2.2);diffuseColor.rgb*=.5;}}`)
+   .replace('#include <emissivemap_fragment>',`{float e=vX.z*255.;if(e>.5&&e<200.5){float on=1.-smoothstep(.35,.75,1.-uNight);totalEmissiveRadiance+=power(vWP)*diffuseColor.rgb*(e<100.?on*6.5*(e/70.):e<160.?1.1:2.2);diffuseColor.rgb*=.5;}}`)
    .replace('#include <aomap_fragment>',SNOWLIT)};m.customProgramCacheKey=()=>'surf4'+(wall?1:0)+(id==='paint'?'d':'')+(T?'t':'');return m}
 // sculpted snow: caps, banks, drifts, roof loads
 // both sides: caps and roof snow are thin sheets, seen from below under eaves and bridges
@@ -113,7 +114,7 @@ export const FRAMES=[0xe6e3d9,0x3a4147,0x5b4636,0x4f5f58,0xa3a8aa,0x7a2f28,0x232
 function winMat(){const m=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.1,metalness:.1});const fc=FRAMES.map(h=>{const c=new THREE.Color(h);return`vec3(${c.r.toFixed(4)},${c.g.toFixed(4)},${c.b.toFixed(4)})`});m.onBeforeCompile=s=>{s.uniforms.uNight=U.night;s.uniforms.uSnow=U.snow;Object.assign(s.uniforms,RU);VERT(s);s.vertexShader=s.vertexShader.replace('varying vec4 vT,vX;','varying vec4 vT,vX;varying vec2 vQ;').replace('vT=aT;vX=aX;','vT=aT;vX=aX;vQ=uv;');
   s.fragmentShader=s.fragmentShader.replace('#include <common>',HEAD+REFL+`varying vec2 vQ;const vec3 FC[8]=vec3[8](${fc.join()});
  float bar(float d,float w){return 1.-smoothstep(w-fwidth(d),w+fwidth(d),abs(d));}`).replace('#include <map_fragment>',`
- vec2 cd=floor((vQ+32.)/64.),q=vQ-cd*64.,S=vX.xy*8.;float kind=floor(vX.z*255.+.5),lit=vT.x,sd=vT.z;vec3 nn=normalize(vWN),rr=vec3(nn.z,0.,-nn.x);vec3 e=normalize(vWP-cameraPosition);vec3 d=vec3(dot(e,rr),e.y,dot(e,nn));
+ vec2 cd=floor((vQ+32.)/64.),q=vQ-cd*64.,S=vX.xy*8.;float kind=floor(vX.z*255.+.5),lit=vT.x*power(vWP),sd=vT.z;vec3 nn=normalize(vWN),rr=vec3(nn.z,0.,-nn.x);vec3 e=normalize(vWP-cameraPosition);vec3 d=vec3(dot(e,rr),e.y,dot(e,nn));
  // ---- frame and bars
  vec2 ed=S*.5-abs(q);float fw=kind==3.?.035:kind==5.?.05:.075;float fm=max(1.-smoothstep(fw-fwidth(ed.x),fw+fwidth(ed.x),ed.x),1.-smoothstep(fw-fwidth(ed.y),fw+fwidth(ed.y),ed.y));float sideD=min(ed.x,ed.y)-fw;
  vec2 g=vec2(9.);if(kind==0.){g=vec2(q.x,q.y-S.y*.20);if(q.y>S.y*.20)g.x=q.x;}else if(kind==1.)g=vec2(q.x,q.y);else if(kind==2.)g=vec2(q.x-S.x*.18,9.);else if(kind==3.)g=vec2(9.,q.y+S.y*.5-1.05);else if(kind==4.){vec2 c=vec2(max(2.,floor(S.x/.62+.5)),max(2.,floor(S.y/.5+.5)));vec2 u=(q/S+.5)*c;vec2 f=abs(fract(u+.5)-.5)*S/c;g=f;}else if(kind==5.)g=vec2(9.,q.y-S.y*.5+.55);else if(kind==7.){vec2 u=(q/S+.5)*vec2(2.,4.);g=abs(fract(u+.5)-.5)*S/vec2(2.,4.);}else if(kind==8.)g=vec2(abs(q.x)-S.x*.25,9.);

@@ -1,7 +1,7 @@
 // Far versions of the buildings: a handful of flat faces whose windows are drawn by the shader. One draw call for the whole city.
 // A block is a shell from LOD metres on (kit.js); nearer than that the real building is shown instead.
 import * as THREE from 'three';
-import {U} from './materials.js';import {CELLS,LOD,slim} from './kit.js';import {blockC} from './layout.js';
+import {U,POWER} from './materials.js';import {CELLS,LOD,slim} from './kit.js';import {blockC} from './layout.js';
 // mean colour of each wall as the near version shows it (linear light)
 export const WALL={brick:[.240,.116,.089],brick2:[.209,.137,.115],plaster:[.52,.49,.44],plaster2:[.52,.49,.44],panel:[.27,.28,.26],concrete:[.26,.28,.28],dark:[.03,.035,.04],marble:[.36,.37,.37],corr:[.15,.18,.20],white:[.55,.57,.58],jayD:[.015,.018,.021],stone:[.21,.20,.18],wood:[.12,.08,.05]};
 const cells=new Map(),SNOW=[.70,.76,.84],e8=v=>Math.max(0,Math.min(255,Math.sqrt(v)*255+.5|0));
@@ -22,15 +22,15 @@ export function shell(b,S,V,faces,hid){const c=cell(b.x,b.z),{x,z,w,d,h}=b,wc=(W
     if(man){const a=D/2-run+.1,y=h+rh+.3;c.quad(T(-L/2,y,a),T(L/2,y,a),T(L/2,y+.4,0),T(-L/2,y+.4,0),long?[0,1,.1]:[.1,1,0],SNOW);c.quad(T(L/2,y,-a),T(-L/2,y,-a),T(-L/2,y+.4,0),T(L/2,y+.4,0),long?[0,1,-.1]:[-.1,1,0],SNOW)}
     if(b.style!=='shed'&&b.style!=='house')for(const u of[-.25,.25]){const p=T(u*L,0,0);c.box(p[0],h+rh+.9,p[2],long?1.5:.8,2.6,long?.8:1.5,WALL.brick)}}}
 export const shellBox=(x,y,z,w,h,d,col)=>cell(x,z).box(x,y,z,w,h,d,Array.isArray(col)?col:WALL[col]||WALL.concrete);
-function mat(){const m=new THREE.MeshStandardMaterial({roughness:.86});m.onBeforeCompile=s=>{s.uniforms.uNight=U.night;s.uniforms.uSnow=U.snow;
+function mat(){const m=new THREE.MeshStandardMaterial({roughness:.86});m.onBeforeCompile=s=>{s.uniforms.uNight=U.night;s.uniforms.uSnow=U.snow;s.uniforms.uDk=U.dk;s.uniforms.uDkK=U.dkK;
   s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec4 aT,aX;varying vec4 vT;varying vec4 vX;varying vec2 vQ;varying vec3 vWP;').replace('#include <begin_vertex>','#include <begin_vertex>\nvT=aT;vX=aX;vQ=uv;vWP=position;');
   s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
- uniform float uNight,uSnow;varying vec4 vT,vX;varying vec2 vQ;varying vec3 vWP;float sWin,sLit;
+ uniform float uNight,uSnow;varying vec4 vT,vX;varying vec2 vQ;varying vec3 vWP;float sWin,sLit;${POWER}
  float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}`).replace('#include <map_fragment>',`
  diffuseColor.rgb*=vT.rgb*vT.rgb;sWin=0.;sLit=0.;if(vQ.x>-.9&&vX.x>.01){vec2 c=floor(vQ),f=fract(vQ),fw=max(fwidth(vQ),vec2(1e-4)),hf=vX.xy*.5,a=clamp((hf-abs(f-vec2(.5,vX.z)))/fw+.5,0.,1.);float w=a.x*a.y*step(0.,vQ.x);
   w=mix(w,vX.x*vX.y,smoothstep(.35,1.1,max(fw.x,fw.y)));vec2 q=(f-vec2(.5,vX.z))/max(hf,vec2(.01));float bar=max(1.-smoothstep(.0,.12+fw.x*2.,abs(q.x)),0.)*.35;sWin=w;sLit=step(h21(c+vX.w*97.),.34)*w;
   float sill=clamp((.03+fw.y-abs(f.y-vX.z+hf.y+.02))/fw.y,0.,1.)*a.x*uSnow;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.7,.76,.84),sill*.7);vec3 gl=mix(vec3(.045,.06,.072),vec3(.16,.19,.22),smoothstep(-1.,1.,q.y+h21(c+3.)*.8-.4)*(1.-uNight));diffuseColor.rgb=mix(diffuseColor.rgb,mix(gl,vec3(.3),bar),w);}
- float gy=vWP.y;diffuseColor.rgb*=mix(.8,1.,smoothstep(0.,3.,gy));`).replace('#include <roughnessmap_fragment>','float roughnessFactor=mix(.88,.14,sWin);').replace('#include <emissivemap_fragment>','totalEmissiveRadiance+=mix(vec3(1.,.70,.40),vec3(.8,.9,1.),step(.8,fract(vX.w*13.)))*sLit*mix(.03,.62,uNight);')};m.customProgramCacheKey=()=>'shell1';return m}
+ float gy=vWP.y;diffuseColor.rgb*=mix(.8,1.,smoothstep(0.,3.,gy));`).replace('#include <roughnessmap_fragment>','float roughnessFactor=mix(.88,.14,sWin);').replace('#include <emissivemap_fragment>','totalEmissiveRadiance+=mix(vec3(1.,.70,.40),vec3(.8,.9,1.),step(.8,fract(vX.w*13.)))*sLit*power(vWP)*mix(.03,.62,uNight);')};m.customProgramCacheKey=()=>'shell2';return m}
 export function buildShells(parent,name='far'){let v=0,k=0;for(const c of cells.values()){v+=c.p.length/3;k+=c.i.length}if(!v)return;const bm=new THREE.BatchedMesh(cells.size,v,k,mat());Object.assign(bm,{name,sortObjects:false,frustumCulled:false,castShadow:false,receiveShadow:false,matrixAutoUpdate:false});const M=new THREE.Matrix4();
   for(const[key,c]of cells){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(c.p),3));g.setAttribute('normal',new THREE.BufferAttribute(new Int8Array(c.n),4,true));g.setAttribute('uv',new THREE.BufferAttribute(new Float32Array(c.u),2));g.setAttribute('aT',new THREE.BufferAttribute(new Uint8Array(c.t),4,true));g.setAttribute('aX',new THREE.BufferAttribute(new Uint8Array(c.x),4,true));g.setIndex(c.i);const id=bm.addInstance(bm.addGeometry(g));g.dispose();bm.setMatrixAt(id,M);const[i,j]=key.split(',').map(Number);CELLS.push({bm,id,x:blockC(i),z:blockC(j),r:42,far:1e9,near:LOD,on:true})}
   cells.clear();slim(bm);parent.add(bm);return bm}

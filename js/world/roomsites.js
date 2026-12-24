@@ -1,6 +1,6 @@
 // Rooms that belong to the story, each behind its own door in town, and the points in every room where somebody has something to do.
 // A point is k.goal(name,x,z,yaw) to stand at (yaw looks at the thing), or with a height: something lies there. in_<plan>:<name> addresses it from the missions.
-import * as F from './furniture.js';import {P} from './roomprops.js';import {Kit} from './roomkit.js';import {plan,front,back,notice,PLANS} from './roomplans.js';import './roomvenues.js';import './roomhomes.js';
+import * as F from './furniture.js';import {P} from './roomprops.js';import {Kit} from './roomkit.js';import {plan,front,back,notice,PLANS} from './roomplans.js';import './roomvenues.js';import './roomhomes.js';import './roomact1.js';
 const PI=Math.PI,H=PI/2,sin=Math.sin,cos=Math.cos;
 /** goal: y above 0 means the thing itself lies at x,y,z and is reached from sx,sz */
 Kit.prototype.goal=function(n,x,z,yaw=0,y=0,o={}){(this.goals??={})[n]={x,y,z,yaw,...o};return this};
@@ -169,7 +169,9 @@ plan('hotel_dining',14,11.6,(k,o)=>{const W={wall:'paperB',dado:{h:1.1,m:'boards
   k.at(3.9,9.7,-H,()=>{F.counter(k,1.5,{c:'walnut',h:1.08,top:'marble',d:.5});P.book(k,.1,1.08,0,{flat:1});F.lampTable(k,-.52,1.08,0,{sc:0x4f7a63});P.phone(k,.52,1.08,0)});k.goal('desk',2.95,9.7,H);k.on(m,'w',7.2,()=>F.hooks(k,0,1.7,6,['dark',null,'woolB','dark',null,'woolT']));k.on(m,'w',9.4,()=>F.picture(k,'pic1',0,1.85,.9,.6,'brass'));
   // tables, the corner one is laid for two
   const lay=(x,z,seats,lamp)=>{k.at(x,z,0,()=>{F.round(k,.46,.75,'walnut',{cloth:'damask'});for(const a of seats)k.at(0,0,a,()=>P.setting(k,0,.752,.27,{}));P.candle(k,.02,.752,0,{st:'brass',h:.12,on:lamp})});for(const a of seats)k.at(x+sin(a)*.80,z+cos(a)*.80,a+PI,()=>F.chair(k,'walnut','velR'))};
-  lay(12.7,10.2,[0,-H],1);k.goal('table',11.3,9.6,.9);k.goal('holt',12.7,11.0,0,0,{sx:11.6,sz:11.05});k.goal('aldridge',11.9,10.2,-H,0,{sx:12.6,sz:9.3});k.at(13.5,10.9,0,()=>P.plant&&P.plant(k,0,0,0,{s:1.6}));lay(6.6,9.9,[H,-H],1);lay(9.3,9.8,[0,PI],0);lay(6.0,6.6,[H,-H],0);lay(8.6,6.7,[0,PI],1);lay(11.4,6.6,[H,-H],1);
+  // the long one by the window: five places. seat_x = where the guest sits, the stand is behind him
+  k.at(11.4,9.45,0,()=>{F.table(k,2.7,.95,.75,'walnut');for(const[x,z,a]of[[-.85,.475,0],[.0,.475,0],[.85,.475,0],[-.45,-.475,PI],[.45,-.475,PI]])k.at(x,z-Math.sign(z)*.475,a,()=>P.setting(k,0,.752,.30,{}));for(const x of[-.65,.65])P.candle(k,x,.752,0,{st:'brass',h:.12,on:1});P.bread&&P.bread(k,0,.752,0,{});P.jar(k,.22,.752,.02,{i:3,s:.7});P.jar(k,.12,.752,-.03,{i:0,s:.7})});
+  for(const[n,x,z,a]of[['seat_l',10.55,10.25,0],['holt',11.4,10.25,0],['seat_r',12.25,10.25,0],['seat_me',10.95,8.65,PI],['aldridge',11.85,8.65,PI]]){k.at(x,z,a+PI,()=>F.chair(k,'walnut','velR'));k.goal(n,x,z,a,0,{sx:x+(n==='seat_me'?-.75:n==='aldridge'?.75:0),sz:z+(z>9?.62:-.45)})}k.goal('table',10.0,8.0,.6);k.at(13.5,10.9,0,()=>P.plant&&P.plant(k,0,0,0,{s:1.6}));lay(6.6,9.9,[H,-H],1);lay(6.0,6.6,[H,-H],0);lay(8.6,6.2,[0,PI],1);lay(11.4,5.9,[H,-H],1);
   for(const[x,z]of[[3.0,7.6],[7.2,8.2],[11.2,8.2]])F.pendant(k,x,z,3.5,2.45,{glass:1,i:1.6});for(const z of[5.6,8.6])k.on(m,'e',z,()=>F.wallLamp(k,0,1.8,{i:.9}));k.on(m,'n',11.8,()=>{F.cabinet(k,1.9,.95,.48,'walnut',{doors:3});P.stack(k,-.6,.95,.24,{});P.vase(k,0,.95,.24,{});for(let i=0;i<4;i++)P.glass(k,.45+(i%2)*.10,.95,.18+(i>>1)*.10,{})});k.on(m,'n',11.8,()=>F.picture(k,'pic5',0,1.95,1.0,.62,'brass'));k.on(m,'e',7.1,()=>F.picture(k,'pic2',0,1.75,.7,.5,'brass'));
   k.at(7.4,8.3,0,()=>0);
   // kitchen behind the hatch: trays stand ready
@@ -205,10 +207,11 @@ export const MARKS={
  flat_poor:{wardrobe:[10.2,4.3,PI],table:[6.05,8.6,-H],window:[5.8,9.15,0]},
  market:{stall:[4.0,5.2,-H],fish:[4.0,9.0,-H]},
  newsroom:{typewriter:[6.05,9.2,-H],tape:[5.0,5.1,PI],desk:[12.6,8.8,H],desk_seat:[13.6,9.2,-H,0,12.6,8.8],coats:[10.2,.95,PI]},
- phone_exchange:{desk:[5.0,5.6,PI],desk_seat:[5.9,5.6,PI,0,5.0,5.6],trunk:[5.0,1.25,PI]},
+ phone_exchange:{list:[1.2,1.4,-H],desk:[5.0,5.6,PI],desk_seat:[5.9,5.6,PI,0,5.0,5.6],trunk:[5.0,1.25,PI]},
  court:{desk:[8.5,7.5,PI],furnace:[7.75,3.0,H],files:[11.0,1.3,PI]},
  garage:{bench:[12.5,7.9,H],car:[5.4,7.5,H],stove:[1.6,9.5,-H]},
  bakery:{counter:[5.4,7.4,PI],oven:[2.4,1.8,PI]},
+ stella:{order:[6.0,6.65,PI],case:[7.55,8.8,0,.02,7.55,9.6],waiter:[8.2,6.75,PI]},
  gym:{ring:[9.15,8.2,-H],lockers:[2.9,1.1,PI]},
  gunsmith:{counter:[3.6,6.75,PI],stove:[6.2,8.75,H],window:[3.1,8.9,0]}};
 /** Rooms with another name in the missions. */

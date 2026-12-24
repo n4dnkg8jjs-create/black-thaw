@@ -1,85 +1,83 @@
-// Apparatus 9. What happens when they take him alive and find out what he is. About 26 seconds, once seen it can be skipped.
-import {G} from '../core/game.js';import {Actor,Rig,V,THREE,head,face,turn,hand,foot,bone,timeline,say,keyLight,lerp,smooth,clamp,damp} from './cine.js';import {leaveInterior,Y0} from '../world/interior.js';import {enterChamber,strapIn} from './chamber.js';import {PRESS} from '../../data/scenes.js';import {toSave} from './after.js';
-const X=V(1,0,0),Y=V(0,1,0),PI=Math.PI,REC=28*PI/180,n1=(t,s)=>Math.sin(t*2.3+s)*.5+Math.sin(t*5.1+s*2)*.3+Math.sin(t*9.7+s*3)*.2;
-// ---- a body in the chair. The struggle is a clip; what is held stays held: the skull between yoke and clamp, wrists and ankles under leather ----
-const q1=new THREE.Quaternion(),q2=new THREE.Quaternion();
-export class Strapped{
-  constructor(a){this.a=a;this.ch=a.ch;this.f=0;this.hy=0;this.hp=0;this.hyT=0;this.hpT=0;this.clamped=0;this.cl=0;this.e={};a.ch.groundY=()=>Y0;a.ch.pose('strapped',{fade:0});this.now='strapped';for(const s of['l','r']){const k=s==='l'?1:-1;this.ch.reach?.(s,{at:[k*.335,Y0+.622,.235],n:[0,-1,0],f:[-k*.10,-.06,1],shape:'flat',t:0})}}
-  set(n,fade=.3){if(this.now===n)return;this.now=n;this.ch.pose(n,{fade})}
-  // f: how hard he fights. The clip follows from it
-  fight(f){this.f=f;if(this.dead)return;this.set(f>.45&&!this.clamped?'strapped_struggle':'strapped',.35)}
-  settle(C){for(let i=0;i<14;i++)this.a.update(.05);this.C=C;const h=head(this.ch,V());this.h0=h.clone();C.fit(h,this.ch,h.x);console.log('head',C.wide);this.ch.b.Head.getWorldQuaternion(this.q0=new THREE.Quaternion());this.st=strapIn(this.ch);this.st.skin()}
-  pose(dt){const c=this.ch,e=this.e;this.hy=damp(this.hy,this.hyT,this.dead?5:7,dt);this.hp=damp(this.hp,this.hpT,this.dead?5:7,dt);this.cl=damp(this.cl,this.clamped,this.clamped?8:4,dt);const w=1-this.cl;
-    if(this.hy||this.hp){turn(c,'neck_01',Y,this.hy*.35*w);turn(c,'Head',Y,this.hy*.65*w);turn(c,'Head',X,this.hp*w)}
-    if(this.cl>.01&&this.q0){const b=c.b.Head;b.getWorldQuaternion(q1);c.wset(b,q2.copy(q1).slerp(this.q0,this.cl))}
-    this.k=(this.k||0)+1;this.st?.update()}
-  dispose(){this.st?.dispose()}}
-// ---- what comes out ----
-function gore(){const N=46,g=new THREE.IcosahedronGeometry(1,1),p=g.attributes.position;for(let i=0;i<p.count;i++){const k=.7+.5*Math.abs(Math.sin(p.getX(i)*7+p.getY(i)*5+p.getZ(i)*9));p.setXYZ(i,p.getX(i)*k,p.getY(i)*k*.7,p.getZ(i)*k)}g.computeVertexNormals();const m=new THREE.InstancedMesh(g,new THREE.MeshStandardMaterial({color:0xffffff,roughness:.24}),N);m.count=0;m.frustumCulled=false;m.castShadow=true;G.scene.add(m);const L=[],M4=new THREE.Matrix4(),Q=new THREE.Quaternion(),S=V(),C=new THREE.Color();
-  return{hit(o,dir,n){for(let i=0;i<n&&L.length<N;i++){const bn=Math.random(),v=dir.clone().multiplyScalar(2+Math.random()*4.6).add(V((Math.random()-.5)*1.4,(Math.random()-.25)*2.2,(Math.random()-.5)*2.4)),r=bn<.26?.006+Math.random()*.009:.006+Math.random()*.013;L.push({p:o.clone(),v,s:bn<.26?V(r*1.7,r*.35,r*1.2):V(r*1.2,r*.8,r),q:new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.random()*6,Math.random()*6,0)),w:Math.random()*14,st:0});m.setColorAt(L.length-1,C.setHex(bn<.26?0x8c7f68:bn<.62?0x55201c:0x360907))}m.count=L.length;if(m.instanceColor)m.instanceColor.needsUpdate=true},
-    update(dt){for(let i=0;i<L.length;i++){const c=L[i];if(c.st<2){if(c.st===0){c.v.y-=9.8*dt;const l=c.v.length()*dt,h=l>1e-4&&G.phys.ray(c.p,V().copy(c.v).normalize(),l+.012,0x0001);if(h){c.p.set(h.x+h.n.x*.006,h.y+h.n.y*.006,h.z+h.n.z*.006);if(h.n.y>.6){c.st=2}else{c.st=1;c.v.set(0,-.05-Math.random()*.16,0)}if(Math.random()<.4&&!(h.n.x>.8&&h.n.z>.3))G.fx.blood(h,h.n,.03+Math.random()*.06)}else c.p.addScaledVector(c.v,dt);c.q.multiply(Q.setFromAxisAngle(X,c.w*dt))}else{c.p.y+=c.v.y*dt;c.v.y*=1-.25*dt;if(c.p.y<Y0+.01)c.st=2}}M4.compose(c.p,c.q,S.copy(c.s));m.setMatrixAt(i,M4)}m.instanceMatrix.needsUpdate=true},
-    dispose(){G.scene.remove(m);g.dispose();m.material.dispose();m.dispose()}}}
-// blood that runs down from a point and the pool it feeds
-function runs(){const g=new THREE.CircleGeometry(1,40),p=g.attributes.position;for(let i=1;i<p.count;i++){const a=(i-1)/39*6.283,k=.78+.16*Math.sin(a*3+1)+.1*Math.sin(a*7+2);p.setXY(i,p.getX(i)*k,p.getY(i)*k)}p.setXY(p.count-1,p.getX(1),p.getY(1));g.rotateX(-PI/2);const o=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:0x3f0706,roughness:.1,metalness:0,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4}));o.position.set(-.3,Y0+.006,-.42);o.scale.setScalar(.001);G.scene.add(o);o.receiveShadow=true;return o}
-// the white screen beside the chair takes most of it. It is painted once, spot by spot, and then runs. Dark, matt and never one big patch
-function screen(){const W=800,H=960,K=640,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;const yaw=PI/2-.42,n=V(Math.sin(yaw),0,Math.cos(yaw)),r=V(Math.cos(yaw),0,-Math.sin(yaw)),o=new THREE.Mesh(new THREE.PlaneGeometry(1.25,1.5),new THREE.MeshBasicMaterial({map:t,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4}));o.position.set(-.98,Y0+1.17,-.62).addScaledVector(n,.0135);o.rotation.y=yaw;o.renderOrder=2;G.scene.add(o);
-  const R=Math.random,g=()=>(R()+R()+R()-1.5)*.82,ink=(a=1)=>{const k=R();return`rgba(${60+k*28|0},${5+k*4|0},${7+k*4|0},${a})`},dot=(X,Y,s,a,st,al)=>{x.fillStyle=ink(al);x.beginPath();x.ellipse(X,Y,s*st,s,a,0,7);x.fill();if(st>1.35){x.beginPath();x.moveTo(X-Math.sin(a)*s*.8,Y+Math.cos(a)*s*.8);x.lineTo(X+Math.cos(a)*s*st*2.1,Y+Math.sin(a)*s*st*2.1);x.lineTo(X+Math.sin(a)*s*.8,Y-Math.cos(a)*s*.8);x.fill()}};let L=[],k=0,busy=false;
-  return{o,n,hit(from,d){const q=n.dot(o.position.clone().sub(from))/n.dot(d),p=from.clone().addScaledVector(d,q).sub(o.position),cx=W/2+p.dot(r)*K,cy=H/2-p.y*K,big=[];
-      for(let i=0;i<900;i++){const a=R()*6.283,l=Math.abs(g())*230;dot(cx+Math.cos(a)*l*1.15,cy+Math.sin(a)*l,.5+R()*.9,a,1,.8)}
-      for(let i=0;i<300;i++){const a=R()*6.283,l=20+Math.abs(g())*340;dot(cx+Math.cos(a)*l*1.1,cy+Math.sin(a)*l,1.1+R()*R()*3,a,1+R()*l*.006,.94)}
-      for(let i=0;i<34;i++){const a=R()*6.283,l=60+R()*300;dot(cx+Math.cos(a)*l*1.1,cy+Math.sin(a)*l,.9+R()*1.5,a,5+R()*8,.88)}
-      for(let i=0;i<520&&big.length<52;i++){const a=R()*6.283,l=Math.abs(g())*250,s=4+9*Math.pow(R(),2.1),X=cx+Math.cos(a)*l*1.1,Y=cy+Math.sin(a)*l;if(big.some(b=>Math.hypot(b.X-X,b.Y-Y)<b.s+s+3))continue;big.push({X,Y,s});dot(X,Y,s,a,1+l*.0022,.96);for(let j=0;j<3;j++){const q=R()*6.283;dot(X+Math.cos(q)*s*.8,Y+Math.sin(q)*s*.8,s*(.25+R()*.3),q,1,.96)}}
-      big.sort((a,b)=>b.s-a.s);L=big.slice(0,20).map(b=>({x:b.X+(R()-.5)*b.s,y:b.Y+b.s*.5,w:1.3+b.s*.19,l:40+R()*b.s*34,g:0,v:70+R()*110,d:.1+R()*1.1,s:R()*9}));busy=true;t.needsUpdate=true},
-    update(dt){if(!busy)return;k+=dt;if(k<.07)return;busy=false;for(const q of L){if(q.g>=q.l)continue;busy=true;if((q.d-=k)>0)continue;const e=Math.min(q.l,q.g+Math.max(5,q.v*(1-q.g/q.l))*k);x.fillStyle='rgb(68,6,8)';for(;q.g<e;q.g+=1){const X=q.x+Math.sin(q.g*.035+q.s)*1.6,w=q.w*(1-.42*q.g/q.l);x.fillRect(X-w,q.y+q.g,w*2,1.6)}if(q.g>=q.l){x.beginPath();x.ellipse(q.x+Math.sin(q.g*.035+q.s)*1.6,q.y+q.g,q.w*.95,q.w*1.5,0,0,7);x.fill()}}k=0;t.needsUpdate=true},
-    dispose(){G.scene.remove(o);o.geometry.dispose();o.material.dispose();t.dispose()}}}
-// the nearest point of the body's skin to each wanted point, kept in the space of a bone so it can be used later
-function onSkin(ch,L){const v=V(),best=L.map(()=>[1e9,V()]);for(const m of ch.meshes){if(!m.isSkinnedMesh||!m.visible)continue;const N=m.geometry.attributes.position.count;for(let i=0;i<N;i++){m.getVertexPosition(i,v).applyMatrix4(m.matrixWorld);for(let j=0;j<L.length;j++){const d=v.distanceToSquared(L[j].p);if(d<best[j][0]){best[j][0]=d;best[j][1].copy(v)}}}}return L.map((q,j)=>({...q,p:best[j][1].applyMatrix4(ch.b[q.b].matrixWorld.clone().invert())}))}
-// ---- the scene ----
-export default function press(tok,opts){const pl=G.player,wasIn=G.inside;pl.ch.root.visible=false;if(pl.ch.weapon)pl.ch.weapon.obj.visible=false;G.ui.fade(1);const lvl=G.settings.gore,full=lvl==='full',any=lvl!=='off';
-  let E,off,clr,tech,B,C,rig=new Rig(),gm,pool,T,S,dead=false,loops=[],L=null,kl=null,kr=null,drip=0,hitP=null,exP=V(),bd=null,skin=null,ran=0;const keep={x:pl.ch.pos.x,y:pl.ch.pos.y,z:pl.ch.pos.z},fov=[];
-  const clean=()=>{dead=true;kl?.off();kr?.off();for(const l of loops)l?.stop?.();for(const a of[E,off,clr,tech])a?.dispose();B?.dispose();C?.dispose();gm?.dispose();bd?.dispose();if(pool)G.scene.remove(pool),pool.geometry.dispose(),pool.material.dispose();for(const p of props)G.scene.remove(p);if(G.inside===S&&S)leaveInterior();pl.ch.root.visible=true;pl.teleport(keep.x,keep.y,keep.z);G.ui.clearTalk?.()};const props=[];
-  const F0=V(0,Y0+1.16,-.36),W=(x,y,z)=>V(x,Y0+y,z),hd=v=>head(E.ch,v);
-  const cut=(p,l,f,o={})=>rig.cut({p,l,fov:f,...o});
-  const strike=()=>{const h=head(E.ch,V()),D=V(-1,.02,.04).normalize();hitP=h.clone();G.audio.play('needle',{pos:h,vol:1});G.audio.play('press_slam',{pos:h,vol:.75});G.audio.play('bone_crunch',{pos:h,vol:1});if(any)G.audio.play('gore_squelch',{pos:h,vol:1});rig.shake(full?1:.6);B.set('strapped_convulse',.04);face(E.ch)?.mood?.('dead');
-    if(!any)return;const en=h.clone().add(V(.085,.0,0)),ex=h.clone().add(V(-.09,.0,.0));exP.copy(ex);const hb=E.ch.b.Head;{const[a,b]=onSkin(E.ch,[{p:en,b:'Head'},{p:ex,b:'Head'}]).map(q=>q.p.applyMatrix4(hb.matrixWorld));E.ch.wound(a,hb,full?.034:.026);E.ch.wound(b,hb,full?.05:.034)}if(!full){G.fx.burst(ex,8,{dir:D,sp:3,spread:.5,life:.5,s0:.03,s1:.02,c:0x5a0b08,k:1,g:10});return}
-    bd?.hit(ex,D);ran=.01;
-    G.fx.burst(ex,90,{dir:D,sp:5.6,spread:.66,life:.6,s0:.013,s1:.007,c:0x5a0b08,k:1,g:9,d:.4});G.fx.burst(ex,10,{dir:D,sp:3.4,spread:.7,life:.32,s0:.04,s1:.17,c:0x3a0806,a:.2,d:2.2});G.fx.burst(en,16,{dir:V(1,.35,.3),sp:2.2,spread:.6,life:.5,s0:.012,s1:.007,c:0x5a0b08,k:1,g:10});gm.hit(ex,D,34);
-    for(let i=0;i<46;i++){const tight=i<14?.32:1,d=V(-1,(Math.random()-.38)*.95*tight,(Math.random()-.5)*1.15*tight).normalize(),r=G.phys.ray(ex,d,6,0x0001);if(r&&!(r.n.x>.8&&r.n.z>.3))G.fx.blood(r,r.n,.04+Math.random()*.09)}for(let i=0;i<9;i++){const r=G.phys.ray(ex,V(-.6+Math.random()*.4,-1,(Math.random()-.5)*.9).normalize(),4,0x0001);if(r)G.fx.blood(r,r.n,.04+Math.random()*.1)}for(let i=0;i<3;i++){const r=G.phys.ray(ex,V(-.5-Math.random()*.6,1,(Math.random()-.5)*.5).normalize(),4,0x0001);if(r)G.fx.blood(r,r.n,.04+Math.random()*.08)}};
-  T=timeline(26.6,[
-    [0,()=>{G.ui.fade(0);kl=keyLight(W(-.3,1.95,.95),{i:4.5,r:3.2,c:0xf4efe4});kr=keyLight(W(.95,1.9,-1.5),{i:5,r:3,c:0xffe0b4});const h=head(E.ch,V());cut(h.clone().add(V(0,.05,.12)),W(.05,2.6,.35),58,{to:{p:h.clone().add(V(.02,.04,.14)),l:W(-.12,2.3,.12),fov:52},time:2.8,roll:.22,hand:2});loops.push(G.audio.play('heartbeat',{loop:true,vol:.7}),G.audio.play('ventilator',{loop:true,vol:.25,pos:W(1.6,1,-3)}))}],
+// Apparatus 9. What happens when they take him alive and find out what he is. About 28 seconds, once seen it can be skipped.
+// The needle is one number over time (DRIVE): where the point stands, in metres under his skin. The machine, the head (needle_head.js), the blood
+// (needle_blood.js), his face and his hands all follow from it. With gore set to less than full the picture leaves before the touch and only the sound stays.
+import {G} from '../core/game.js';import {Actor,Rig,V,THREE,head,face,turn,bone,timeline,say,keyLight,lerp,smooth,clamp,damp} from './cine.js';import {leaveInterior,Y0} from '../world/interior.js';import {enterChamber} from './chamber.js';import {PRESS} from '../../data/scenes.js';import {toSave} from './after.js';import {model} from '../core/assets.js';
+import {Strapped} from './strapped.js';import {NeedleHead,YIELD,needleR} from './needle_head.js';import {NeedleBlood,Steel} from './needle_blood.js';
+export {Strapped} from './strapped.js';
+const X=V(1,0,0),Y=V(0,1,0),PI=Math.PI,n1=(t,s)=>Math.sin(t*1.3+s)*.5+Math.sin(t*2.9+s*2)*.3+Math.sin(t*5.3+s*3)*.2;
+// [second, metres of the point under the skin]: comes, waits at the skin, presses, the skin gives, goes on slowly, stands, comes out again
+const T0=19.55,DRIVE=[[16.6,-.300],[17.4,-.262],[19.2,-.062],[19.9,-.0215],[20.45,-.0035],[20.62,0],[21.0,.0042],[21.42,.0074],[21.56,YIELD],[21.62,.0165],[21.72,.0225],[22.1,.045],[22.6,.082],[23.0,.106],[23.3,.112],[24.05,.112],[24.5,.092],[25.2,.022],[25.6,-.030],[26.3,-.15],[27.2,-.27]];
+// a curve through the points that never runs back on itself between two of them
+const curve=P=>{const n=P.length,d=[],m=[];for(let i=0;i<n-1;i++)d.push((P[i+1][1]-P[i][1])/(P[i+1][0]-P[i][0]));m[0]=0;m[n-1]=0;for(let i=1;i<n-1;i++)m[i]=d[i-1]*d[i]<=0?0:2/(1/d[i-1]+1/d[i]);return t=>{if(t<=P[0][0])return P[0][1];if(t>=P[n-1][0])return P[n-1][1];let i=0;while(P[i+1][0]<t)i++;const h=P[i+1][0]-P[i][0],x=(t-P[i][0])/h,a=x*x,b=a*x;return(2*b-3*a+1)*P[i][1]+(b-2*a+x)*h*m[i]+(3*a-2*b)*P[i+1][1]+(b-a)*h*m[i+1]}};
+const drive=curve(DRIVE);
+export default function press(tok,opts){const pl=G.player,wasIn=G.inside;pl.ch.root.visible=false;if(pl.ch.weapon)pl.ch.weapon.obj.visible=false;G.ui.fade(1);const lvl=G.settings.gore,full=lvl==='full'||lvl===undefined;
+  let E,off,clr,tech,B,C,H=null,K=null,St=null,rig=new Rig(),T,S,dead=false,loops=[],L=null,kl=null,kr=null,kf=null,yT=-1,outT=-1,sp0=G.speaks;const keep={x:pl.ch.pos.x,y:pl.ch.pos.y,z:pl.ch.pos.z},props=[],F0=V(0,Y0+1.16,-.36),W=(x,y,z)=>V(x,Y0+y,z),ev=V(),MON=W(-1.88,1.2,-.78);
+  const clean=()=>{dead=true;if(sp0)G.speaks=sp0;kl?.off();kr?.off();kf?.off();for(const l of loops)l?.stop?.();for(const x of[H,K,St])x?.dispose();B?.dispose();for(const a of[E,off,clr,tech])a?.dispose();if(C){C.tip=null;C.dispose()}for(const p of props)G.scene.remove(p);if(G.inside===S&&S)leaveInterior();pl.ch.root.visible=true;pl.teleport(keep.x,keep.y,keep.z);G.ui.clearTalk?.()};
+  const hd=v=>head(E.ch,v),en=(x=0,y=0,z=0)=>B.ax.clone().add(ev.set(x,y,z)),cut=(p,l,f,o={})=>rig.cut({p,l,fov:f,...o}),snd=(n,o)=>G.audio.play(n,{pos:F0,...o}),lp=(n,o)=>{const l=G.audio.play(n,{loop:true,...o});loops.push(l);return l};
+  let heart=null,breath=null,flat=null,hum=null;
+  const marks=[
+    [0,()=>{G.ui.fade(0);kl=keyLight(W(-.3,1.95,.95),{i:4.2,r:3.2,c:0xeaf0e8});kr=keyLight(W(.95,1.9,-1.5),{i:5,r:3,c:0xffe0b4});cut(en(-.05,.10,.10),W(.05,2.6,.35),58,{to:{p:en(-.04,.09,.12),l:W(-.12,2.3,.12),fov:52},time:2.8,roll:.22,hand:2});heart=lp('heartbeat',{vol:.7});lp('ventilator',{vol:.25,pos:W(1.6,1,-3)})}],
     [.7,()=>say(PRESS.wake)],
-    [2.7,()=>{cut(W(-.36,1.42,.62),F0,30,{to:{p:W(-.24,1.37,.5),l:F0,fov:28},time:4,track:hd});B.hyT=.5;loops.push(G.audio.play('breath',{loop:true,vol:.8,pos:F0}))}],
-    [3.5,()=>{B.hyT=-.55;B.hpT=.25}],[4.2,()=>{B.fight(.9);B.hyT=.1;B.hpT=-.05;G.audio.play('grunt_hurt',{pos:F0,vol:.8});G.audio.play('strap',{pos:F0});G.audio.play('struggle',{pos:F0})}],
-    [5.6,()=>{cut(W(1.05,1.62,3.35),W(.12,.98,-.1),38,{to:{p:W(.62,1.55,2.95),l:W(.05,1.0,-.2),fov:36},time:7});say(PRESS.read);B.fight(.55)}],
-    [7.4,()=>{B.fight(1);B.hyT=-.4;G.audio.play('strap',{pos:F0});G.audio.play('grunt_hurt',{pos:F0})}],[8.8,()=>{B.fight(.2);B.hyT=.35}],
-    [9.6,()=>{cut(W(-.68,1.0,.72),W(-.32,.74,.2),30,{to:{p:W(-.6,.95,.66),l:W(-.32,.75,.2)},time:3});B.fight(1.1);G.audio.play('strap',{pos:F0});G.audio.play('chair_creak',{pos:F0})}],
-    [11.4,()=>{if(kl)kl.l.i=.9;cut(W(-.12,1.36,.34),off.ch.pos.clone().add(V(0,1.56,0)),32,{track:v=>head(off.ch,v).add(ev.set(0,-.07,0)),to:{p:W(-.16,1.38,.42),l:F0,fov:30},time:4});say(PRESS.ask);B.fight(.35);B.hyT=.55;C.hT=B.h0.y-Y0;loops.push(L=G.audio.play('hydraulic',{loop:true,vol:.0,pos:W(1.4,1.2,-.4)}))}],
-    [13.6,()=>{if(kl)kl.l.i=3.4;cut(W(1.02,1.5,.42),W(.22,1.17,-.34),36,{to:{p:W(.86,1.42,.34),l:W(.12,1.15,-.34),fov:33},time:4.4});G.audio.play('servo',{pos:F0});B.hyT=.6;B.fight(.75);tech.lookAt=true}],
-    [14.7,()=>{C.cT=1;G.audio.play('tray',{pos:F0,vol:.7});G.audio.play('servo',{pos:F0});G.audio.play('grunt_hurt',{pos:F0})}],[15.2,()=>{B.clamped=1;C.bpm=132;B.hyT=0;B.hpT=0;B.fight(.5)}],
-    [15.9,()=>{cut(W(-.62,1.5,1.05),W(.6,1.28,-.5),36,{to:{p:W(-.55,1.46,1.0),l:W(.5,1.24,-.45),fov:34},time:4});say(PRESS.line)}],
-    [16.9,()=>{C.hT=B.h0.y-Y0+.0001;G.audio.play('servo',{pos:F0})}],
-    [18.3,()=>{cut(W(.0,1.24,.55),F0,27,{to:{p:W(0,1.225,.44),l:F0,fov:25},time:3,track:hd});B.fight(.06);loops[0]?.set?.({vol:1})}],
-    [20.0,()=>{if(full)cut(W(.14,1.34,1.25),W(-.16,1.17,-.36),33,{to:{p:W(.12,1.33,1.2),l:W(-.2,1.15,-.36)},time:3});else{kl.l.i=.9;cut(W(.1,1.5,.3),off.ch.pos.clone().add(V(0,1.5,0)),30,{track:v=>head(off.ch,v)})}loops[0]?.stop?.();loops[2]?.stop?.()}],
-    [20.45,()=>{C.kT=1;strike()}],[21.35,()=>{loops.push(G.audio.play('monitor_flat',{loop:true,vol:.22,pos:MON}));B.fight(0);B.dead=1;B.set('strapped_dead',.25);C.bpm=0}],
-    [21.9,()=>{C.kT=0;G.audio.play('mech_slide',{pos:F0,vol:.7});if(any)G.audio.play('gore_squelch',{pos:F0,vol:.5})}],[22.3,()=>{B.clamped=0;C.cT=0}],
-    [19.6,()=>{if(!full)return;const h=head(E.ch,V()),q=(x,y,z,r,b='Head')=>({p:h.clone().add(V(x,y,z)),r,b});skin=onSkin(E.ch,[q(-.07,-.012,.082,.027),q(-.068,-.042,.088,.026),q(-.06,-.076,.086,.025),q(-.055,-.128,.06,.027,'neck_01'),q(-.08,-.2,.07,.045,'spine_03'),q(-.1,-.26,.12,.04,'spine_03')])}],
-    [22.7,()=>{if(kl)kl.l.i=1.6;cut(W(1.5,1.66,3.1),W(-.32,.95,-.25),40,{to:{p:W(1.62,1.68,3.35),l:W(-.3,.95,-.2),fov:41},time:5})}],[22.9,()=>say(PRESS.after)],[24.6,()=>{loops.at(-1)?.stop?.();G.audio.play('ui_click',{vol:.3})}],
-    [26.1,()=>{$fade(1)}]],
-    (dt,t)=>{for(const a of[off,clr,tech])a.update(dt);E.update(dt);C.update(dt);if(L)L.set?.({vol:C.moving>.012?.5:0});
-      if(t>20.45)C.dimT=t<20.62?.3+.3*Math.random():.72;
-      // out of the temple, down the cheek and along the neck into the collar
-      if(ran&&skin){ran+=dt;const n=Math.min(skin.length,Math.floor((ran-.15)/.24)+1);for(;(skin.i??0)<n;skin.i=(skin.i??0)+1){const s=skin[skin.i??0],b=E.ch.b[s.b];E.ch.wound(s.p.clone().applyMatrix4(b.matrixWorld),b,s.r)}}
-      bd?.update(dt);gm.update(dt);if(any&&t>20.5){const a=clamp((t-20.8)/6,0,1),z=full?1:.45;pool.scale.set(.02+a*.42*z,1,.02+a*.36*z);if((drip-=dt)<0&&t<26&&t>20.6){drip=full?.05:.2;const e=head(E.ch,hv).add(ev.set(-.08,-.05,.03));G.fx.p(e.x,e.y,e.z,-.12,.05,(Math.random()-.5)*.2,.9,.016,.012,0x5a0b08,.95,1,9,0)}}
-      rig.apply(dt)},{clean,after:()=>toSave()});
-  const hv=V(),ev=V(),MON=W(-.75,1.1,-1.5);const $fade=v=>G.ui.fade(v);
+    // awake: he finds out what he can move
+    [2.5,()=>{cut(W(-.34,1.31,.36),F0,30,{to:{p:W(-.22,1.28,.28),l:F0,fov:28},time:4,track:v=>hd(v).add(ev.set(0,-.02,0))});B.hyT=.32;breath=lp('breath',{vol:.8,pos:F0});B.pant=.7;face(E.ch)?.mood?.('afraid')}],
+    [3.4,()=>{B.hyT=-.38;B.hpT=.10}],[4.0,()=>{B.fight(.85);B.hyT=.12;B.hpT=-.04;snd('grunt_hurt',{vol:.75});snd('struggle')}],[4.9,()=>B.fight(.35)],
+    [5.4,()=>{cut(W(1.10,1.62,3.45),W(-.04,.98,-.1),42,{to:{p:W(.70,1.55,3.05),l:W(-.10,1.0,-.2),fov:41},time:7});say(PRESS.read);B.fight(.45)}],
+    [7.0,()=>{B.fight(1);B.hyT=-.30;snd('grunt_hurt')}],[8.3,()=>{B.fight(.15);B.hyT=.25}],
+    // the wrist: leather, tendons, fingers
+    [9.4,()=>{const h=bone(E.ch,'hand_r');cut(V(-.66,h.y+.30,h.z+.44),V(-.335,h.y-.005,h.z+.035),25,{to:{p:V(-.60,h.y+.26,h.z+.39),l:V(-.335,h.y,h.z+.03)},time:2.6});B.fight(1);snd('chair_creak');snd('strap')}],
+    [11.2,()=>{if(kl)kl.l.i=1.0;kf=keyLight(off.ch.pos.clone().add(V(.50,1.52,-.95)),{i:3.4,r:2.4,c:0xe9eef2});cut(en(-.16,.20,.62),off.ch.pos.clone().add(V(0,1.56,0)),30,{track:v=>head(off.ch,v).add(ev.set(0,-.05,0)),to:{p:en(-.18,.21,.70),l:F0,fov:28},time:4});off.o.up=1;say(PRESS.ask);B.fight(.3);B.hyT=.3;C.hT=B.ax.y-Y0+.012;hum=lp('hydraulic',{vol:0,pos:W(1.4,1.2,-.4)})}],
+    // the clamp
+    [13.3,()=>{off.o.up=0;kf?.off();kf=null;if(kl)kl.l.i=3.2;cut(en(.34,.17,.66),en(-.02,-.02,.03),31,{to:{p:en(.29,.14,.58),l:en(-.015,-.01,.02),fov:29},time:3});snd('servo');B.hyT=-.34;B.fight(.75)}],
+    [14.0,()=>{C.cT=1;snd('tray',{vol:.6});snd('servo');snd('grunt_hurt')}],[14.5,()=>{B.clamped=1;C.bpm=132;B.hyT=0;B.hpT=0;B.fight(.55);B.pant=.95}],
+    // the man at the machine
+    [15.6,()=>{kf=keyLight(tech.ch.pos.clone().add(V(-.75,1.95,.35)),{i:3,r:2.2,c:0xffe9cc});cut(W(.62,1.52,.56),tech.ch.pos.clone().add(V(0,1.52,0)),30,{track:v=>head(tech.ch,v).add(ev.set(-.04,-.05,0)),to:{p:W(.66,1.53,.60),l:F0,fov:28},time:3});tech.o.up=1;say(PRESS.line)}],
+    [16.9,()=>{C.hT=B.ax.y-Y0;snd('servo',{vol:.7})}],
+    // his face, and it comes in from the side
+    [17.9,()=>{kf?.off();kf=null;cut(en(-.045,.005,.72),en(-.030,-.015,.02),27,{to:{p:en(-.050,-.005,.62),l:en(-.028,-.018,.02),fov:25},time:2.2,hand:.6});B.fight(.10);B.shake=.45;B.held=true;heart?.set?.({vol:1});if(H)H.wantBrace=1;hum?.set?.({vol:.4})}],
+    [20.05,()=>{if(full){cut(en(.150,.070,.255),en(.006,-.004,.010),25,{to:{p:en(.128,.058,.232),l:en(.002,-.008,.012),fov:24},time:2.7,hand:.35});kf=keyLight(en(.30,.34,.42),{i:1.5,r:1.4,c:0xe9f1e6})}
+      else{kl.l.i=.9;kf=keyLight(off.ch.pos.clone().add(V(.50,1.52,-.95)),{i:3.4,r:2.4,c:0xe9eef2});off.o.up=1;cut(W(.1,1.5,.3),off.ch.pos.clone().add(V(0,1.5,0)),30,{track:v=>head(off.ch,v),time:3})}heart?.stop?.()}],
+    // the skin gives way
+    [21.56,()=>{yT=T.t;breath?.stop?.();snd('needle',{vol:.8});snd('plunge',{vol:.9});snd('flesh_tear',{vol:full?.55:.3});rig.shake(full?.10:.05);B.stiffT=1;B.fight(0);B.held=true;off.o.flinch=1;clr.o.flinch=1}],
+    [21.75,()=>snd('gasp_m',{vol:.8})],[22.2,()=>snd('bone_crunch',{vol:.35})],
+    // the strength goes out of him
+    [22.62,()=>{const h=bone(E.ch,'hand_l');kf?.off();kf=null;cut(V(.60,h.y+.27,h.z+.47),V(.335,h.y,h.z+.05),26,{to:{p:V(.585,h.y+.25,h.z+.45),l:V(.335,h.y-.003,h.z+.055)},time:2,hand:.7})}],
+    [22.85,()=>{B.stiffT=0;B.dead=1;B.held=false;B.shake=0;C.bpm=0;snd('dying_breath',{vol:.6});for(const[k,a,v]of[[1,.75,.30],[2,.82,.22],[4,1.5,.2]])B.twitch('l',k,a,v)}],[23.0,()=>{flat=lp('monitor_flat',{vol:.20,pos:MON})}],
+    [24.0,()=>{snd('mech_slide',{vol:.55});if(full){cut(en(.215,.045,.46),en(-.012,-.048,.03),28,{to:{p:en(.190,.030,.43),l:en(-.012,-.060,.03),fov:27},time:2.6,hand:.5});kf=keyLight(en(.34,.30,.55),{i:1.3,r:1.6,c:0xe9f1e6})}else{off.o.up=0;cut(W(-1.30,1.25,-.27),MON,26,{to:{p:W(-1.35,1.245,-.315),l:MON,fov:25},time:3})}}],
+    [25.35,()=>{if(full)snd('gore_squelch',{vol:.28})}],[25.55,()=>{B.clamped=0;C.cT=0;snd('servo',{vol:.5})}],
+    [26.25,()=>{kf?.off();kf=null;if(kl)kl.l.i=1.8;if(full)cut(W(1.42,1.62,2.85),W(-.16,.90,-.2),43,{to:{p:W(1.52,1.64,3.05),l:W(-.17,.90,-.15),fov:44},time:5});else cut(W(1.75,1.7,-2.3),W(-.35,1.05,.5),42,{to:{p:W(1.8,1.7,-2.4),l:W(-.35,1.05,.5)},time:5});say(PRESS.after)}],
+    [28.2,()=>{flat?.stop?.();G.audio.play('ui_click',{vol:.3})}],[29.0,()=>G.ui.fade(1)]];
+  T=timeline(29.5,marks,(dt,t)=>{
+      for(const a of[off,clr,tech])a.update(dt);C.update(dt);if(hum)hum.set?.({vol:C.moving>.012?.45:t>16.6&&t<27.2?.22:0});
+      // one number for everything
+      const s=full?drive(t):Math.min(drive(t),-.045);if(B.ax){C.tip=B.ax.x-s;C.apply(0)}
+      if(H){H.tt=t;H.brace=damp(H.brace||0,t>17.7&&t<23?1:0,2.2,dt);H.depth(s,dt)}
+      E.update(dt);if(t>T0&&t<21.56)C.dimT=1-.10*smooth(T0,21.5,t);if(t>21.56)C.dimT=t<21.7?.62:.80;
+      if(K){let Q=0,jet=0;if(yT>0){const a=t-yT,open=smooth(.112,-.005,s);/* pressure falls; the steel closes the wound like a cork, and coming out it opens it */
+          jet=Math.exp(-a/.42)*(.55+.45*Math.pow(Math.max(0,Math.sin(a*9.2+.9)),2))*(a<1.5?1:0);if(a>2.6&&s>-.004)jet=Math.max(jet,.05*open);const q=150*Math.exp(-a/1.3)+22;if(s<.004&&outT<0&&a>1)outT=t;Q=q+(a>2.4?95*open*Math.exp(-Math.max(0,t-(outT>0?outT:t))/2.6):0);H.bl=clamp(H.bl+(clamp(.25+.75*open*(a>2?1:0),0,1)-H.bl)*dt*2.4,0,1)}
+        K.update(dt,{E:yT>0?edge:null,Q,jet});St?.update(dt,H.max,s)}
+      rig.apply(dt)},{clean,after:()=>toSave(),dbg:{Y0,get B(){return B},get C(){return C},get H(){return H},get K(){return K},get E(){return E},get off(){return off},get tech(){return tech},get clr(){return clr},rig,drive}});
+  // a point on the edge of the wound (bind pose), at an angle, a little outside
+  const e0=V(),edge=(a,o,out=0)=>{const A=H.A,r=H.n1[1]*(1+.35*H.n1[2])+.0012+out;o.set(0,A.y+Math.cos(a)*r,A.z+Math.sin(a)*r);const[u,y]=K.S.coord(e0.set(A.x,o.y,o.z));K.S.point(u,y,o,.0006);return o};
   // the set is built behind a black screen, then everybody takes their place
-  (async()=>{await new Promise(r=>setTimeout(r,450));if(dead)return;pl.ch.root.visible=false;C=await enterChamber();if(dead){C.dispose();leaveInterior();return}S=C.S;C.onbeat=()=>G.audio.play('monitor_beep',{vol:.26,pos:MON});G.focus=V(0,Y0,.2);pl.teleport(1.4-0,Y0+.03,4.2);G.phys.w.step();G.weather.update?.(0);
-    E=new Actor('player',0,Y0,0,0);E.mask(false).gloves(false);E.ch.setMesh('shoes',false);E.ch.setMesh('feet',true);B=new Strapped(E);E.post=dt=>B.pose(dt);
-    const cloth=(a,o)=>{for(const m of a.ch.meshes)for(const x of[].concat(m.material))if(o[x.name]!=null)x.color.setHex(o[x.name])};
-    off=new Actor('officer',-.98,Y0,1.42,PI-.62);clr=new Actor('suit_m',-2.65,Y0,-1.6,1.12);tech=new Actor('civ_f1',1.60,Y0,.32,PI);cloth(tech,{cloth:0xc9cfca,cloth_scarf:0xbfc6c1});cloth(clr,{cloth:0x8f958f});
-    const pad=(w,h,c)=>{const o=new THREE.Group(),b=new THREE.Mesh(new THREE.BoxGeometry(w,.012,h),new THREE.MeshStandardMaterial({color:0x6a4b30,roughness:.7})),p=new THREE.Mesh(new THREE.BoxGeometry(w*.9,.004,h*.9),new THREE.MeshStandardMaterial({color:0xe2ddcc,roughness:.9}));p.position.y=.008;o.add(b,p);G.scene.add(o);props.push(o);return o},p1=pad(.21,.3),p2=pad(.21,.3);
-    // reading from a board: left hand under it, right hand on the page
-    const read=(a,p,o)=>{const e={};{const y=a.ch.yaw;p.position.set(a.ch.pos.x+Math.sin(y)*.4,Y0+1.2,a.ch.pos.z+Math.cos(y)*.4);p.rotation.set(.42,y+PI,0,'YXZ')}a.ch.bothHands?.(p,{l:{at:[-.075,-.007,.06],n:[0,1,0],f:[.55,0,-.8],shape:'support'},r:{at:[.05,.012,.03],n:[0,-1,0],f:[-.35,-.1,-.9],tip:true,shape:'point'}},{t:0});a.post=dt=>{const c=a.ch,y=c.yaw,f=(e.f??=V()).set(Math.sin(y),0,Math.cos(y)),l=(e.l??=V()).set(Math.cos(y),0,-Math.sin(y)),s=bone(c,'spine_03',e.s??=V());turn(c,'neck_01',l,.12+(o.up?-.1:0));turn(c,'Head',l,(o.up?.02:.2));p.position.copy(s).addScaledVector(f,.36).addScaledVector(l,.03);p.position.y-=.12;p.quaternion.setFromEuler((e.e??=new THREE.Euler(0,0,0,'YXZ')).set(.42,y+PI,0))}};
-    read(off,p1,off.o={});read(clr,p2,clr.o={});const e={};tech.ch.reach?.('r',{at:[1.623,Y0+1.074,-.194],n:[0,0,-1],f:[0,.35,-1],tip:true,shape:'press',t:0});tech.ch.reach?.('l',{at:[1.45,Y0+1.03,-.196],n:[0,0,-1],f:[.2,.5,-1],shape:'flat',t:0});tech.post=()=>{const c=tech.ch;turn(c,'Head',e.l??=V(Math.cos(c.yaw),0,-Math.sin(c.yaw)),.10);turn(c,'Head',Y,tech.lookAt?.75:.15)};
-    for(const a of[off,clr,tech]){a.ch.groundY=()=>Y0;for(let i=0;i<12;i++)a.update(.05)}B.settle(C);gm=gore();if(full)bd=screen();pool=runs();pool.visible=any;await new Promise(r=>setTimeout(r,60));if(!dead)T.start()})().catch(e=>{G.oops(e);T.skip()});
+  (async()=>{await new Promise(r=>setTimeout(r,450));if(dead)return;pl.ch.root.visible=false;await Promise.all(['char_officer','char_suit_m','char_civ_m1'].map(n=>model(n)));if(dead)return;C=await enterChamber();if(dead){C.dispose();leaveInterior();return}S=C.S;C.onbeat=()=>G.audio.play('monitor_beep',{vol:.26,pos:MON});G.focus=V(0,Y0,.2);pl.teleport(1.4,Y0+.03,4.2);G.phys.w.step();G.weather.update?.(0);
+    E=new Actor('player',0,Y0,0,0);E.mask(false).gloves(false);E.ch.setMesh('shoes',false);E.ch.setMesh('feet',true);if(full)try{H=new NeedleHead(E.ch)}catch(e){G.oops(e);H=null}B=new Strapped(E);E.post=dt=>B.pose(dt);B.onpull=k=>{snd('strap',{vol:.35+.4*k});if(Math.random()<.4)snd('chair_creak',{vol:.35})};
+    off=new Actor('officer',-.98,Y0,1.42,PI-.62);off.ch.who='Officer';clr=new Actor('suit_m',-2.65,Y0,-1.6,1.12);clr.ch.who='Clerk';tech=new Actor('civ_m1',1.60,Y0,.22,PI,{plain:true,tint:{coat:0xb9beb8,all:0xb9beb8,scarf:0x9aa09a,shirt:0xc8ccc6}});tech.ch.who='Technician';for(const n of['hat','gloves'])tech.ch.setMesh(n,false);
+    // a line belongs to a mouth in this room, not to somebody in the street
+    if(sp0){const who=[off.ch,clr.ch,tech.ch];G.speaks=(w,s,l)=>sp0(w,s,l||who)}
+    const pad=(w,h)=>{const o=new THREE.Group(),b=new THREE.Mesh(new THREE.BoxGeometry(w,.012,h),new THREE.MeshStandardMaterial({color:0x6a4b30,roughness:.7})),p=new THREE.Mesh(new THREE.BoxGeometry(w*.9,.004,h*.9),new THREE.MeshStandardMaterial({color:0xe2ddcc,roughness:.9}));p.position.y=.008;o.add(b,p);G.scene.add(o);props.push(o);return o},p1=pad(.21,.3),p2=pad(.21,.3);
+    // somebody who stands and reads: weight from one foot to the other, breath, the eyes go down the page and up to the chair; when it happens the head goes aside a little
+    const read=(a,p,o,sd)=>{a.o=o;const st=(x,y)=>{p.position.set(a.ch.pos.x+Math.sin(y)*.4,Y0+1.2,a.ch.pos.z+Math.cos(y)*.4)};st(p,a.ch.yaw);p.rotation.set(.42,a.ch.yaw+PI,0,'YXZ');p.updateMatrixWorld(true);a.ch.bothHands?.(p,{l:{at:[-.075,-.007,.06],n:[0,1,0],f:[.55,0,-.8],shape:'support'},r:{at:[.05,.012,.03],n:[0,-1,0],f:[-.35,-.1,-.9],tip:true,shape:'point'}},{t:0});const e={up:0,fl:0,t:sd*3,q:new THREE.Euler(0,0,0,'YXZ'),f:V(),l:V(),s:V()};
+      a.post=dt=>{const c=a.ch,y=c.yaw,t=e.t+=dt;e.up=damp(e.up,o.up?1:0,3.2,dt);if(o.flinch)o.flinch=Math.max(0,o.flinch-dt*.45);e.fl=damp(e.fl,o.flinch?1:0,o.flinch>.8?11:2,dt);const f=e.f.set(Math.sin(y),0,Math.cos(y)),l=e.l.set(Math.cos(y),0,-Math.sin(y)),br=Math.sin(t*1.7+sd)*.5+.5,sw=n1(t*.42,sd),g=n1(t*.27,sd+4);
+        turn(c,'spine_01',f,sw*.022);turn(c,'spine_02',Y,g*.05);turn(c,'spine_03',l,-br*.014-e.fl*.03);bone(c,'spine_03',e.s);turn(c,'neck_01',l,.10-.16*e.up);turn(c,'Head',l,.17+.03*n1(t*.9,sd)-.17*e.up-e.fl*.05);turn(c,'Head',Y,g*.05*(1-e.up)+(o.side||0)*e.fl*.30+(o.aim||0)*e.up);
+        p.position.copy(e.s).addScaledVector(f,.31).addScaledVector(l,.02);p.position.y-=.07+e.up*.05;p.quaternion.setFromEuler(e.q.set(.42+e.up*.12+sw*.02,y+PI,sw*.03));p.updateMatrixWorld(true); // hands look for it before it is drawn
+        face(c)?.look?.(e.up>.4&&B?.ax?B.ax:p.position)}};
+    read(off,p1,{side:1},1.3);read(clr,p2,{side:-1},4.1);
+    {const c=tech.ch,o=tech.o={up:0},e={up:0,t:0,lean:0,l:V()};const hr=c.reach?.('r',{at:[1.623,Y0+1.074,-.194],n:[0,0,-1],f:[0,.35,-1],tip:true,shape:'press',t:0});c.reach?.('l',{at:[1.45,Y0+1.03,-.196],n:[0,0,-1],f:[.2,.5,-1],shape:'flat',t:0});
+      tech.post=dt=>{const t=e.t+=dt,T_=T?.t||0,go=smooth(16.4,16.8,T_)*(1-smooth(23.2,23.6,T_));e.up=damp(e.up,o.up?1:0,3,dt);e.l.set(Math.cos(c.yaw),0,-Math.sin(c.yaw));turn(c,'spine_01',Y,n1(t*.4,2)*.03);turn(c,'spine_03',e.l,-(Math.sin(t*1.9)*.5+.5)*.014+go*.05);turn(c,'neck_01',Y,.22*e.up+.10);turn(c,'Head',e.l,.06+n1(t*.6,7)*.03);turn(c,'Head',Y,.15+.50*e.up+n1(t*.33,5)*.06);
+        /* he leans on the lever as long as it runs */if(hr)hr.at[1]=Y0+1.074-go*.010;face(c)?.look?.(B?.ax&&e.up>.3?B.ax:null)}}
+    for(const a of[off,clr,tech]){a.ch.groundY=()=>Y0;a.lvl=0;for(let i=0;i<12;i++)a.update(.05)}
+    B.settle(C,H,{brow:true});if(H){const cl=(a,b,r,n)=>[bone(E.ch,a,V()),bone(E.ch,b,V()),r,E.ch.b[n||a]];let bf=-1,bl=null;
+      K=new NeedleBlood(E.ch,{y0:Y0,pool:{x:.44,z:-.15},more:40,size:G.settings.quality==='low'?768:1024,out:o=>o.set(.396,Y0+.560,-.17),bodies:()=>{if(bf!==T.t){bf=T.t;bl=[cl('thigh_l','calf_l',.085),cl('thigh_r','calf_r',.085),cl('upperarm_l','lowerarm_l',.056),cl('lowerarm_l','hand_l',.045),cl('upperarm_r','lowerarm_r',.056),cl('pelvis','spine_03',.155,'spine_02')]}return bl}});
+      H.hook(K);K.hook(E.ch.meshes.filter(m=>m.visible&&m!==H.mesh&&m.morphTargetDictionary?.blink===undefined||m.visible&&/hair/.test([].concat(m.material)[0].name)));H.face();St=new Steel(C.N.ram);K.P.flush(0);console.log('needle head',JSON.stringify(H.stat),H.ms|0,'ms')}
+    await new Promise(r=>setTimeout(r,60));if(!dead)T.start()})().catch(e=>{G.oops(e);T.skip()});
   return T}

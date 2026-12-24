@@ -14,8 +14,8 @@ const white=()=>new THREE.Color(1,1,1);
 export const personUniforms=ch=>({uWet:{value:0},uBld:{value:new THREE.Vector2()},uTint:{value:[1,1,1,1,1,1,1].map(white)},uSss:{value:new THREE.Vector3(...SSS.human)},uOff:{value:0},...woundUniforms(ch)});
 const kind=n=>/^mask/.test(n)?2:/skin/.test(n)?1:/hair/.test(n)?3:/^(eye|teeth|tongue)/.test(n)?4:0;
 const NOISE=`float hh(vec3 p){return fract(sin(dot(p,vec3(12.7,78.2,37.7)))*43758.5);}float nn(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(hh(i),hh(i+vec3(1,0,0)),f.x),mix(hh(i+vec3(0,1,0)),hh(i+vec3(1,1,0)),f.x),f.y),mix(mix(hh(i+vec3(0,0,1)),hh(i+vec3(1,0,1)),f.x),mix(hh(i+vec3(0,1,1)),hh(i+1.),f.x),f.y),f.z);}\n`;
-export function skinShader(m,u,o={}){const K=kind(m.name),zone=!!o.zone,uk={value:K},tone={value:o.tone??0}; // tone: single pieces that follow uTint (hair 5, skin 6)
-  m.onBeforeCompile=s=>{Object.assign(s.uniforms,u);s.uniforms.uKind=uk;s.uniforms.uTone=tone;
+export function skinShader(m,u,o={}){const K=kind(m.name),zone=!!o.zone,FT=o.fit,ft=FT&&{a:{value:new THREE.Color(FT.coat)},b:{value:new THREE.Color(FT.trousers||'#23262c')},c:{value:new THREE.Color(FT.scarf||FT.coat)},d:{value:new THREE.Color(FT.band||'#000')},e:{value:new THREE.Vector3(FT.hem||0,FT.band?1:0,FT.gear?1:0)}},uk={value:K},tone={value:o.tone??0}; // tone: single pieces that follow uTint (hair 5, skin 6)
+  m.onBeforeCompile=s=>{Object.assign(s.uniforms,u);s.uniforms.uKind=uk;s.uniforms.uTone=tone;if(ft){m.side=THREE.DoubleSide;for(const k in ft)s.uniforms['uF'+k]=ft[k]}
     s.vertexShader=s.vertexShader.replace('#include <common>',`#include <common>\nvarying vec3 vRest;${zone?'attribute float _zone;varying float vZone;uniform int uOff;':''}`).replace('#include <skinning_vertex>',`#include <skinning_vertex>\n vRest=position;${zone?'int zz=int(_zone+.5);vZone=float(zz&7);':''}`);
     if(zone)s.vertexShader=s.vertexShader.replace('#include <fog_vertex>',`#include <fog_vertex>\n if(((uOff>>(zz>>3))&1)==1)gl_Position=vec4(0.,0.,-2.,1.);`);
     s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>\nvarying vec3 vRest;uniform float uKind,uWet;uniform int uTone;uniform vec2 uBld;uniform vec3 uSss,uTint[7];float gKind;${zone?'varying float vZone;':''}\n${NOISE}`)
@@ -32,9 +32,14 @@ export function skinShader(m,u,o={}){const K=kind(m.name),zone=!!o.zone,uk={valu
   {float rm=pow(1.-max(dot(normal,geometryViewDir),0.),3.);reflectedLight.indirectDiffuse+=hemisphereLights[0].skyColor*rm*(.45+.55*dot(normal,hemisphereLights[0].direction))*(gKind<.5?.10:.06);}
   #endif
   if(gKind>2.5&&gKind<3.5)reflectedLight.directSpecular*=.55;`);
+    // another coat on the same body: its colour, its length, bands that throw the light back. The painted folds stay
+    if(ft)s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform vec3 uFa,uFb,uFc,uFd,uFe;').replace('#include <map_fragment>',`#include <map_fragment>
+  {float y=vRest.y,ax=abs(vRest.x);bool arm=y>1.3&&ax>.24;if(uFe.x>0.&&uFe.z<.5&&y<uFe.x&&!arm)discard;float l=clamp(dot(diffuseColor.rgb,vec3(.3,.6,.1))/.040,.45,1.8);
+   if(uFe.z>.5){if(y<.97&&l<3.)diffuseColor.rgb=uFb*l;}else{bool neck=y>1.475&&ax<.13;diffuseColor.rgb=(neck?uFc:uFa)*l;if(uFe.x>0.&&y<uFe.x+.022&&!arm)diffuseColor.rgb*=.7;
+    if(uFe.y>.5){float b=arm?step(.40,ax)*step(ax,.455):step(1.075,y)*step(y,1.13);float g=arm?step(.418,ax)*step(ax,.437):step(1.094,y)*step(y,1.111);if(b>.5){diffuseColor.rgb=mix(uFd*l,vec3(.62,.64,.66),g);}}}}`);
     woundShader(s,{skin:K===1});if(zone){delete s.uniforms.uGK;s.fragmentShader=s.fragmentShader.replace('uniform float uGK;','float uGK;').replace('gKind=z==5?','uGK=z==6?1.:0.;gKind=z==5?')}
     if(m.defines?.GW_REST)s.vertexShader=s.vertexShader.replace('vRest=position;','vRest=aRest;')};
-  const base='person'+(zone?'z':'');m.customProgramCacheKey=()=>base+(m.defines?.GW_REST?'g':'');
+  const base='person'+(zone?'z':'')+(ft?'f':'');m.customProgramCacheKey=()=>base+(m.defines?.GW_REST?'g':'');
   // a piece of this person that came off (gore): the same look with its own bind-pose attribute
   m.piece=v=>{const c=m.clone();c.defines={...c.defines,GW_REST:1};return skinShader(c,v||u,{...o,layer:false})};
   if(o.layer)detail(m,{layer:'attr',k:o.k??.9});return m}

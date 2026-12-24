@@ -1,6 +1,8 @@
 // Written by tools/room_marks.sh from the rooms themselves. Points in every enterable room and the names of all things that can be picked up.
 // in_<room>: name -> [x, height above the floor, z, yaw of a person there, (x and z to stand at, usual thing there)]
 export const MARK_POS={
+ in_relay_hut:{"@":[1.9,0,2.05,3.142],"racks":[-0.1,0,-1.65,3.142],"breaker":[2.52,0,-2.15,3.142],"mic":[-2.05,0,0.4,-1.571]},
+ in_bathhouse:{"@":[-3.3,0,5.05,3.142],"keys":[-4.5,0,1.75,3.142],"counter":[-5.35,0,3.5,3.142],"locker":[5.95,0,3.7,1.571],"bench":[2.75,0,3.3,-1.571],"steam":[1.2,0,-0.8,1.571],"valve":[-2.25,0,-4.05,0],"jackets":[4.2,0,-4.1,0],"back":[-1.25,0,-5.25,3.142]},
  in_airfield_hut:{"@":[-2.6,0,2.25,3.142],"board":[-0.4,0,-2.25,3.142],"desk":[1.7,0,-1,1.571]},
  in_alley_cards:{"@":[1.8,0,1.95,3.142]},
  in_alley_den:{"@":[1.7,0,1.95,3.142]},
@@ -33,8 +35,8 @@ export const MARK_POS={
  in_gyllene:{"@":[3.7,0,5.15,3.142],"back":[0.55,0,-5.35,3.142]},
  in_gym:{"@":[-5.7,0,5.35,3.142],"back":[6.75,0,-5.55,3.142],"ring":[1.65,0,1.9,-1.571],"lockers":[-4.6,0,-5.2,3.142]},
  in_hideout:{"@":[-0.9,0,1.8,3.142],"door":[-0.9,0,0.3,3.142],"stove":[-2.35,0,-3.15,3.142],"table":[-0.2,0,-0.95,3.142],"bed":[-4.35,0,-3.15,-1.571],"radio":[1.65,0,-3.15,3.142],"peg":[-2.45,0,-0.05,0],"keys":[-1.68,0,0.1,0],"map":[0.75,0,-0.95,3.142],"weapons":[4.7,0,-2.9,1.571],"wash":[-4.65,0,-0.45,3.142],"mirror":[-5.15,0,-0.45,-1.571],"stair":[-1.45,0.555,3,3.142,-1,2,null]},
- in_hotel:{"@":[-4.8,0,4.85,3.142],"desk":[-4.05,0,3.9,1.571],"table":[4.3,0,3.8,0.9],"holt":[5.7,0,5.2,0,4.6,5.25,null],"aldridge":[4.9,0,4.4,-1.571,5.6,3.5,null],"pass":[-0.6,0,-3.2,0],"tray":[-0.7,1.05,-2.04,0,-0.6,-3.05,null],"serve":[-0.6,0,-1.15,3.142],"jacket":[2.3,1.56,-3.05,1.571,1.7,-3.05,"jacket_hang",1],"back":[5.25,0,-5.05,3.142]},
- in_hotel_dining:{"@":[-4.8,0,4.85,3.142],"desk":[-4.05,0,3.9,1.571],"table":[4.3,0,3.8,0.9],"holt":[5.7,0,5.2,0,4.6,5.25,null],"aldridge":[4.9,0,4.4,-1.571,5.6,3.5,null],"pass":[-0.6,0,-3.2,0],"tray":[-0.7,1.05,-2.04,0,-0.6,-3.05,null],"serve":[-0.6,0,-1.15,3.142],"jacket":[2.3,1.56,-3.05,1.571,1.7,-3.05,"jacket_hang",1],"back":[5.25,0,-5.05,3.142]},
+ in_hotel:{"@":[-4.8,0,4.85,3.142],"desk":[-4.05,0,3.9,1.571],"seat_l":[3.55,0,4.45,0,3.55,5.07],"holt":[4.4,0,4.45,0,4.4,5.07],"seat_r":[5.25,0,4.45,0,5.25,5.07],"seat_me":[3.95,0,2.85,3.142,3.95,2.23],"aldridge":[4.85,0,2.85,3.142,4.85,2.23],"table":[3,0,2.2,0.6],"pass":[-0.6,0,-3.2,0],"tray":[-0.7,1.05,-2.04,0,-0.6,-3.05],"serve":[-0.6,0,-1.15,3.142],"jacket":[2.3,1.56,-3.05,1.571,1.7,-3.05,"jacket_hang",1],"back":[5.25,0,-5.05,3.142]},
+ in_hotel_dining:{"@":[-4.8,0,4.85,3.142],"desk":[-4.05,0,3.9,1.571],"seat_l":[3.55,0,4.45,0,3.55,5.07],"holt":[4.4,0,4.45,0,4.4,5.07],"seat_r":[5.25,0,4.45,0,5.25,5.07],"seat_me":[3.95,0,2.85,3.142,3.95,2.23],"aldridge":[4.85,0,2.85,3.142,4.85,2.23],"table":[3,0,2.2,0.6],"pass":[-0.6,0,-3.2,0],"tray":[-0.7,1.05,-2.04,0,-0.6,-3.05],"serve":[-0.6,0,-1.15,3.142],"jacket":[2.3,1.56,-3.05,1.571,1.7,-3.05,"jacket_hang",1],"back":[5.25,0,-5.05,3.142]},
  in_house_brick:{"@":[-4.8,0,4.15,3.142],"back":[0.55,0,-4.35,3.142]},
  in_house_fine:{"@":[-4.8,0,4.15,3.142],"back":[0.55,0,-4.35,3.142]},
  in_house_wood:{"@":[-4.8,0,4.15,3.142],"back":[0.55,0,-4.35,3.142]},
@@ -46,7 +48,7 @@ export const MARK_POS={
  in_newsroom:{"@":[-5.8,0,5.05,3.142],"back":[0.95,0,-5.25,3.142],"typewriter":[-1.75,0,3.2,-1.571],"tape":[-2.8,0,-0.9,3.142],"desk":[4.8,0,2.8,1.571],"desk_seat":[5.8,0,3.2,-1.571,4.8,2.8,null],"coats":[2.4,0,-5.05,3.142]},
  in_norrsken:{"@":[3.7,0,5.15,3.142],"back":[0.55,0,-5.35,3.142]},
  in_office:{"@":[-6,0,5.25,3.142],"back":[-2.25,0,-5.45,3.142]},
- in_phone_exchange:{"@":[-4.8,0,4.25,3.142],"back":[-2.05,0,-3.95,3.142],"desk":[-1.8,0,0.4,3.142],"desk_seat":[-0.9,0,0.4,3.142,-1.8,0.4,null],"trunk":[-1.8,0,-3.95,3.142]},
+ in_phone_exchange:{"list":[-5.6,0,-3.8,-1.571],"@":[-4.8,0,4.25,3.142],"back":[-2.05,0,-3.95,3.142],"desk":[-1.8,0,0.4,3.142],"desk_seat":[-0.9,0,0.4,3.142,-1.8,0.4,null],"trunk":[-1.8,0,-3.95,3.142]},
  in_police:{"@":[-5.5,0,5.35,3.142],"back":[-5.25,0,-5.55,3.142]},
  in_pump_house:{"@":[-4.3,0,3.85,3.142],"back":[5.45,0,-4.05,3.142],"main":[4.25,0,-0.1,1.571],"drawings":[4.3,0,2.1,0],"desk_seat":[-5.85,0,-1.5,-1.571,-4.45,-1.5,null],"desk":[-4.45,0,-1.5,-1.571]},
  in_records:{"@":[-2.9,0,2.75,3.142],"shelf":[1.1,0,-2.72,3.142],"desk":[-1.4,0,0.55,0]},
@@ -55,7 +57,7 @@ export const MARK_POS={
  in_school:{"@":[3.6,0,5.05,3.142],"back":[3.75,0,-5.25,3.142],"class":[-5.5,0,-0.4,1.571],"pegs":[3.6,0,3.6,-1.571],"cellar":[-5.3,0,-4.95,3.142],"caretaker":[6.1,0,-3.75,-2.68]},
  in_shop:{"@":[1.9,0,3.65,3.142],"back":[2.75,0,-3.85,3.142]},
  in_signal_box:{"@":[-3.2,0,1.35,3.142],"levers":[0.1,0,-0.55,3.142],"sheet":[3.4,1.3,2.25,0,3.4,1.45,"clipboard",1]},
- in_stella:{"@":[3.7,0,5.15,3.142],"back":[0.55,0,-5.35,3.142]},
+ in_stella:{"@":[3.7,0,5.15,3.142],"back":[0.55,0,-5.35,3.142],"order":[0.3,0,0.55,3.142],"case":[1.85,0.02,2.7,0,1.85,3.5],"waiter":[2.5,0,0.65,3.142]},
  in_warehouse:{"@":[5.6,0,6.35,3.142],"back":[-6.75,0,-6.55,3.142]}};
 export const ROOM_MARKS=Object.fromEntries(Object.entries(MARK_POS).map(([k,v])=>[k,Object.keys(v)]));
-export const PICKUPS=["coat_hang","jacket_hang","papers","folder","envelope","note","map","book","bible","logbook","ledger","photo","photos","key","keys","tag","tags","pass","coat","jacket","uniform","apron","blanket","hat","cap","gloves","glove","mittens","shoes","shoes1","bag","briefcase","suitcase","suitcases","radio","transmitter","mic","reel","tape","camera","binoculars","torch","bottle","bottle_rag","flask","cup","cup_spoon","mug","teapot","money","medicine","bandage","bread","tin","biscuit_tin","drum","canister","crate","box","cartridges","toolbox","tools","crowbar","wirecutters","rope","fuse","charge","detonator","cable","chain","lamp","candle","typewriter","phone","clipboard","padlock","bundle","tray","plates","urn","logs","bucket","collar","cello_case","hatbox","poster","barrier","sail","tarp","wire_tins","aerial","handbell","fire_bell","sign_post","fusebox","valve","lever","winch","stove","sack","postsack","cart_wheel","wheel","gauge","code_pad","pad","tank_rack","winterline","handcar","pistol_table","rifle","chair","wedge","bolt","mirror","names","board","bell","shell","newspaper","soup","pills","lockpicks","headphones"];
+export const PICKUPS=["coat_hang","jacket_hang","uniform_hang","fitter_hang","dark_hang","papers","folder","envelope","note","map","book","bible","logbook","ledger","photo","photos","key","keys","tag","tags","pass","coat","jacket","uniform","apron","blanket","hat","cap","gloves","glove","mittens","shoes","shoes1","bag","briefcase","suitcase","suitcases","radio","transmitter","mic","reel","tape","camera","binoculars","torch","bottle","bottle_rag","flask","cup","cup_spoon","mug","teapot","money","medicine","bandage","bread","tin","biscuit_tin","drum","canister","crate","box","cartridges","toolbox","tools","crowbar","wirecutters","rope","fuse","charge","detonator","cable","chain","lamp","candle","typewriter","phone","clipboard","padlock","bundle","tray","plates","urn","logs","bucket","collar","cello_case","hatbox","poster","barrier","sail","tarp","wire_tins","aerial","handbell","fire_bell","sign_post","fusebox","valve","lever","winch","stove","sack","postsack","cart_wheel","wheel","gauge","code_pad","pad","tank_rack","winterline","handcar","pistol_table","rifle","chair","wedge","bolt","mirror","names","board","bell","shell","newspaper","soup","pills","lockpicks","headphones"];

@@ -7,6 +7,7 @@ export const PLACES={
  gunsmith:{n:'Lindqvist sporting arms',k:'shop',i:'gun',p:2,t:'Three generations of hunting rifles in the window. The rest is under the counter.',d:['Buy weapons and ammunition'],h:'Rings open day and night'},
  scrapyard:{n:'Back of the scrapyard',k:'shop',i:'gun',p:2,s:'scrapyard',t:'A caravan between the stacks. Cash only, no names.',d:['Buy weapons and ammunition'],h:'Always somebody there'},
  clinic:{n:'Night clinic',k:'shop',i:'heal',p:2,t:'They ask where it hurts. They do not ask what colour it is.',d:['Get patched up','Rinse out neutraliser foam'],h:'Open all night'},
+ bathhouse:{n:'Bathhouse',k:'door',i:'wash',p:1,t:'Steam, cold pool, lockers. J.A.Y. officers bathe for nothing on Tuesdays and Fridays.',d:['Go in'],h:'Open until ten in the evening'},
  launderette:{n:"Agnes's launderette",k:'shop',i:'wash',p:2,t:'Agnes Moe, seventy-four, has seen every kind of stain.',d:['Boil wash: takes blood out of a coat','Calms a search'],h:'Open all night'},
  bakery:{n:'Bakery',k:'shop',i:'food',p:2,t:'Rye, coffee and whatever flour the convoy brought.',d:['Eat: restores health'],h:'From four in the morning'},
  bar:{n:'The Lantern',k:'shop',i:'rumour',p:2,t:'Dockers, clerks and off-duty police, at different tables.',d:['Buy a round and hear about work'],h:'Until the last one leaves'},

@@ -1,6 +1,6 @@
 // Camera work and acting shared by conversations and cutscenes: handheld rig, blocked-view tests, key light, actors, captions.
 import * as THREE from 'three';
-import {G} from '../core/game.js';import {Character} from '../actors/character.js';import {faceOf} from '../actors/face.js';import {GR} from '../core/physics.js';import {LAMPS} from '../world/landmarks.js';import {clamp,damp,dampAngle,lerp,smooth,wrapPi} from '../core/util.js';
+import {G} from '../core/game.js';import {Character} from '../actors/character.js';import {wearFace,faceOf} from '../actors/face.js';import {GR} from '../core/physics.js';import {LAMPS} from '../world/landmarks.js';import {clamp,damp,dampAngle,lerp,smooth,wrapPi} from '../core/util.js';
 export const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);
 const a1=V(),a2=V(),a3=V(),UP=V(0,1,0),SOLID=GR.WORLD|GR.VEH|GR.PROP|GR.GLASS;
 // ---- where a face is ----
@@ -62,7 +62,7 @@ const lf=new THREE.Vector3(),ll=new THREE.Vector3(),lq=new THREE.Quaternion(),lr
 function level(c,max){const f=faceOf(c),h=c.b.Head,n=c.b.neck_01;if(!f||!h||!n||!c.b.pelvis||h.matrixWorld.elements[13]-c.b.pelvis.matrixWorld.elements[13]<.32)return;c.root.updateMatrixWorld(true);lf.copy(f.f).transformDirection(h.matrixWorld);const p=Math.asin(clamp(-lf.y,-1,1));if(p<=max)return;ll.copy(f.l).transformDirection(h.matrixWorld);const d=Math.min(.9,p-max),put=(b,k)=>{b.getWorldQuaternion(lr);c.wset(b,lr.premultiply(lq.setFromAxisAngle(ll,-d*k)))};put(n,.45);put(h,.55)}
 export class Actor{
   constructor(id,x,y,z,yaw=0,o={}){this.ch=new Character(id,{nolod:true,...o});this.ch.pos.set(x,y,z);this.ch.yaw=yaw;this.to=null;this.sp=1.3;this.ty=null;this.post=null;this.gy=y}
-  mask(on){for(const[k,v]of[['mask',on]])this.ch.setMesh(k,v);return this}gloves(on){this.ch.setMesh('gloves',on);this.ch.setMesh('hands',!on);return this}
+  mask(on){for(const[k,v]of[['mask',on]])this.ch.setMesh(k,v);/* his own hair must not come through the hair of the mask */if(this.ch.id==='player')wearFace(this.ch,'player',!!on);return this}gloves(on){this.ch.setMesh('gloves',on);this.ch.setMesh('hands',!on);return this}
   // a new body is let fall into its pose before anybody looks at it
   settle(n=9){if(!this.fresh)return this;this.fresh=0;const to=this.to;this.to=null;for(let i=0;i<n;i++)this.update(.045);this.to=to;this.ch.root.updateMatrixWorld(true);return this}
   walk(x,z,sp=1.3,face){this.to={x,z,face};this.sp=sp;return this}

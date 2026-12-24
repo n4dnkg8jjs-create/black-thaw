@@ -26,6 +26,8 @@ const tankW=(k,x,y,z,L,r)=>{k.lathe('metalG',x,y,z,[[0,-L/2],[r*.4,-L/2+.004],[r
 // ---- the things ----
 const K={
  coat_hang(k){F.coat(k,0,0,0,'woolB',0,1,.74)},jacket_hang(k){F.coat(k,0,0,0,'linen',0,2,.74)},
+ // the clothes a man changes into, in the colour he then wears: port officer, fitter, dark suit or plain coat
+ uniform_hang(k){F.coat(k,0,0,0,[0x3a424c,'wool'],0,3,.76)},fitter_hang(k){F.coat(k,0,0,0,[0x1f3a78,'wool'],0,2,.72)},dark_hang(k){F.coat(k,0,0,0,[0x24262b,'wool'],0,1,.72)},
  papers(k){for(let i=0;i<7;i++){const r=k.rr(-.16,.16),X=k.rr(-.012,.012),Z=k.rr(-.012,.012);k.b('paper',X,i*.0016,Z,.210,.0014,.297,{r:0,ry:r,occ:0,t:k.rr(.93,1.03)});if(i===6)k.art('typed',X,.0116,Z,.204,.29,{flat:1,rz:r})}k.tube('steel',[[-.075,.0118,-.150],[-.075,.0135,-.112],[-.066,.0135,-.112],[-.066,.0135,-.142]],.0009,{seg:5})},
  folder(k){const c=[0xa98d5c,'card'];k.b(c,0,0,0,.235,.0018,.320,{r:0});for(let i=0;i<6;i++)k.b('paper',k.rr(-.004,.006),.0018+i*.0014,k.rr(.0,.008),.208,.0013,.296,{r:0,occ:0,ry:k.rr(-.03,.03)});k.b(c,0,.0105,0,.235,.0018,.320,{r:0,rz:.012});k.b(c,.07,.0088,-.164,.075,.0016,.018,{r:0,occ:0});k.b('paper',-.02,.0128,-.05,.12,.0008,.07,{r:0,occ:0,rz:.012});k.art('list',-.02,.0142,-.05,.10,.06,{flat:1});k.tube('woolR',[[-.117,.0128,.02],[0,.0136,.02],[.117,.0142,.02]],.0016,{seg:5})},
  envelope(k){const c=[0xd2c4a0,'paper'];k.b(c,0,0,0,.222,.0034,.112,{r:.0008});for(const s of[-1,1])k.b(c,s*.054,.0032,-.022,.118,.0006,.0012,{r:0,occ:0,ry:-s*.36,t:.7});k.lathe([0x6a1f1b,'smooth',-.25],0,.0034,.004,[[0,0],[.012,0],[.0135,.0012],[.011,.0028],[.007,.0022],[0,.0024]],{seg:14})},

@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import {G} from '../core/game.js';import * as L from '../world/layout.js';
 export const LEVELS=['Clear','Suspicion','Alert','Green alert','Manhunt','Lockdown','Military response'];
 // restricted ground: who belongs there
-export const ZONES=[['hq',46,['jay']],['embassy',44,['jay','official']],['barracks',40,['jay']],['lab',42,['jay','lab']],['plant',40,['jay','lab']],['depot',36,['jay']],['police_hq',22,['jay']],['prison',64,['jay']],['airfield',52,['jay']],['container_yard',30,['jay','dock']],['crane_dock',30,['jay','dock']],['customs',24,['jay','dock']],['fuel1',28,['jay']],['fuel2',28,['jay']],['fuel3',28,['jay']],['crash_site',30,['jay']],['helipad',26,['jay']]];
+export const ZONES=[['hq',46,['jay']],['embassy',44,['jay','official']],['barracks',40,['jay']],['lab',42,['jay','lab']],['plant',40,['jay','lab']],['depot',36,['jay']],['police_hq',22,['jay']],['prison',64,['jay']],['airfield',52,['jay']],['container_yard',30,['jay','dock']],['crane_dock',30,['jay','dock']],['customs',24,['jay','dock']],['substation1',29,['jay','dock']],['fuel1',28,['jay']],['fuel2',28,['jay']],['fuel3',28,['jay']],['crash_site',30,['jay']],['helipad',26,['jay']]];
 export function initHeat(){const H={v:0,lvl:0,seen:0,last:new THREE.Vector3(),area:0,lost:0,cool:0,susp:0,zone:null,ZONES,LEVELS};
   H.add=(n,p,min=0)=>G.law?.add?.(n,p,min);H.set=(n,p)=>{if(G.law?.set)G.law.set(n,p);else{H.v=n;H.lvl=Math.floor(n)}};H.clear=()=>{if(G.law?.clear)G.law.clear();else H.v=H.lvl=0};
   // something happened at p. Whether it matters depends on who saw and what they do about it

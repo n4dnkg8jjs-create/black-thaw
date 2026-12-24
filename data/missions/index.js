@@ -7,7 +7,7 @@ import act5 from './act5.js';
 import side from './side.js';
 
 export const ACTS = {
-  1: { title: 'Slack Water', target: 'Col. Karen Holt', summary: 'One job at a time for Anton, in a port that would hand you over. And the man who had this post before you.' },
+  1: { title: 'The Port', target: 'Colonel Marit Sandvik', summary: 'Forty thousand men on the coast live off this harbour until April. Take away what it needs, one thing after another, and then the woman who keeps it running.' },
   2: { title: 'White Badge', target: 'Dr. Stephen Marsh', summary: 'Find out what Winterline is, and what it would cost them to start again.' },
   3: { title: 'Custody', target: 'Maj. Gen. Paul Renner', summary: 'Seven men are held under the Embassy. Your partner is waiting for the Press.' },
   4: { title: 'Signal', target: 'Claire Novak', summary: 'Somebody has been selling us since January. Find him, and tell the city.' },

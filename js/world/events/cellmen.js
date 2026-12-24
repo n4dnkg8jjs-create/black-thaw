@@ -2,7 +2,7 @@
 // They say a line in passing, warn when something is wrong, and now and then make it easier for him to get away. Ordinary people do the same where he is liked.
 import {G} from '../../core/game.js';import {rand,pick} from '../../core/util.js';import * as L from '../layout.js';import {wearFace} from '../../actors/face.js';import {CELL} from '../../../data/cell.js';
 const di=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);const live=new Map(),said={};let t=0,helpT=0,gwT=0,doorT=0,pr=null;
-export const stationed=c=>{const d=G.state.done||[];return!!c.from&&d.includes(c.from)&&!(c.until&&d.includes(c.until))};
+export const stationed=c=>{const d=G.state.done||[];return!!c.from&&d.includes(c.from)&&!(c.until&&d.includes(c.until))&&!(c.hidden&&d.includes(c.hidden[0])&&!d.includes(c.hidden[1]))};
 const home=c=>{const p=L.POI[c.at];if(!p)return null;const w=L.nearestWalk(p.x,p.z+6);return{x:w[0],z:w[1]}};
 const hush=n=>!n||n.dead||n.gone||n.out||n.wnd;
 export const initCell=()=>{G.cell={live,stationed,list:CELL}};
