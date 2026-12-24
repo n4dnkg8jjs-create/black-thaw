@@ -41,7 +41,7 @@ export function church(B,cx,cz,g,{solid,col,place,R}){
     if(e<0)W.box('stone',0,12.2,.12,16.4,.2,.3);else for(const s of[-1,1])W.box('stone',s*6.6,12.2,.12,3.6,.2,.3);
     if(e<0){W.box('brick2',0,20.42+.35,-.3,1.9,.9,.8);W.box('stone',0,21.28,-.3,2.1,.14,.98);for(const[u,h]of[[-4.4,1.9],[-2.5,3.2],[2.5,3.2],[4.4,1.9]])niche(W,u,13.0,1.1,h);window_(W,0,14.75,1.5,3.9,31)}else for(const[u,h]of[[-6.1,1.2],[6.1,1.2]])niche(W,u,12.7,.8,h)}
   // apse
-  {const oz=cz-17,r=5.7,H=9.4;for(let i=0;i<5;i++){const a=Math.PI+(i-2)*Math.PI/4.6,W=wall(cx+Math.sin(a)*r*.93,oz+Math.cos(a)*r*.93,a),w=2*r*.93*Math.tan(Math.PI/9.2)+.04;W.box('brick2',0,H/2+g,-1,w,H,2);W.box('stone',0,.55,.1,w+.1,1.1,.26);dent(W,-w/2,w/2,H-.35);window_(W,0,2.9,1.25,4.9,40+i,false);
+  {const oz=cz-17,r=5.7,H=9.4;for(let i=0;i<5;i++){const a=Math.PI+(i-2)*Math.PI/4.6,W=wall(cx+Math.sin(a)*r*.93,oz+Math.cos(a)*r*.93,a),w=2*r*.93*Math.tan(Math.PI/9.2)+.04;W.box('brick2',0,H/2+g,-1,w,H,2);W.box('stone',0,.55,.1,w+.1,1.1,.26);dent(W,-w/2,w/2,H-.35);window_(W,0,2.9,1.25,4.9,40+i,false);W.box('copper',0,H+.085-i*.003,.17,w+.3,.2,.38);
       const L=[W.P(-w/2-.1,H+.1,.35),W.P(w/2+.1,H+.1,.35),[cx,14,oz]],n=[Math.sin(a)*.62,.78,Math.cos(a)*.62];B.tri('copper',L[0],L[1],L[2],n);const up=(p,q)=>[p[0]+n[0]*q,p[1]+n[1]*q,p[2]+n[2]*q],mix=(p,q,t)=>p.map((v,k)=>v+(q[k]-v)*t);B.quad('snowg',up(mix(L[0],L[2],.04),.13),up(mix(L[1],L[2],.04),.13),up(mix(L[1],L[2],.86),.12),up(mix(L[0],L[2],.86),.12),n,[0,0,1.2,0,.7,1.6,.5,1.6])}
     col(cx,4.7,cz-19.6,9.4,9.4,5.4);col(cx,.7,cz-18,10.9,1.2,4.4);col(cx,.7,cz-20.4,7.8,1.2,4.6)}
 

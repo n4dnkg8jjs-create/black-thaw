@@ -65,7 +65,7 @@ const down=n=>n&&!n.gone&&!n.hidden&&!n.carried&&!n.ch.dying&&(n.dead||n.out||n.
 const spine=(n,v=V())=>n.ch.rd||n.ch.fz||n.dead?v.copy(n.ch.pos):n.ch.bone('pelvis',v);
 // ---- searching and lifting ----
 const body={off:()=>!body.n||body.n.gone,r:2,x:0,y:0,z:0,label:'',hold:.75,pri:-.35};
-body.fn=()=>{const n=body.n,P=G.player;if(!n)return;if(!n.searched){n.searched=true;P.ch.stop(.2);if(!n.jay&&!n.dead)G.heat?.crime?.('robbery',n.ch.pos);open(n.jay?'His pockets':n.female||n.ch.female?'Her pockets':'His pockets',roll(n));bt=0}else G.carry.start(n)};
+body.fn=()=>{const n=body.n,P=G.player;if(!n)return;if(!n.searched){n.searched=true;if(!n.jay&&!n.dead)G.mind?.add(n,'robbed',.9);P.ch.stop(.2);if(!n.jay&&!n.dead)G.heat?.crime?.('robbery',n.ch.pos);open(n.jay?'His pockets':n.female||n.ch.female?'Her pockets':'His pockets',roll(n));bt=0}else G.carry.start(n)};
 function findBody(p){let b=null,bd=1.75;for(const n of G.npcs){if(!down(n)||n.scripted&&n.noLoot)continue;if(n.searched&&(n.wnd&&!n.dead||n.ch.halved||n.noCarry))continue;spine(n,TMP);const d=Math.hypot(TMP.x-p.x,TMP.z-p.z);if(d<bd&&Math.abs(TMP.y-p.y)<1.2){bd=d;b=n}}return b}
 // ---- car boots ----
 const rear=(v,o=.55)=>{const f=v.fwd();return V(v.pos.x-f.x*(v.d.s[2]+o),v.pos.y,v.pos.z-f.z*(v.d.s[2]+o))};

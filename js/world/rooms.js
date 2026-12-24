@@ -152,7 +152,7 @@ function generic(S,D,at,k,F,R,M){const closed=S.dark,p=G.player,spots={};for(con
   // who is in
   if(!closed&&!M.empty)for(const w of k.people)person(S,D,w,at,spots,F,R,M);else if(closed&&OFFICE.test(D.tpl))for(const w of k.people)if(w.role==='guard')person(S,D,w,at,spots,F,R,M);
   const keeper=S.folk.find(n=>n.role==='keeper'||n.role==='cashier');S.keeper=keeper;const minded=()=>keeper&&!keeper.dead&&!keeper.gone;
-  for(const u of spots.till||[]){const key=D.id+'_till';at(u,()=>minded()?'Make them empty the till':'Empty the till',()=>{if(F[key]){say('There is nothing left in it');return}const armed=threat();if(minded()&&!armed)return;F[key]=true;const n=Math.round((60+R()*180)*(D.tpl==='casino'?3:1)/5)*5;G.audio.play('cash',{vol:.6});G.state.cash+=n;G.ui.cash(n);robbed(D);if(minded()){keeper.speak(pick(LINES.keeper.rob));alarm(S,keeper,'rob');G.heat.add(1,p.ch.pos,2);call(S,11)}},{r:1.75,hold:minded()?1:.7,pri:.1,off:()=>F[key]||minded()&&!threat()})}
+  for(const u of spots.till||[]){const key=D.id+'_till';at(u,()=>minded()?'Make them empty the till':'Empty the till',()=>{if(F[key]){say('There is nothing left in it');return}const armed=threat();if(minded()&&!armed)return;F[key]=true;const n=Math.round((60+R()*180)*(D.tpl==='casino'?3:1)/5)*5;G.audio.play('cash',{vol:.6});G.state.cash+=n;G.ui.cash(n);robbed(D);if(minded()){keeper.speak(pick(LINES.keeper.rob));alarm(S,keeper,'rob');/* he will know him again, and one in four has something under the counter */if(G.mind){const m=G.mind.of(keeper);M.who=G.mind.desc(.92);M.whoT=G.time;m.hid=M.hid??=G.mind.has(keeper);G.mind.keeper(keeper,'rob')}G.heat.add(1,p.ch.pos,2);call(S,11)}},{r:1.75,hold:minded()?1:.7,pri:.1,off:()=>F[key]||minded()&&!threat()})}
   for(const u of spots.safe||[]){const key=D.id+'_safe';if(F[key])continue;const open=how=>{if(F[key])return;F[key]=true;g.open=true;const n=Math.round((220+R()*420)*(D.tpl==='flat_rich'?1.4:1)/10)*10;G.state.cash+=n;G.ui.cash(n);say(how?'The lock drops out of the door':'The third number was a birthday');robbed(D);took(S,D,'cash')};const g={kind:'safe',x:u.x,y:u.y,z:u.z,open:false,label:'wall safe',what:'safe',hp:1,time:2.4,r:.2,release:m=>open(m)};S.gates.push(g);at(u,'Work the dial',()=>open(false),{r:1.3,hold:6,off:()=>F[key]})}
   for(const u of spots.radio||[])at(u,'Listen to the radio',radio,{r:1.2,pri:-.2});
   for(const u of spots.mirror||[])at(u,'Use the mirror',()=>G.ui.mirror?.(),{r:1.15,pri:-.2,off:()=>!G.ui.mirror||G.heat.lvl>1});
@@ -190,6 +190,7 @@ function talk(S,D,n,shop){const p=G.player,F=flag(),role=n.role;n.mute=0;n.const
   const hot=G.heat.lvl>0;if(hot&&(role==='resident'&&n.mood==='kind'||role==='priest')){hideAway(S,D,n);return}
   if(role==='family'){if(!F[D.id+'_gift']&&G.state.cash>=100){F[D.id+'_gift']=true;G.state.cash-=100;G.state.rep=(G.state.rep||0)+1;G.audio.play('cash',{vol:.4});n.speak(pick(LINES.familyGift))}else n.speak(pick(hot?LINES.familyScared:LINES.family));return}
   if(!p.gloved&&role==='keeper'){n.speak(pick(LINES.keeper.green));return}
+  if(n.knew===2){n.say('keeper_again',true);if(!n.friend)phone(S,n);return}
   if(shop){if(shop==='rm_dine'||shop==='rm_bar')SHOPS[shop].name=D.name;n.speak(pick(D.hours&&!isOpenHours(D)?LINES.keeper.night:LINES.keeper.hi));G.ui.shop(shop);return}
   if(n.owner&&n.mood==='loyal'&&(G.heat.exposed()||n.saw)){scare(S,n,p.ch.pos);return}
   const w=n.w,l=role==='keeper'?LINES[w.talk]||LINES.keeper.hi:role==='customer'?(BAR.test(D.tpl)?LINES.drinker:D.tpl==='casino'?LINES.gambler:LINES.customer):role==='worker'?LINES[w.look]||LINES.worker:role==='resident'?(n.searched&&S.saved?LINES.resident.saved:w.guest?LINES.resident.guest:n.mood==='kind'?LINES.resident.kind:LINES.resident.day):LINES[role]||LINES.customer;
@@ -204,7 +205,11 @@ function scare(S,n,p){if(n.dead||n.friend&&!G.player.weaponOut&&S.t>2&&n.role!==
   if(n.sat)stand(S,n);n.ch.stop?.(.15);n.act=null;n.state='idle';n.path=null;const e=S.kit.spots.in,far=hyp(e.x-n.ch.pos.x,e.z-n.ch.pos.z),block=hyp(e.x-pl.ch.pos.x,e.z-pl.ch.pos.z)<far*.7;
   if(/customer|patient|seller|worker|squatter/.test(n.role)&&!block&&far<16&&Math.random()<.75){n.say('panic',Math.random()<.4);run(S,n);return}
   n.duck=true;n.cower=true;if(n.role==='resident')n.speak(pick(LINES.resident.scared));else if(n.role==='keeper')n.speak(pick(armed?LINES.keeper.armed:LINES.keeper.armed));else if(n.role==='guard')n.speak(pick(LINES.guard));else n.say('panic')}
-function run(S,n){const e=S.kit.spots.in;n.pin=false;n.duck=false;n.out=true;n.scaredT=60;n.goalNow(e.x,e.z,4.6);n.gx=e.x;n.gz=e.z}
+// "You. Out." With the pistol from under the counter if he keeps one, with the telephone if not
+function again(S,n,M){const p=G.player.ch.pos;if(n.asleep)return;if(!n.sat)face(n);n.saw=true;if(M.hid!==undefined)G.mind.of(n).hid=M.hid;if(G.mind.provoke(n,G.player,'again'))return;n.mute=0;n.say('keeper_again',true);setTimeout(()=>{if(G.inside===S&&!n.dead&&!n.out&&!n.shoot&&!n.leaving&&!(n.scaredT>0))phone(S,n)},rand(2200,4500))}
+// somebody from the street put his head in at the door and said what the man looks like
+function warn(q,D){const d=ROOM_DOORS.find(d=>!d.own&&!d.safe&&!d.shut&&hyp(d.x-(q.out?.x??q.x),d.z-(q.out?.z??q.z))<2.6);if(!d)return false;const M=mem(d.main||d);if(!M.who){M.who={...D,cc:D.cc*.6,fc:D.fc*.6};M.whoT=G.time;M.warned=1}return true}
+function run(S,n){const e=S.kit.spots.in;n.pin=false;n.duck=false;n.leaving=true;n.scaredT=60;n.goalNow(e.x,e.z,4.6);n.gx=e.x;n.gz=e.z}
 function alarm(S,n,why){if(n.friend)return;scare(S,n,G.player.ch.pos);n.saw=true;if(why==='rob')G.heat.add(.35,G.player.ch.pos,1)}
 // someone rang: units come in by the front door after t seconds
 function call(S,t){if(S.known)return;S.known=true;S.waveT=t}
@@ -219,14 +224,17 @@ function live(S,dt){const D=S.door,p=G.player,pp=p.ch.pos;S.t+=dt;if(S.zone)G.he
   if(S.known&&G.heat.lvl>=2&&!p.dead){if((S.waveT-=dt)<0&&S.waves<Math.min(4,G.heat.lvl)&&G.npcs.filter(n=>n.jay&&!n.dead).length<5){S.waves++;S.waveT=15;for(const k of WAVE[Math.min(6,G.heat.lvl)]){const n=G.spawner.make(k,{x:S.kit.spots.in.x,y:Y0,z:S.kit.spots.in.z},{state:'combat',hostile:true});n.heatUnit=true;arrive(S,n)}}}
   const spd=hyp(p.ch.vel.x,p.ch.vel.z),armed=p.weaponOut||!p.gloved;S.chat=(S.chat??rand(3,7))-dt;
   for(const n of[...S.folk]){if(n.gone){S.folk.splice(S.folk.indexOf(n),1);continue}if(n.dead){const M=mem(D);M[n.mk]='gone';continue}const dd=n.ch.pos.distanceTo(pp);
-    if(n.pr){n.pr.x=n.ch.pos.x;n.pr.z=n.ch.pos.z}if(n.actG?.g&&!(n.scaredT>0)&&!n.out&&!n.asleep&&(n.actT-=dt)<0){const a=n.actG;n.actT=rand(...a.e);if(dd<14&&n.ch.has?.(a.g)&&n.ch.gesture?.(a.g)&&a.lp)n.actOff=rand(...a.lp)}if(n.actOff>0&&((n.actOff-=dt)<=0||n.scaredT>0||n.out)){n.actOff=0;if(n.ch.ges?.name===n.actG.g)n.ch.drop(n.ch.ges,.3)}
+    if(n.pr){n.pr.x=n.ch.pos.x;n.pr.z=n.ch.pos.z}if(n.actG?.g&&!(n.scaredT>0)&&!n.leaving&&!n.asleep&&(n.actT-=dt)<0){const a=n.actG;n.actT=rand(...a.e);if(dd<14&&n.ch.has?.(a.g)&&n.ch.gesture?.(a.g)&&a.lp)n.actOff=rand(...a.lp)}if(n.actOff>0&&((n.actOff-=dt)<=0||n.scaredT>0||n.leaving)){n.actOff=0;if(n.ch.ges?.name===n.actG.g)n.ch.drop(n.ch.ges,.3)}
     if(n.jay)continue;
     if(n.asleep){const loud=p.crouching?0:spd>3.4?dd<8?.9:0:spd>.5&&dd<3?.22:0;n.wake=Math.max(0,(n.wake||0)+(loud||-.05)*dt);if(n.wake>1)wakeUp(S,n);continue}
     if(n.upT>0){if((n.upT-=dt)<=0){if(armed||n.mood==='scared')scare(S,n,pp);else if(n.mood==='loyal')phone(S,n);else{face(n);n.speak(pick(LINES.resident.kind))}}continue}
-    if(n.out){const e=S.kit.spots.in;if(hyp(e.x-n.ch.pos.x,e.z-n.ch.pos.z)<.9||(n.outT=(n.outT||0)+dt)>14){mem(D)[n.mk]='gone';if(n.role!=='prisoner'&&n.role!=='customer'&&!n.friend&&S.t>1&&G.heat.lvl>0)call(S,10);n.remove();continue}n.goal(e.x,e.z,4.6);continue}
+    if(n.out||n.wnd||n.shoot||n.fight)continue;
+    if(n.leaving){const e=S.kit.spots.in;if(hyp(e.x-n.ch.pos.x,e.z-n.ch.pos.z)<.9||(n.outT=(n.outT||0)+dt)>14){mem(D)[n.mk]='gone';if(n.role!=='prisoner'&&n.role!=='customer'&&!n.friend&&S.t>1&&G.heat.lvl>0)call(S,10);n.remove();continue}n.goal(e.x,e.z,4.6);continue}
     if(n.scaredT>0){n.scaredT-=dt;if(armed&&dd<9)n.scaredT=Math.max(n.scaredT,4);if(n.scaredT<=0){n.duck=false;n.cower=false;if(n.owner&&!n.friend&&n.mood!=='kind'&&(n.saw||n.mood==='loyal'))phone(S,n);else face(n)}continue}
     if(n.ringT>0){if(armed&&dd<5&&n.canSee(pp,6,false)){n.ringT=0;n.ch.stop();scare(S,n,pp);continue}n.face={x:pp.x,z:pp.z};if((n.ringT-=dt)<=0){n.ch.stop();G.heat.add(1,pp,2);call(S,9);n.scaredT=6}continue}
     if(armed&&p.weaponOut&&dd<8&&n.canSee(pp,8,true)&&(n.eye2=(n.eye2||0)+dt)>.5){n.eye2=0;scare(S,n,pp);continue}
+    // the man who emptied the till, or one he was warned about, walks in again
+    {const M=memo[D.id];if(M?.who&&!n.knew&&n.owner&&!n.friend&&dd<9&&S.t>.7&&G.time-(M.whoT||0)>20&&G.mind&&n.canSee(pp,10,true)){const k=G.mind.fits(M.who,n);if(k>.5){n.knew=2;n.hi=true;again(S,n,M)}else if(k>.27&&!n.half){n.half=1;face(n);n.say('mind_doubt',true)}}}
     if(n.owner&&!n.friend&&dd<7&&!n.hi&&S.t>.8&&n.canSee(pp,8,true)){n.hi=true;n.glance(pp,3);const L1=n.role==='resident'?(n.mood==='kind'?LINES.resident.kind:LINES.resident.day):n.role==='guard'?LINES.guard:null;if(L1&&!n.searched){face(n);n.speak(pick(L1));if(n.role==='guard'||n.mood==='loyal'&&G.heat.exposed())n.doubt=6}}
     if(n.doubt>0&&dd<14){if((n.doubt-=dt)<=0)phone(S,n)}
     if(S.chat<0&&dd<6&&/customer|seller|patient|worker/.test(n.role)&&Math.random()<.5){S.chat=rand(6,13);n.glance(pp,2);n.speak(pick(n.role==='seller'?LINES.seller:n.role==='worker'?LINES[n.w.look]||LINES.worker:n.role==='patient'?LINES.patient:BAR.test(D.tpl)?LINES.drinker:D.tpl==='casino'?LINES.gambler:LINES.customer))}}
@@ -257,7 +265,7 @@ export function startAtHome(){const D=HIDEOUT.rec,p=G.player;if(!D||G.inside)ret
 export function initRooms(){assign();for(const k in ROOM_SHOPS)SHOPS[k]??=ROOM_SHOPS[k];BUILDERS['rm_']=BUILDERS['rms_']=BUILDERS['hideout']=build;BUILDERS['in_']=site;G.prompts??=[];shopPrompts();G.bus.on('leaveInterior',onLeave);G.addSafe?.();safeDoors();
   // saving and calling for a car both work from the street door while indoors
   const bring=G.bringVehicle,save=G.save,swap=(fn,a)=>{const D=G.inside?.door,p=G.player.ch.pos;if(!D)return fn(a);const o=p.clone(),f=G.focus;p.set(D.x,D.y,D.z);G.focus=p;try{return fn(a)}finally{p.copy(o);G.focus=f}};if(bring)G.bringVehicle=id=>swap(bring,id);if(save)G.save=at=>swap(save,at);
-  const wash=SHOPS.launderette;G.roomLight=(n,on=true)=>{on?lampOn.add(n):lampOn.delete(n);const S=G.inside;if(S?.lit?.unlit===n&&S.gloom===on){gloom(S,!on)}G.bus.emit('roomLight',{name:n,on})};G.rooms={doors:ROOM_DOORS,enter:d=>typeof d==='string'?stage(d):enter(d),leave:e=>e?leave(e):unstage(),spot:spotOf,door,wayOut,clearSpot,get busy(){return busy},get cur(){return cur},hideout:HIDEOUT,pending,chasers,locked,paper,byId:id=>ROOM_DOORS.find(d=>d.id===id)};return ROOM_DOORS}
+  const wash=SHOPS.launderette;G.roomLight=(n,on=true)=>{on?lampOn.add(n):lampOn.delete(n);const S=G.inside;if(S?.lit?.unlit===n&&S.gloom===on){gloom(S,!on)}G.bus.emit('roomLight',{name:n,on})};G.rooms={warn,mem,doors:ROOM_DOORS,enter:d=>typeof d==='string'?stage(d):enter(d),leave:e=>e?leave(e):unstage(),spot:spotOf,door,wayOut,clearSpot,get busy(){return busy},get cur(){return cur},hideout:HIDEOUT,pending,chasers,locked,paper,byId:id=>ROOM_DOORS.find(d=>d.id===id)};return ROOM_DOORS}
 // ================= rooms used by missions =================
 // enter('bar') builds the room behind a named place without a fade: guests and keeper are in, but no doors, tills or drawers can be used. leave() closes it again;
 // spot('bar','ida') gives a standing or sitting point in world coordinates while that room is open.

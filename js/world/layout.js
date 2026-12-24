@@ -86,6 +86,8 @@ export function stampPoint(x,y,z){const i=Math.round((x+SH)/SC),j=Math.round((z+
 export const stampRows=rows=>{for(let r=0;r<rows.length;r++)for(let c=0;c<rows[r].length;c++){const p=rows[r][c],q=rows[r][c+1],u=rows[r+1]?.[c];stampPoint(...p);if(q)stampPoint((p[0]+q[0])/2,(p[1]+q[1])/2,(p[2]+q[2])/2);if(u)stampPoint((p[0]+u[0])/2,(p[1]+u[1])/2,(p[2]+u[2])/2)}};
 export function stampHill(x,y,z){const i=Math.round(x/RC)+RN/2,j=Math.round(z/RC)+RN/2;if(i<0||j<0||i>=RN||j>=RN)return;const q=j*RN+i,d=Math.min(255,(y-heightAt(x,z))*MMU);if(d>HILL[q])HILL[q]=d}
 const bil=(A,n,u,v)=>{const i=u|0,j=v|0;if(i<0||j<0||i>=n-1||j>=n-1)return 0;const f=u-i,g=v-j,q=j*n+i;return((A[q]*(1-f)+A[q+1]*f)*(1-g)+(A[q+n]*(1-f)+A[q+n+1]*f)*g)/MMU};
+// how deep the snow lies here, in metres: people slow down in it and leave a track
+export const snowAt=(x,z)=>Math.abs(x)<434&&z>-434&&z<600?bil(SNOW,SN,(x+SH)/SC,(z+SH)/SC):0;
 export function footAt(x,z){const y=groundAt(x,z);if(Math.abs(x)<434&&z>-434&&z<600)return y+bil(SNOW,SN,(x+SH)/SC,(z+SH)/SC);return y+bil(HILL,RN,x/RC+RN/2,z/RC+RN/2)}
 export const PIERS=[{x0:-216,x1:-186,z0:428,z1:560},{x0:150,x1:186,z0:428,z1:600},{x0:-352,x1:-324,z0:428,z1:530},{x0:300,x1:330,z0:428,z1:560},
   // lower places at the water: the landing by the storm drain, and the floating jetties of the small-boat harbour
@@ -139,7 +141,7 @@ export const PLAY=[],SUBSTOP=[],SHOPS=[],PLOTS=[],DRIVES=[],YARDS=[],NAVWALL=[],
   at(-314,-294).side=2;at(-274,-294).side=3;at(-146,-294).style='panel';
   // houses that missions name say so over the door
   for(const b of BUILDINGS)if(b.sign==='Tobak')b.sign='Kiosk';
-  for(const[x,z,t]of[[-384.6,150.5,'Tvätteri'],[-300.6,150.5,'Krog 11'],[-300.6,-17.5,'Bageri'],[-300.6,234.5,'Saluhall'],[230.7,-46.1,'Vapen']]){const b=at(x,z);b.shop=true;b.sign=t}at(-118.3,150.5).shop=false;{const b=at(-216.6,-17.5);b.shop=false;b.sign='Bokhandel'}
+  for(const[x,z,t]of[[-384.6,150.5,'Tvätteri'],[-300.6,150.5,'The Lantern'],[-300.6,-17.5,'Bageri'],[-300.6,234.5,'Saluhall'],[230.7,-46.1,'Vapen']]){const b=at(x,z);b.shop=true;b.sign=t}at(-118.3,150.5).shop=false;{const b=at(-216.6,-17.5);b.shop=false;b.sign='Bokhandel'}
   // the wide streets: ordinary houses along them stand 17.5 m from the middle, so that two rows of trees, parked cars and a broad pavement fit
   for(const b of BUILDINGS){if(b.special||b.style==='house'||b.venue&&b.w<20)continue;for(const X of[0,84]){const e=b.x>X?1:-1,g=Math.abs(b.x-X)-b.w/2;if(g>11.5&&g<14&&b.w>=26&&b.d<b.w+6){const q=17.5-g;b.w-=q;b.x+=e*q/2}}}
   // some of the houses on the wide streets are older and lower than the offices: brick and plaster, five floors
@@ -177,7 +179,7 @@ function yards(i,j,cx,cz,bs){const south=bs.filter(b=>b.side===0).sort((a,b)=>a.
   const mk=(x0,x1,z0,z1,h,side)=>{const q={x:(x0+x1)/2,z:(z0+z1)/2,w:x1-x0,d:z1-z0,h,style:st[R()*4|0],i,j,side,seed:R()*1e9|0,yard:1};BUILDINGS.push(q);return q};
   const y1=mk(cx-13.9,cx+1.7,cz+3,cz+14.2,8+R()*2.5,1),y2=mk(cx+5.4,cx+14.2,cz-5.5,cz+14.2,6.8+R()*3,3);YARDS.push({i,j,cx,cz,y1,y2,mouth:cx-15,north:bs.filter(b=>b.side===1),seed:R()*1e9|0})}
 // ---- named venues on chosen corners, so that each occurs in the right part of town ----
-function signs(){const set=(x,z,t,ok=()=>true)=>{let b=null,d=1e9;for(const q of BUILDINGS){if(q.out||!q.shop&&!(q.style!=='house'&&!q.special&&!q.yard)||q.venue||!ok(q))continue;const e=Math.hypot(q.x-x,q.z-z)+(q.shop?0:60);if(e<d){d=e;b=q}}if(b){b.shop=true;b.sign=t;b.venue=1}},old=b=>['Old Town','Centre'].includes(district(b.x,b.z))&&b.sign!=='Krog 11';
+function signs(){const set=(x,z,t,ok=()=>true)=>{let b=null,d=1e9;for(const q of BUILDINGS){if(q.out||!q.shop&&!(q.style!=='house'&&!q.special&&!q.yard)||q.venue||!ok(q))continue;const e=Math.hypot(q.x-x,q.z-z)+(q.shop?0:60);if(e<d){d=e;b=q}}if(b){b.shop=true;b.sign=t;b.venue=1}},old=b=>['Old Town','Centre'].includes(district(b.x,b.z))&&!/^(Krog 11|The Lantern)$/.test(b.sign);
   set(-190,30,'Gyllene Anden',old);set(-300,-60,'Trattoria Lucia',old);set(-130,110,'Konditori Stella',old);set(20,120,'Norrsken',old);set(-140,60,'Grill 24',old);set(-250,120,'Folkköket',old);
   // two houses on the quay itself
   for(const[x,z,w,d,h,style,sign,i,seed]of[[-141,401,18.4,13,8.4,'plaster2','Fiskekajen',3,4211],[64,401.4,16,12,7.9,'brick','Fyren',5,977]])BUILDINGS.push({x,z,w,d,h,style,i,j:9,shop:true,sign,venue:1,side:0,seed})}
@@ -189,7 +191,7 @@ const P={drain:[-68.6,433.6],drain_out:[HATCH.x,HATCH.z],shed_safe:[-199.1,388.6
  hq:B(5,3,0,26),embassy:B(6,4,0,20),embassy_back:B(6,4,28,-28),plaza:B(5,4,0,-16),monument:B(5,4,0,8),bridge_n:[-84,-84],bridge_s:[-84,168],newsroom:B(4,5,0,23),broadcast:B(4,3,-8,28),court:B(6,5,0,24),bank:B(5,5,0,27),metro_c:B(5,6,0,-14),police_hq:B(4,6,0,23),
  foundry:B(8,5,20,14),railyard:B(9,5,-6,10),fuel1:B(7,6,0,24),fuel2:B(9,7,0,24),fuel3:B(7,7,0,24),depot:B(8,6,0,10),garage:B(7,5,-10,22),substation1:B(9,4,6,10),substation2:B(8,4,6,10),viaduct:B(9,6,-6,0),scrapyard:B(8,7,4,8),gunsmith:B(7,4),
  estate:B(1,1,0,8),school:B(0,1,0,12),gym:B(3,2,0,21),metro_n:B(3,0,0,10),substation3:B(0,3,-6,10),checkpoint_n:[0,-428],park:B(2,0,0,6),flat_safe:B(2,1,0,0),
- lab:B(6,1,0,24),lab_back:B(6,1,0,-25),greenhouse:B(7,1,0,24),pumping_station:B(6,0,0,12),plant:B(7,0,-6,24),dome:B(8,1,0,-4),substation4:B(9,0,6,10),helipad:B(9,1,10,-10),barracks:B(8,2,0,18),
+ lab:B(6,1,0,24),lab_back:B(6,1,0,-25),greenhouse:B(7,1,0,24),pumping_station:B(6,0,0,12),plant:B(7,0,-6,24),dome:B(8,1,0,13.4),substation4:B(9,0,6,10),helipad:B(9,1,10,-10),barracks:B(8,2,0,18),
  crash_site:[-330,-790],farm:[-470,-560],radio1:[-160,-640],radio2:[300,-760],radio3:[-600,260],cabin:[-740,-190],quarry:[720,40],airfield:[520,-560],refuge:[-690,180],prison:[600,-300]};
 // ---- cameras outside places that stay shut: a concrete service pillar each, with a pole for the camera and a face for the recorder (posts.js) ----
 export const CCTV=[['fuel1',7,6,8.5,18.4,0],['fuel2',9,7,8.5,18.4,0],['fuel3',7,7,8.5,18.4,0],['metro_c',5,6,4,.8,Math.PI],['metro_n',3,0,9,-.9,0],['embassy',6,4,9.5,24.6,Math.PI]].map(([poi,i,j,dx,dz,yaw])=>{const x=blockC(i)+dx,z=blockC(j)+dz,q=P[poi],n=[Math.sin(yaw),Math.cos(yaw)],t=poi==='embassy'?[q[0],q[1]+10]:q;

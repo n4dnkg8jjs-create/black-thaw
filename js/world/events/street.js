@@ -31,6 +31,35 @@ export const STREET=[
     if(st===2){e.cash(140);e.good(-7,'rob_small');e.say(o,'badwill');yield 1;return'kept'}}
   // nobody stopped him
   if(!r.gone&&r.d>50&&G.spawner.unseen(r.ch.pos))r.remove();yield 2;e.go(o,D.x,D.z,1.4);yield 3;return r.out||r.dead?'caught':'got away'}},
+// a pistol, a shop door or the back of a cash van, and a man with his hands up. Two officers are on their way whatever the player does
+{id:'armed',w:h=>h>7&&h<23?.7:.25,max:120,hot:true,loud:true,place:()=>{if(Math.random()<.4){const F=G.focus,l=G.vehicles.filter(v=>v.parked&&!v.gone&&!v.dead&&!v.occ[0]&&/van|truck/.test(v.id)&&di(v.pos,F)>24&&di(v.pos,F)<65&&G.life.clearOf(v.pos,60));for(const v of l){const f=v.fwd(),k=v.d.s[2]+.9,x=v.pos.x-f.x*k,z=v.pos.z-f.z*k;if(!G.nav?.blocked(x,z)&&!G.nav?.blocked(x-f.x*2.2,z-f.z*2.2))return{x,z,nx:-f.x,nz:-f.z,v}}}return doorAt(D=>D.shop,24,65)},*run(e){const M=G.mind,R=G.react,p=e.p,x=p.x,z=p.z;if(!M)return'no';
+  const r=e.make(pick(['civ_m2','civ_m4','worker']),x+p.nx*2.1,z+p.nz*2.1),o=e.make(pick(['civ_m1','civ_m5','civ_f4','suit_m']),x,z);r.foul=true;M.give(r,true,7+(Math.random()*4|0));e.face(r,o);e.face(o,r);r.life.aim=1;if(p.v){p.v.keep=true;e.off=()=>{if(!p.v.gone)p.v.keep=false}}else{p.D.busy++;e.off=()=>{p.D.busy=Math.max(0,p.D.busy-1)}}
+  const bag=e.add(mesh(new THREE.LatheGeometry([[0,0],[.13,.005],[.18,.05],[.185,.12],[.14,.2],[.06,.25],[.035,.28],[.075,.33],[.05,.34]].map(a=>new THREE.Vector2(...a)),10).scale(1.1,1,.85),0x57503f),x+p.nx,L.footAt(x+p.nx,z+p.nz),z+p.nz),saw=new Set(),low=n=>n.dead||n.out||n.wnd||n.gone,down=()=>low(r)||/^(hands|beg|cower)$/.test(r.rx?.k||''),t0=G.time,due=rand(20,28),cops=[];let st=0,tries=0,lt=5,pt=0,near=0,took=0;
+  // the street: some run, some stand off and hold a telephone up, each when he sees it
+  const tick=()=>{const now=G.time;if(now>pt){pt=now+.6;for(const n of G.npcs){if(!n.amb||n.jay||n.ev||n.vehicle||n.keep||n.scripted||low(n)||saw.has(n)||R.rank(n)>2)continue;const d=di(n.ch.pos,r.ch.pos);if(d>27||!n.canSee(r.ch.pos,28,d>8))continue;saw.add(n);const q=V(r.ch.pos.x,r.ch.pos.y,r.ch.pos.z);if(d>14&&R.id(n).bold>.45&&Math.random()<.6)R.start(n,Math.random()<.6?'film':'stare',{p:q,dur:rand(9,18),far:1,b:{}},rand(.4,1.6));else R.fear(n,q,.8)}}
+    if(e.on(r)&&now>t0+lt){lt+=rand(5,8);e.say(r,'armed_rob');setTimeout(()=>e.on(o)&&e.say(o,'armed_owner'),1900)}
+    if(e.on(r)&&e.close(r,7.5)&&!near){near=1;e.say(r,'armed_back');e.face(r,G.player);setTimeout(()=>e.on(r)&&!st&&e.face(r,o),2600)}
+    // the two of them set out in time to be there at half a minute
+    if(!cops.length&&now-t0>due-9){let q=null;for(let i=0;i<14&&!q;i++){const s=G.life.spot(p,38,60);if(s&&(i>8||G.spawner.unseen({x:s.x,y:L.groundAt(s.x,s.z),z:s.z})))q=s}if(q)for(const k of[0,1]){const c=e.make('police',q.x+k*.9,q.z+k*.3);cops.push(c);e.go(c,x+p.nx*3,z+p.nz*3,4.9,9)}else cops.push(null)}return false};
+  const there=()=>cops.some(c=>c&&!low(c)&&(di(c.ch.pos,r.ch.pos)<20&&c.canSee(r.ch.pos,24,false)));
+  yield .3;e.pose(o,['surrender','hands_shield'],{loop:true});e.say(r,'armed_rob');const ask=()=>e.prompt('Talk him down',r,()=>st=1,{r:5.5,pri:2,armed:true});ask();
+  for(;;){yield [()=>tick()||st||!e.on(r)||there(),42];if(!st||!e.on(r))break;st=0;// words: some skill, some luck, and a second try if he does not lose his head
+    e.face(r,G.player);yield .7;if(!e.on(r))break;if(Math.random()<.3+skill('charisma')*.045+skill('nerve')*.025-tries*.08){e.say(r,'armed_talk');r.life.aim=0;yield 1.3;if(!e.on(r))break;r.ch.setWeapon(null);e.pose(o,null);running(r,o.ch.pos);e.unprompt();yield 1;e.pose(o,'pick_up');yield .8;e.obj.splice(e.obj.indexOf(bag),1);G.scene.remove(bag);e.pose(o,null);helped(e,o,9,2);yield 3.5;for(const c of cops)if(c)e.loose(c);if(p.D&&e.on(o)){e.go(o,p.D.x,p.D.z,1.4);yield 3}return'talked down'}
+    e.say(r,'armed_no');tries++;if(tries>1||Math.random()<.3){e.unprompt();M.shoot(r,G.player,{warn:1.3,why:'back'});break}yield 1.6;if(!e.on(r))break;e.face(r,o);ask()}
+  e.unprompt();const mine=()=>e.d<32;let how='';
+  if(e.on(r)&&there()){// they are here, and he does not mean to go with them
+    const l=cops.filter(c=>c&&!low(c));e.pose(o,null);running(o,r.ch.pos,{dur:9});for(const c of l)M.engage(c,r);M.shoot(r,l.sort((a,b)=>di(a.ch.pos,r.ch.pos)-di(b.ch.pos,r.ch.pos))[0],{warn:.7,why:'cops',max:rand(9,14)});e.say(r,'armed_cops');
+    yield [()=>{tick();return!r.shoot||low(r)},26];const c=l.find(c=>!low(c));how=r.gone?e.d>70?'out of sight':'ran from the police':r.dead?'shot by the police':low(r)?'hit by the police':!c?'police down, robber gone':'ran from the police';if(!low(r)&&!r.rx)running(r,c?.ch.pos||o.ch.pos)}
+  else if(e.on(r)){// nobody came, and nobody stopped him
+    r.life.aim=0;e.pose(o,null);e.obj.splice(e.obj.indexOf(bag),1);G.scene.remove(bag);running(r,o.ch.pos);yield 4;for(const c of cops)if(c)e.loose(c);return'got away with the money'}
+  else{// the player has stepped in, or somebody else has
+    e.pose(o,null);if(e.on(o)&&r.shoot)running(o,r.ch.pos,{dur:8});yield [()=>{tick();return down()||!r.shoot&&!r.fight&&(!!r.rx&&r.rx.k!=='flee'?false:di(r.ch.pos,p)>16)},34];how=r.gone?e.d>70?'out of sight':'driven off':r.dead?'shot':low(r)?'brought down':down()?'gave up':'driven off';e.good(3)}
+  // the bag lies where it fell
+  if(mine()){e.prompt('Give the money back',bag.position,()=>took=1,{r:2.4,pri:2,armed:true});e.prompt('Keep the money',{x:bag.position.x+.5,y:bag.position.y,z:bag.position.z},()=>took=2,{r:1.6,armed:true});yield [()=>took||e.d>45,how==='shot by the police'?14:24];e.unprompt()}
+  if(took){e.obj.splice(e.obj.indexOf(bag),1);G.scene.remove(bag);G.audio.play('cloth',{pos:pl()})}
+  if(took===1){helped(e,low(o)?null:o,9,2);e.cash(25);how+=', money returned'}else if(took===2){e.cash(160);e.good(-7,'rob_small');if(!low(o))e.say(o,'badwill');how+=', money kept'}
+  // quiet again
+  const c=cops.find(c=>c&&!low(c)&&c.state!=='combat');if(c){c.mute=0;c.say('gun_over',true)}yield 3;for(const c of cops)if(c)e.loose(c);return how}},
 // somebody is being relieved of a purse
 {id:'mugging',w:h=>night(h)?1.4:.5,max:70,place:P=>P(26,60),*run(e){const p=e.p,v=e.make(pick(['civ_f1','civ_f2','civ_m5','civ_f3']),p.x+p.nx*-.8,p.z+p.nz*-.8),m=e.make(pick(['civ_m2','worker','civ_m4']),p.x+p.nx*.5,p.z+p.nz*.5);m.foul=true;e.face(v,m);e.face(m,v);yield .4;e.pose(v,['hands_shield','surrender'],{loop:true});e.pose(m,'point');e.say(m,'mugger');let hit=0;
   yield [()=>e.d<16||upset(e,v,m),20];if(e.d<20)e.say(m,'mugger');yield [()=>e.close(m,5.5)||upset(e,v,m),14];

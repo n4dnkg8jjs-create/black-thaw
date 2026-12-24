@@ -132,6 +132,7 @@ export const SOUNDS = {
   rope_clank: {"files": ["rope_clank_1.mp3", "rope_clank_2.mp3", "rope_clank_3.mp3", "rope_clank_4.mp3"], "vol": 0.8, "loop": false, "ref": 8},
   siren_far: {"files": ["siren_far_1.mp3", "siren_far_2.mp3"], "vol": 0.8, "loop": false, "ref": 200},
   heli_far: {"files": ["heli_far.mp3"], "vol": 0.8, "loop": false, "ref": 170},
+  tap_run: {"files": ["tap_run.mp3"], "vol": 0.6, "loop": true, "ref": 3},
   drip: {"files": ["drip_1.mp3", "drip_2.mp3", "drip_3.mp3", "drip_4.mp3"], "vol": 0.8, "loop": false, "ref": 6},
   groan: {"files": ["groan_1.mp3", "groan_2.mp3", "groan_3.mp3"], "vol": 0.8, "loop": false, "ref": 12},
   wind_whistle: {"files": ["wind_whistle.mp3"], "vol": 0.7, "loop": true, "ref": 1, "seg": [[0.1, 22.1]]},

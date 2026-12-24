@@ -16,9 +16,32 @@ export const outFor=(kind,x,o={})=>Math.round((24+x*26)*(/trooper|heavy/.test(ki
 // ---------- hit by somebody, or threatened: what now? ----------
 // o={bold,side,jay,kind,armed (the other shows a gun),blade,grit (0..1 left),friends,green (toxic hands in view),old,x,drunk}
 export function answer(o){if(o.jay)return o.armed?'gun':'fight';
-  if(o.armed)return o.bold>.93&&o.x<.12?'fight':o.x<.5-o.bold*.3?'yield':'run';if(o.green)return o.bold>.9&&o.x<.1?'fight':'run';
-  let f=o.bold*1.05+(o.friends||0)*.13+(o.drunk?.3:0)+(o.kind==='worker'?.16:0)-(o.old?.35:0)-(o.blade?.42:0)+(o.side==='loyal'?.06:0);f*=.35+.65*cl(o.grit??1,0,1);
+  if(o.old||o.child)return o.armed||o.x<.6?'yield':'run';// the old and the young never raise a hand
+  // a gun: most give in, a few brave or desperate ones go for the hand that holds it, and only from close by
+  if(o.armed)return o.x<nerve(o)?'fight':o.x<.72-o.bold*.32?'yield':'run';if(o.green)return o.bold>.9&&o.x<.1?'fight':'run';
+  // about a third of ordinary people hit back; men who carry sacks for a living, men who have been drinking and anybody with two friends beside him mostly do
+  let f=o.bold*.86+Math.min(3,o.friends||0)*.16+(o.drunk?.32:0)+(TRADE.test(o.kind)?.28:0)-(o.blade?.42:0)+(o.side==='loyal'?.04:0);f*=.35+.65*cl(o.grit??1,0,1);
   if(f>.38+o.x*.34)return'fight';if((o.friends||0)>0&&o.x>.7)return'friends';return o.bold<.3&&o.x<.45?'yield':o.x>.9?'shove':'run'}
+export const TRADE=/^(worker|docker|garbage|rescue)$/;
+// how likely somebody goes for a man with a gun. d = metres to him, foul = lives by it himself, cornered = nowhere to run
+export const nerve=o=>(o.d??2)>5?0:o.bold>.82?.22+(o.bold-.82)*1.1+(o.drunk?.15:0)+(o.cornered?.15:0):o.drunk&&o.bold>.5||o.foul?.14:o.cornered&&o.bold>.6?.08:0;
+// ---------- a pistol under the coat ----------
+// who carries one: behind a counter one in four, men who live by it one in two, anybody else one in forty. Never the young
+export const carries=o=>!o.child&&!o.jay&&o.x<(o.foul?.5:o.keeper?.25:.025);
+// does he pull it out now? why: 'aimed' (looking down a barrel), 'rob', 'hit', 'friend' (somebody he knows was shot), 'killer' (a man he saw kill walks up), 'again' (the man who robbed him is back)
+export const draws=o=>{const b=o.bold+(o.foul?.25:0)+(o.drunk?.1:0);return o.x<cl({aimed:b*.75-.18,rob:b*.6+.12,hit:b*.7-.05,friend:b*.6+.15,killer:b*.5+.35,again:b*.6+.15}[o.why]??0,0,.92)};
+// after being hit himself: throws it down and runs, or not yet
+export const holds=o=>!!o.foul&&o.x<.5+o.bold*.3||o.x<o.bold*.3;
+// ---------- meeting somebody one remembers ----------
+// o={ev (robbed|hurt|threat|killer|crime|green|bump|helped), side, bold, sus, kind, d, armed, mate (somebody beside him), by ('told': only heard of it), sure (0..1), n (how many times met), x} -> what he does
+export function meet(o){const {ev,x}=o,b=o.bold,hot=/robbed|hurt|killer|threat/.test(ev);if(o.sure<.5)return hot&&x<.75?'doubt':null;
+  if(ev==='helped')return o.by==='told'?(x<.4?'greet':null):x<.85?'greet':null;if(ev==='bump')return o.by==='told'||o.n>1?null:x<.4+o.sus*.4?'grumble':'aside';
+  if(ev==='green')return o.side==='loyal'?'ring':o.side==='sympathetic'?(x<.5?'greet':null):x<.35?'ring':x<.65?'point':'avoid';
+  if(ev==='killer')return b<.45?(x<.7?'flee':'avoid'):x<(o.side==='sympathetic'?.25:.6)?'ring':x<.8?'point':'avoid';
+  if(ev==='robbed'&&o.by!=='told'&&!o.armed&&(b>.55||b>.4&&o.mate))return x<.7?'demand':'ring';
+  if(ev==='hurt'&&o.by!=='told'&&!o.armed&&(b>.72||b>.5&&o.mate))return x<.5?'square':x<.8?'stare':'ring';
+  if(ev==='crime')return x<.3?'point':x<.55?'stare':x<(o.side==='loyal'?.95:.65)?'ring':'avoid';
+  const ring=o.side==='loyal'?.7:o.side==='sympathetic'?.12:.3;return x<ring&&o.by!=='told'?'ring':x<ring*.5?'ring':o.mate&&x<ring+.35?'point':b<.35&&!o.by?'flee':b>.6&&x>.7?'stare':'avoid'}
 // in the middle of it, after taking a blow
 export function quit(o){const g=o.grit;if(o.jay)return g<.18&&o.x<.25?'back':null;const k=o.bold*.62+(o.friends||0)*.07+(o.drunk?.15:0);if(g>.62-k*.35)return null;if(g<.16&&o.x<.5)return'yield';return o.x<(.62-k-g*.4)?(o.bold<.45&&o.x<.2?'yield':'run'):null}
 // ---------- the next move. o={d (m),grit,bold,turn (may I step in),foeSwing,foeBlock,foeDown,cool (s since my last swing),hurtT (s since I was hit),jay,x,x2} ----------

@@ -18,6 +18,22 @@ export const BOOKED = {
 // Shape of a line: ['Speaker','text']. A third entry {flag,is} means: only if that decision was made that way.
 export const SCENE = {
   // ---- the opening: 50 to 70 seconds. Nobody explains anything. It ends in the shelter, without a cut, with the player in control ----
+  // The opening of the game: 1918, then the mirror. Elias speaks over it, quietly, to nobody in particular.
+  opening: { title: 'Opening', shots: [
+    { id: 'dark', caption: ['Orenburg steppe, southern Russia', 'November 1918'], see: 'Before sunrise. Dead grass, wind. A light comes down through the cloud, then more of them.', lines: [['Elias', 'We came down in 1918.']] },
+    { id: 'near', see: 'One comes in low over the camera and hits the ground.', lines: [] },
+    { id: 'field', see: 'Morning, low sun. Pods half in the ground, steam, a thin green haze lying in the grass.', lines: [['Elias', 'A hundred and four of us, in eleven pods.']] },
+    { id: 'hatch', see: 'A long grey-green hand takes hold of the rim. The frost under it smokes.', lines: [] },
+    { id: 'rise', see: 'He climbs out and stands up, too tall, bent, against the light.', lines: [['Elias', 'Nobody asked us to come.']] },
+    { id: 'grass', see: 'The grass round his feet turns black. He sees it and does not understand it. His breath hangs in the air, green.', lines: [] },
+    { id: 'crew', see: 'A rise, a White Army machine gun crew. The officer looks through his glasses at the haze coming over the grass.', lines: [] },
+    { id: 'fire', see: 'The order. The gun.', lines: [['Officer', 'Ogon!']] },
+    { id: 'hit', see: 'They go down in the haze. One holds both hands up, open. The snow burns where the blood falls.', lines: [['Elias', 'Our breath killed people before we knew it could. So they shot at us.']] },
+    { id: 'gas', see: 'The haze reaches the gun. The rifleman, then the loader, then the gunner. The gun stops.', lines: [['Elias', 'And we shot back. That was a hundred and four years ago.']] },
+    { id: 'wash', caption: ['Varnholm', 'February 2022'], see: 'A tap in a cellar. Two green hands under the water.', lines: [] },
+    { id: 'face', see: 'He looks up into the glass, and the human face goes on.', lines: [['Elias', 'My name is Elias.'], ['Elias', 'I go where the rest of us can\'t.']] },
+    { id: 'job', see: 'The table with the map. He pulls his gloves on. A finger on the substation. The camera comes to rest behind him and the player has him.', lines: [['Anton', 'The harbours north of you are frozen until April. Until then the whole coast eats out of Varnholm.'], ['Anton', 'Tonight you turn the lights off.']] },
+  ] },
   checkpoint: { title: 'The checkpoint', shots: [
     { id: 'line', caption: ['Varnholm', 'February 2022'], see: 'Dusk, light snow, a tram stop with a J.A.Y. checkpoint: a trestle table, a bucket of water, one lamp. Fifteen people in line, breath, collars up, nobody talks. A loudspeaker on the lamp post.', lines: [['Loudspeaker', 'Have your papers open and your face up. It only takes a moment.']] },
     { id: 'cloth', see: 'The officer takes a wet cloth out of the bucket and wipes the cheek of an ordinary man of about fifty. The paint comes off. Green under it. The cloth begins to smoke in his glove. Nobody shouts. Two men take him by the arms and lead him out of the light. His hat stays in the snow.', lines: [['Officer', 'Face up.'], ['Woman in the line', 'That\'s Arne. He carries my coal up.'], ['Officer', 'Then wash the bucket.']] },
