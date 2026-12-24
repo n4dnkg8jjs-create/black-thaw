@@ -30,10 +30,10 @@ export function buildAlleys(parent){const K=new Kit('al',{far:LOD}),F=new Kit('a
     if(o.wash)for(let k=0;k<o.wash;k++){const b=-len/2+len*(k+.6)/(o.wash+.4)+R(),y=5+R()*1.6;wash(v.p(-half-.05,y-g,b),v.p(half+.05,y-g,b),seed+k)}};
   // Klockgränd: the lane with the old shelter. Bins and a covered stack stand in front of the iron door, a trail of footprints ends short of it
   const shelterLane=f=>{const D=-1.2;T(f.ox,f.oz);const a=[f.ox-2.05,f.oz+7.6],b=[f.ox-2.05,f.oz-5.4];L.NAVLANE.push([a[0],a[1],b[0],b[1]]);
-    // fish boxes under a tarpaulin, north of the door
-    for(const[u,y,w,h]of[[-2.52,.38,.8,.74],[-3.36,.38,.78,.74],[-2.78,1.12,.86,.72]])f.bx(K,'woodP',u,g+y,.1,w,h,.8,{b:.02});{const c=f.P(-2.95,0,.52);P.box(c[0],g+.8,c[2],.5,.8,.86,0,{mat:'wood'})}
-    const prof=[[1.05,.30],[1.02,.62],[1.0,1.06],[.93,1.5],[.5,1.58],[.03,1.6]],cols=[];for(let q=0;q<=11;q++)cols.push(-3.92+q*(1.87/11));const rows=prof.map(([o,y],i)=>cols.map((u,c)=>{const e=c===0||c===cols.length-1,t=clamp((u+3.55)/.4,0,1),top=.86+.72*t*t*(3-2*t),Y=e?(i<2?y:.34+.05*i):Math.min(y,top+(i>3?.02*i:0));return f.P(u+(e?0:.03*Math.sin(i*2.1+c)),g+Y+(i?0:.07*Math.sin(c*1.9)),o*(i<3?1+.03*Math.sin(c*2.3+i):1))}));
-    F.paint(0x474c3e);F.sheet('white',rows);F.sheet('white',rows,{flip:true});F.paint(null);const top=f.P(-2.75,g+1.54,.5);F.blob('snowg',top[0],top[1],top[2],.36,.13,.5,5,10);for(const u of[-3.5,-2.3]){const q=f.P(u,g+.05,1.12);F.bb('stone',q[0],q[1],q[2],.22,.12,.3,{b:.03})}
+    // empty fish boxes from the hall, stacked north of the door: slatted sides, open tops, snow in the upper ones
+    const fbox=(u,o,y,w,c,full)=>{const d=.5,X=(k,a,Y,q,W,H,D)=>f.bx(F,k,u+a,g+y+Y,o+q-D/2,W,H,D,{b:.006,skip:''});F.paint([.92+c*.16,.90+c*.12,.86+c*.08]);X('woodP',0,.012,0,w-.02,.02,d-.02);for(const e of[-1,1]){for(const Y of[.06,.165])X('woodP',0,Y,e*(d/2-.01),w,.088,.02);X('woodP',e*(w/2-.022),.112,0,.026,.2,d-.045)}F.paint(null);if(full){const p=f.P(u,g+y+.1,o);F.blob('snowg',p[0],p[1],p[2],d/2-.05,.13,w/2-.06,full,9,.1)}};
+    const st=[[-3.42,.36,5,3],[-2.58,.33,3,6]];for(const[u,o,n,sd]of st){for(let q=0;q<n;q++){const a=Math.sin(sd*7+q*3.1);fbox(u+a*.03,o+Math.sin(q*5+sd)*.02,q*.243,.78,.5+.5*a,q===n-1?sd:0)}const c=f.P(u,0,o);P.box(c[0],g+n*.122,c[2],.27,n*.122,.4,0,{mat:'wood'})}
+    fbox(-2.62,.98,0,.78,.2,9);{const c=f.P(-2.62,0,.98);P.box(c[0],g+.12,c[2],.26,.12,.4,0,{mat:'wood'})}
     // south of it: two barrels, the drain pipe, a skip and sacks
     const put=(id,u,o,yw)=>{const q=f.P(u,0,o);return place(id,q[0],g,q[2],yw)};put('barrel',.2,.44,.4);put('barrel',.84,.4,1.9);pipes(f,1.42,8.5,.06);put('dumpster',2.72,.74,-Math.PI/2);put('bags',4.35,.7,.6);
     // the other wall

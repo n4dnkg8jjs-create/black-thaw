@@ -1,6 +1,6 @@
 // Street furniture and planting. Every prop is one entry in a big multi-draw "swarm" that picks its own level of detail;
 // when something hits it hard it leaves the swarm and becomes a real rigid body.
-import * as THREE from 'three';
+import * as THREE from 'three';import {BUILDINGS as BLD} from './layout.js';
 import {updateKit,Swarm,simplify,bufFrom,carve} from './kit.js';import {A,inst} from '../core/assets.js';import {G} from '../core/game.js';import {GR,mask} from '../core/physics.js';import {foliage,ALIAS} from './foliage.js';import {BUCKET} from './materials.js';import {kinds,updateStreet} from './street.js';
 // for js/world/ambient.js: trees that still carry leaves, and good places for a bird to sit
 export const LEAFY=[],PERCH=[];
@@ -15,7 +15,10 @@ const LODS={};
 export function buildProps(parent){const F=foliage(),X=kinds();SWP=new Swarm('props',BUCKET.paint);SWN=new Swarm('props_low',BUCKET.paint,false);SWL=new Swarm('foliage',BUCKET.leaf);SWG=new Swarm('props_glass',BUCKET.dgl,false);
   // leaves on the ground under every tree that still sheds them
   for(const id of['birch_b','linden_leaf','oak_leaf'])for(const t of lists.get(id)||[]){LEAFY.push({x:t.x,y:t.y+F[id].cy*t.sc,z:t.z,r:F[id].r*t.sc});if(Math.abs(t.x)<430)place('leaves',t.x,t.y,t.z,t.yaw,t.sc*(1+(t.x*7%1)*.3))}
-  for(const[id,all]of lists){let sw=FLAT.test(id)?SWN:SWP,L=null,gl=null;if(F[id]){sw=SWL;L=F[id].lods.map(([b,d])=>[b,d]);L[L.length-1][1]=FAR[id]||1e9}else if(X[id])L=X[id].lods;else{const mod=A.models['prop_'+id];if(!mod||mod.scene.userData.missing)continue;const[o,g]=bufFrom(mod.scene);load(o,id);const far=FAR[id]||105;L=[[o,24],[simplify(o,.075),62],[simplify(o,.17),far]].filter(e=>e[0].k);if(L.length<3)L.at(-1)[1]=far;if(g.k){gl=g;SWG.kind(id,[[g,Math.min(90,far)]])}}
+  // nothing stands inside a house: what a scatter rule put there is taken out again
+  {const cell=new Map(),key=(x,z)=>Math.floor(x/40)+','+Math.floor(z/40);for(const b of BLD)for(let a=Math.floor((b.x-b.w/2)/40);a<=Math.floor((b.x+b.w/2)/40);a++)for(let c=Math.floor((b.z-b.d/2)/40);c<=Math.floor((b.z+b.d/2)/40);c++){const k=a+','+c;(cell.get(k)||cell.set(k,[]).get(k)).push(b)}
+    for(const[id,all]of lists){if(/^(climber|flag|sign|camera|grate|leaves)/.test(id))continue;for(let q=all.length-1;q>=0;q--){const t=all[q],l=cell.get(key(t.x,t.z));if(l&&l.some(b=>t.y<b.h-1&&Math.abs(t.x-b.x)<b.w/2-.02&&Math.abs(t.z-b.z)<b.d/2-.02)){(G.cut??=[]).push(id+' '+t.x.toFixed(1)+','+t.z.toFixed(1));if(t.lamp==null)all.splice(q,1)}}}}
+  for(const[id,all]of lists){let sw=FLAT.test(id)?SWN:SWP,L=null,gl=null;if(F[id]){sw=SWL;L=F[id].lods.map(([b,d])=>[b,d]);L[L.length-1][1]=FAR[id]||1e9}else if(X[id])L=X[id].lods;else{const mod=A.models['prop_'+id];if(!mod||mod.scene.userData.missing)continue;const[o,g]=bufFrom(mod.scene);load(o,id);const far=FAR[id]||105;const T=o.k/3;L=[[o,T>1900?15:24],[simplify(o,.075),62],[simplify(o,.17),far>170?125:far],...(far>170&&id!=='flag_jay'?[[simplify(o,id==='container'?.42:.26),far]]:[])].filter(e=>e[0].k);L.at(-1)[1]=far;if(g.k){gl=g;SWG.kind(id,[[g,Math.min(90,far)]])}}
     if(!L)continue;LODS[id]=L;sw.kind(id,L);const h=PH[id]||(TREE.test(id)?[id[0]==='o'?.38:.2,2,id[0]==='o'?.38:.2,0,0]:X[id]?.ph);
     for(const t of all){m.compose(p.set(t.x,t.y,t.z),q.setFromAxisAngle(UP,t.yaw),s.setScalar(t.sc));t.sw=sw;t.it=sw.add(id,m,Math.sqrt(t.sc));if(gl)t.ig=SWG.add(id,m,1);
       if(h&&!t.nocol)t.col=G.phys.box(t.x,t.y+h[1]*t.sc,t.z,h[0]*t.sc,h[1]*t.sc,h[2]*t.sc,t.yaw,{mat:TREE.test(id)||id==='crate'||id==='bench'||id==='pallet'||id.startsWith('hedge')?'wood':'metal',prop:t},{g:GR.PROP});

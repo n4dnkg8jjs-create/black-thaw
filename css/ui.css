@@ -244,3 +244,4 @@ body:has(#askc) #lootp{top:auto;bottom:16rem;transform:none}
 #lootp{max-height:calc(100vh - 19rem);overflow:auto;scrollbar-width:thin}
 @media (max-width:1180px),(max-height:680px){#lootp,body:has(#askc) #lootp{top:auto;bottom:calc(4% + 6.6rem*var(--sub));transform:none;max-height:calc(96vh - 7.4rem*var(--sub))}}
 @media (max-height:480px){body:has(#lootp) .h-tr{visibility:hidden}}
+@media (max-width:620px){#lootp,body:has(#askc) #lootp{bottom:calc(4% + 8.8rem*var(--sub));max-height:calc(96vh - 9.6rem*var(--sub))}}

@@ -30,7 +30,7 @@ export const M={},BUCKET={},KEYS={};
 // painted keys: colour, roughness, metal, glow (1-99 follows the street lighting, 100+ always on)
 const PAINT={trim:[0xb3aea2],trimD:[0x363c42,.7],stoneP:[0x8b8e8b],dark:[0x23282d,.6],concrete0:[0x7d8183,.9],jay:[0x3d444b,.7],jayD:[0x1d2125,.55],copper:[0x5d8178,.7],red:[0x7c2f2a],blue:[0x34506a],yellow:[0xb28a35],green:[0x46574d],white:[0xd2d5d6],cream:[0xcabf9f],ochre:[0xa5813f],
  gmetal:[0x6d757c,.5,.5],steel:[0x8f979d,.4,.65],iron:[0x2b3034,.55,.3],brass:[0xa98444,.4,.6],zinc:[0x868e94,.5,.4],woodP:[0x5f4836,.75],woodL:[0x8a6c4e,.8],rubber:[0x1c1e20,.9],canvas:[0x8a8468,.95],sand:[0x857a62,.98],olive:[0x4d5344,.9],orange:[0xa9592c,.75],
- lamp:[0xffc58a,.4,0,70],lampW:[0xdfeaff,.4,0,72],redL:[0xff2a1c,.4,0,150],greenL:[0x38d078,.4,0,120],glassD:[0x1a2228,.1,.5],leafR:[0x7a3f26,.9],leafO:[0x99703a,.9],leafB:[0x5d4330,.9],straw:[0x9c8a62,.95],barkP:[0x4d4239,.95],barkW:[0xc9c6bd,.85],paper:[0xc9c3b0,.9],bagB:[0x24272b,.45],bagW:[0xb9bdbf,.6],ice:[0xb9d3df,.12],glow:[0xffffff,.22,.1,42]};
+ lamp:[0xffc58a,.4,0,70],lampW:[0xdfeaff,.4,0,72],redL:[0xff2a1c,.4,0,150],greenL:[0x38d078,.4,0,120],glassD:[0x1a2228,.1,.5],leafR:[0x7a3f26,.9],leafO:[0x99703a,.9],leafB:[0x5d4330,.9],straw:[0x9c8a62,.95],barkP:[0x4d4239,.95],barkW:[0xc9c6bd,.85],paper:[0xc9c3b0,.9],bagB:[0x24272b,.45],bagW:[0xb9bdbf,.6],ice:[0xb9d3df,.12],glow:[0xffffff,.13,.38,20]};
 // which grain the painted keys carry
 const GRAIN={woodP:'wood',woodL:'wood',rubber:'rubber',canvas:'canvas',steel:'steel',gmetal:'metal',iron:'iron',zinc:'metal',copper:'iron',paper:'paper',bagB:'plastic',red:'metal',blue:'metal',yellow:'metal',green:'metal',olive:'metal',orange:'metal',jay:'metal',dark:'metal',concrete0:'concrete',stoneP:'concrete',brass:'steel'};
 const TINT={stone:0xcfccc4,marble:0xd4dae4,plaster:0xe4e2e0,concrete:0xdcdcda,panel:0xd6d8d6};
@@ -77,10 +77,12 @@ function ground(){const m=new THREE.MeshStandardMaterial({roughness:.9});m.onBef
  float dirt=vX.a*(.35+.65*smoothstep(.3,.7,n2*.6+n3*.4));sc=mix(sc,vec3(.30,.31,.32),dirt*.62);sc*=mix(vec3(.62,.68,.76),vec3(1.),thin);
  // slush: half-melted grey porridge along the edge of the snow on the road. ice: smooth dark patches where melt water froze again
  float slu=smoothstep(.10,.55,SNW)*(1.-smoothstep(.62,.97,SNW))*w.x*(1.-far*.6);float ice=smoothstep(.60,.72,vn(p*.21+31.))*(1.-SNW)*(1.-slu)*smoothstep(.15,.6,uSnow);
- base=mix(base,base*.62+vec3(.045,.060,.075)*(.6+.8*n4),ice*.8);vec3 gc=mix(mix(base,sc,SNW),vec3(.300,.318,.335)*(.72+.5*n3),slu*.72);diffuseColor.rgb=gc*mix(vec3(.45,.5,.58),vec3(1.),vT.a);`)
-  .replace('#include <roughnessmap_fragment>','float roughnessFactor=clamp(mix(mix(mix(mix(.86+bn.z*.9,.24+.2*n3+bn.z*.4,wet),.09+.16*n4,ice),.88+sn.z*.5,SNW),.34+.25*n4,slu*.8),.05,1.);')
+ base=mix(base,base*.62+vec3(.045,.060,.075)*(.6+.8*n4),ice*.8);// churned earth (weights that add up to half): dark brown, lumpy, with flat black pools
+ float mud=1.-smoothstep(.55,.95,vT.r+vT.g+vT.b),pool=mud*smoothstep(.50,.60,n1*.62+n2*.38)*smoothstep(.3,.7,vX.g);{float clod=dot(texture2D(c_t,p/2.3).rgb,vec3(.33));vec3 mc=mix(vec3(.062,.050,.040),vec3(.150,.122,.096),clamp(clod*1.1-.25+(n3-.5)*.5,0.,1.));mc=mix(mc,vec3(.030,.031,.034),pool);base=mix(base,mc,mud*.92);bn=mix(bn,mix(tn*2.1,vec3(0.),pool),mud);ice*=1.-mud*.7;}
+ vec3 gc=mix(mix(base,sc,SNW),vec3(.300,.318,.335)*(.72+.5*n3),slu*.72);diffuseColor.rgb=gc*mix(vec3(.45,.5,.58),vec3(1.),vT.a);`)
+  .replace('#include <roughnessmap_fragment>','float roughnessFactor=clamp(mix(mix(mix(mix(.86+bn.z*.9,mix(.24+.2*n3+bn.z*.4,mix(.62,.07,pool),mud),wet),.09+.16*n4,ice),.88+sn.z*.5,SNW),.34+.25*n4,slu*.8),.05,1.);')
   .replace('#include <normal_fragment_maps>',`{vec2 q=mix(bn.xy*mix(1.1,.38,wet)*(1.-ice*.82),sn.xy*1.05,SNW)*(1.+slu*.5);float rim=SNW*(1.-SNW)*4.*(1.-far);vec2 g=vec2(dFdx(SNW),dFdy(SNW));normal=normalize((viewMatrix*vec4(normalize(vWN+vec3(q.x,0.,q.y)*(1.-far*.6)),0.)).xyz);normal.xy-=clamp(g*2.,-.35,.35)*rim*0.;}`)
-  .replace('#include <aomap_fragment>',SNOWLIT)};m.customProgramCacheKey=()=>'ground5';return m}
+  .replace('#include <aomap_fragment>',SNOWLIT)};m.customProgramCacheKey=()=>'ground6';return m}
 export function initMaterials(){loadDetail();
   Object.assign(M,{brick:std('brick'),brick2:std('brick2'),plaster:std('plaster'),plaster2:std('plaster2'),concrete:std('concrete'),panel:std('concrete_panel'),
     corr:std('corrugated',{metalness:.25}),metal:std('metal',{metalness:.5}),marble:std('marble'),rust:std('rust',{metalness:.3}),

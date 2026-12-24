@@ -8,7 +8,7 @@ const PT={},parted=id=>{const m=A.models['char_'+id];if(!m)return false;if(PT[id
 const bodyOf=b=>{const m=A.models['char_'+b];if(!m&&STAND[b])return b;if(m)return m.scene.userData.missing?null:b;model('char_'+b).catch?.(()=>{});return null};
 const districtOf=(x,z)=>L.district(x,z);
 const CIV=['civ_m1','civ_m2','civ_m3','civ_m4','civ_m5','civ_m6','civ_f1','civ_f2','civ_f3','civ_f4','civ_f5','civ_f6','civ_f1','civ_f3','worker','suit_m','suit_f'],COATS=[0xffffff,0xc8b8a0,0x9fb0c0,0xb09090,0x98a890,0xd8c8b0,0x8a8f98,0xa88870];
-const LODD={low:22,medium:30,high:38};
+const LODD={low:10,medium:15,high:22};
 let think=0,frameN=0,nid=0;
 // things on the pavement that people walk around: radius in metres
 const ROUND={bench:.95,bin:.46,streetlight:.34,trafficlight:.36,hydrant:.36,bollard:.3,phonebox:.78,tree_bare:.4,dumpster:1.2,barrel:.5,crate:.66,barrier:1.1,pallet:.7,sign_jay:.7,floodlight:.55,flag_jay:.3,roadblock:1.1,generator:1,fence_panel:.35,newsbox:.35,postbox:.35,cabinet:.5,bike:.6,bags:.5,aboard:.4,planter:.7,meter:.15,cone:.2,sled:.5,sandbags:1,linden_a:.3,linden_b:.3,linden_leaf:.3,birch_a:.3,birch_b:.3,hedge_low:1};

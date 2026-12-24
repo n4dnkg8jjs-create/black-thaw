@@ -59,7 +59,9 @@ export const faceOf=ch=>{if(!ch?.body)return null;let f=map.get(ch);if(!f){f=new
 const NODE={anders:'mask',emil:'face_emil',viktor:'face_viktor',josip:'face_josip'},GR=new THREE.Color('#6a5a4a');
 export function wearFace(ch,id,on){if(ch?.pk?.parts){const g=on?(id==='player'?'anders':id):null;if(ch.maskId===g)return;ch.maskId=g;const f=faceOf(ch);if(ch.maskM){ch.detach(ch.maskM);ch.maskM=null}ch.gone??={};for(const n of['head','hair','hairlow','beard'])ch.gone[n]=!!g&&ch.pk.parts.includes(n);ch.skinMul=null;ch.bits();if(f.hm)f.showHi(!!f.isHi);f.list();if(!g)return;
     model('mask_'+g).then(m=>{if(ch.maskId!==g||m.scene?.userData.missing||!ch.root.parent)return;const M_=inst('mask_'+g,true);M_.traverse(x=>{if(x.userData.skin)ch.skinMul=x.userData.skin});ch.maskM=ch.attach(M_,{gear:'mask_on',shadow:false});ch.maskTone?.();for(const x of ch.maskM)x.visible=!ch.isLod;f.list()});return}
-  if(!ch?.body?.getObjectByName?.('face_emil'))return;for(const k in NODE)ch.setMesh(NODE[k],!!on&&k===(NODE[id]?id:'anders'));ch.setMesh('hair',!on);
+  if(!ch?.body?.getObjectByName?.('face_emil')){ // people of the cell carry one human face of their own
+    if(!ch?.body?.getObjectByName?.('mask')||ch.id==='player')return;ch.setMesh('mask',!!on);ch.setMesh('hair',!on);ch.body.getObjectByName('head')?.traverse(o=>{if(o.isMesh)for(const m of[].concat(o.material))if(m.name==='hair')m.visible=!on});return}
+  for(const k in NODE)ch.setMesh(NODE[k],!!on&&k===(NODE[id]?id:'anders'));ch.setMesh('hair',!on);
   // his own hair lies flat under the mask: it must not come through hair of another shape
   ch.body.getObjectByName('head')?.traverse(o=>{if(o.isMesh)for(const m of[].concat(o.material))if(m.name==='hair')m.visible=!on});
   const t=TONE[id];if(on&&t)ch.body.getObjectByName(NODE[id])?.traverse(o=>{if(o.isMesh)for(const m of[].concat(o.material))if(m.name==='mask_skin'&&!m.userData.tone){m.userData.tone=true;m.color.r*=t[0];m.color.g*=t[1];m.color.b*=t[2]}})}

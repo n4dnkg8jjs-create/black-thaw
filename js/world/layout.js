@@ -1,5 +1,5 @@
 // The city plan as pure data: road grid, districts, building footprints, points of interest, terrain height.
-import {rng,fbm,smooth,clamp,lerp} from '../core/util.js';
+import {rng,noise2,fbm,smooth,clamp,lerp} from '../core/util.js';
 export const PITCH=84,ROAD=14,WALK=4,N=10,O=-420,HALF=960,CELL=6,SEA=432;
 export const lineAt=k=>O+PITCH*k, blockC=i=>O+PITCH*i+PITCH/2, CANAL=4; // N-S line 4 is the canal
 export const BLK=PITCH-ROAD, LOT=BLK-WALK*2;
@@ -8,6 +8,13 @@ export const isHomes=(i,j)=>(i===4||i===5)&&j>=0&&j<=2;
 export function district(x,z){const D=rawDistrict(x,z);return D==='Research'&&isHomes(Math.floor((x-O)/PITCH),Math.floor((z-O)/PITCH))?'Northgate':D}
 function rawDistrict(x,z){if(x<-434||x>434||z<-434)return'Outskirts';if(z>=lineAt(8))return'Harbour';const i=Math.floor((x-O)/PITCH),j=Math.floor((z-O)/PITCH);
   if(j<=2)return i<=4?'Northgate':'Research';if(j===3&&i<=2)return'Northgate';if(i<=3)return'Old Town';if(i<=6)return'Centre';return'Foundry'}
+// ---------- pieces of the grid that are not streets ----------
+// 'ns,i,j': ns 1 = the piece of the N-S street i beside row j, ns 0 = the piece of the E-W street j beside column i.
+// SHUT: paved, for people on foot only. CUT: two corners of the town that were never built: a hill in the north-west, the river bank in the south-east.
+export const SHUT=new Set(['1,2,5','1,2,0','1,1,7']),CUT=new Set(['1,0,0','0,0,0','1,10,9','0,9,10']);
+export const shut=(ns,i,j)=>SHUT.has(ns+','+i+','+j),noStreet=(ns,i,j)=>CUT.has(ns+','+i+','+j),noBlock=(i,j)=>i===0&&j===0||i===9&&j===9;
+export const NOCAR=(ns,i,j)=>shut(ns,i,j)||noStreet(ns,i,j);
+export const cutAt=(x,z)=>x<-343&&z<-343||x>343&&z>343;
 // ---------- outskirts roads (polylines) ----------
 export const ROADS=[
   [[0,-420],[0,-520],[60,-600],[40,-700],[-60,-780],[-200,-810],[-330,-790]],
@@ -17,9 +24,25 @@ export const ROADS=[
   [[520,-110],[590,-220],[600,-320]],
   [[-420,0],[-540,20],[-660,-60],[-740,-180]],
   [[-660,-60],[-700,60],[-690,170]]];
-export const PADS=[[-330,-790,38],[-470,-560,42],[520,-560,60],[720,40,40],[600,-330,56],[-740,-190,30],[-690,180,34],[-160,-640,16],[300,-760,16],[-600,260,16]];
-const baseH=(x,z)=>{const d=Math.hypot(Math.max(Math.abs(x)-440,0),Math.max(-440-z,0,0));if(d<=0&&z<SEA)return 0;
-  const s=smooth(0,260,d),sea=1-smooth(300,430,z);return s*sea*(fbm(x*.0046+7,z*.0046+3,4)*78-14+fbm(x*.02,z*.02,3)*8*s)};
+// Björkhagen, the houses on the plain north-east of the town: two winding roads, joined at both ends, two ways down into the town, one up to the airfield road
+export const SUB={x0:118,x1:452,z0:-612,z1:-436,y:.15},subA=x=>-480+4.2*Math.sin(x/27+.6)+1.6*Math.sin(x/11),subB=x=>-558+4.4*Math.sin(x/31+2.2)+1.5*Math.sin(x/13+1);
+{const run=(f,a,b)=>{const o=[];for(let x=a;x<=b+.1;x+=(b-a)/Math.round((b-a)/14))o.push([x,f(x)]);return o};
+ ROADS.push([[132,subA(140)-20],...run(subA,140,424),[433,subA(424)-20],[434,subB(420)+24],...run(subB,140,420).reverse(),[131,subB(140)+22],[132,subA(140)-20]],
+  [[168,-420],[167,-440],[170,-462],[172,subA(172)]],[[336,-420],[338,-440],[333,-462],[332,subA(332)]],[[300,subB(300)],[303,-590],[296,-612],[300,-631]],
+  // the two long ways round the town: east past the lake shore and the bridge, west over the ridge
+  [[520,-560],[596,-552],[648,-500],[690,-430],[704,-360],[684,-292],[650,-240],[590,-220]],
+  [[-470,-560],[-548,-520],[-606,-452],[-655,-412],[-676,-388],[-676,-332],[-700,-284],[-726,-236],[-740,-180]],
+  [[420,84],[446,84],[470,92],[486,104]],[[-540,20],[-556,60],[-552,120],[-566,170]])}
+const subD=(x,z)=>Math.hypot(Math.max(SUB.x0-x,0,x-SUB.x1),Math.max(SUB.z0-z,0,z-SUB.z1));
+export const inSub=(x,z)=>x>SUB.x0&&x<SUB.x1&&z>SUB.z0&&z<SUB.z1;
+export const PADS=[[-330,-790,38],[-470,-560,42],[520,-560,60],[720,40,40],[600,-330,56],[-740,-190,30],[-690,180,34],[-160,-640,16],[300,-760,16],[-600,260,16],[486,110,30],[-470,-14,17],[-634,-446,12],[668,-452,11],[-520,96,30]];
+const far=(x,z,a,b,c,d)=>Math.hypot(Math.max(a-x,0,x-b),Math.max(c-z,0,z-d));
+const townD=(x,z)=>Math.min(far(x,z,-346,440,-440,346),far(x,z,-440,440,-346,346),far(x,z,-440,346,-346,1e9),far(x,z,-346,346,-440,1e9));
+export const TARN={x:744,z:-366,r:27,y:null},BECK={x:-676,z:-360,y:null};
+const baseH=(x,z)=>{const d=townD(x,z);if(d<=0&&z<SEA)return 0;
+  const s=smooth(0,260,d),sea=1-smooth(300,430,z);const kn=x<-300&&z<-300?14.5*smooth(0,26,d)*Math.exp(-((x+404)**2+(z+404)**2)/2600):0;const hh=s*sea*(fbm(x*.0046+7,z*.0046+3,4)*78-14+fbm(x*.02,z*.02,3)*8*s)+kn,q=subD(x,z);return q<52?lerp(SUB.y,hh,smooth(4,52,q)):hh};
+// the bank at the river mouth: falls from the street to the water over eighty metres
+const bankH=(x,z,h)=>{if(x<343||z<343||x>520)return h;const w=1-smooth(436,520,x),y=z<432?lerp(-.06,-2.62,smooth(352,431,z))+.35*(fbm(x*.05,z*.05,2)-.5)*smooth(343,360,Math.min(x,z)):lerp(-2.62,-9,smooth(432,478,z));return lerp(h,y,w)};
 let segs=null;
 function roadSegs(){if(segs)return segs;segs=[];for(const R of ROADS){const pts=[];for(let i=0;i<R.length-1;i++){const[a,b]=[R[i],R[i+1]],L=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.ceil(L/14);for(let k=0;k<n;k++)pts.push([lerp(a[0],b[0],k/n),lerp(a[1],b[1],k/n)])}pts.push(R.at(-1));
     // round the corners, then smooth the height profile so cars drive on a sane slope
@@ -31,9 +54,13 @@ function roadSegs(){if(segs)return segs;segs=[];for(const R of ROADS){const pts=
 export const roadPaths=()=>roadSegs();
 export function roadNear(x,z){let bd=1e9,h=0;for(const pts of roadSegs())for(let i=0;i<pts.length-1;i++){const a=pts[i],b=pts[i+1],dx=b[0]-a[0],dz=b[1]-a[1],t=clamp(((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz),0,1),d=Math.hypot(x-a[0]-dx*t,z-a[1]-dz*t);if(d<bd){bd=d;h=lerp(a[2],b[2],t)}}return[bd,h]}
 export function genHeight(x,z){
-  if(z>SEA-2)return -9; if(Math.abs(x)<=434&&z>=-434){return Math.abs(x-lineAt(CANAL))<ROAD/2-.5&&z>-300?-5:0}
-  let h=baseH(x,z);const[d,rh]=roadNear(x,z);h=lerp(rh,h,smooth(7,34,d));
+  if(z>SEA-2)return bankH(x,z,-9); if(Math.abs(x)<=434&&z>=-434&&!cutAt(x,z)){if(cutAt(x-8,z-8)||cutAt(x+8,z+8))return -.09;return Math.abs(x-lineAt(CANAL))<ROAD/2-.5&&z>-300?-5:0}
+  let h=bankH(x,z,baseH(x,z));const[d,rh]=roadNear(x,z);h=lerp(rh,h,smooth(7,34,d));
   for(const[px,pz,r]of PADS){const e=Math.hypot(x-px,z-pz);if(e<r*2){const ph=roadNear(px,pz);h=lerp(ph[0]<30?ph[1]:baseH(px,pz),h,smooth(r,r*2,e))}}
+  if(inSub(x,z))h=lerp(h,SUB.y,smooth(0,11,Math.min(x-SUB.x0,SUB.x1-x,z-SUB.z0)));
+  // the tarn beside the eastern road, and the beck under the bridge on the western one
+  {const e=Math.hypot(x-TARN.x,(z-TARN.z)*.8);if(e<TARN.r+34){TARN.y??=roadNear(TARN.x-38,TARN.z)[1]-1.3;h=lerp(TARN.y,h,smooth(TARN.r,TARN.r+(x<TARN.x?15:34),e))}}
+  {const a=Math.abs(x-BECK.x),b=Math.abs(z-BECK.z);if(a<60&&b<19){BECK.y??=roadNear(BECK.x,BECK.z)[1];h=Math.min(h,lerp(h,BECK.y-4.3,smooth(19,7,b)*smooth(60,38,a)))}}
   return basin(x,z,h)}
 // the reservoir in the old quarry: a frozen lake six metres above the quarry floor, held by a dam on its western side
 export const RES={x:806,z:62,r:46,y:0,dam:{x:760,z0:16,z1:108}};
@@ -45,15 +72,16 @@ export function bakeHeights(){for(let j=0;j<=GN;j++)for(let i=0;i<=GN;i++)HG[j*(
 export function heightAt(x,z){ // triangle-exact so nothing floats or sinks
   const u=clamp((x+HALF)/CELL,0,GN-1e-4),v=clamp((z+HALF)/CELL,0,GN-1e-4),i=u|0,j=v|0,f=u-i,g=v-j,a=HG[j*(GN+1)+i],b=HG[j*(GN+1)+i+1],c=HG[(j+1)*(GN+1)+i],d=HG[(j+1)*(GN+1)+i+1];
   return f+g<=1?a+(b-a)*f+(c-a)*g:d+(c-d)*(1-f)+(b-d)*(1-g)}
-const inCity=(x,z)=>Math.abs(x)<434&&z>-434&&z<SEA;
-export function groundAt(x,z){ // walkable surface incl. sidewalks, bridges and piers
+const inCity=(x,z)=>Math.abs(x)<434&&z>-434&&z<SEA&&!cutAt(x,z);
+export function groundAt(x,z){if(BECK.y!==null&&Math.abs(x-BECK.x)<4.6&&Math.abs(z-BECK.z)<11.6)return BECK.y+.12; // walkable surface incl. sidewalks, bridges and piers
   for(const p of PIERS)if(x>p.x0&&x<p.x1&&z>p.z0&&z<p.z1)return p.f?p.f(x):p.y??0;
   if(!inCity(x,z)){const h=heightAt(x,z),d=RES.dam;if(RES.y&&h<RES.y+2){if(z>d.z0-2&&z<d.z1+2&&Math.abs(x-d.x)<2.2)return RES.y+2;if(h<RES.y&&x>d.x&&(x-RES.x)**2+(z-RES.z)**2<3600)return RES.y}return h}
   const lx=((x-O)%PITCH+PITCH)%PITCH,lz=((z-O)%PITCH+PITCH)%PITCH,onX=lx<ROAD/2||lx>PITCH-ROAD/2,onZ=lz<ROAD/2||lz>PITCH-ROAD/2;
-  if(Math.abs(x-lineAt(CANAL))<ROAD/2)return onZ?0:-1.3;return onX||onZ?0:.15}
+  if(Math.abs(x-lineAt(CANAL))<ROAD/2)return onZ?0:-1.3;if(onX===onZ)return onX?0:.15;
+  return shut(onX?1:0,onX?Math.round((x-O)/PITCH):Math.floor((x-O)/PITCH),onZ?Math.round((z-O)/PITCH):Math.floor((z-O)/PITCH))?.15:0}
 // height of the drawn snow above groundAt, baked while the ground is built: feet, wheels and shadows stand on what you see
 const SC=.5,SN=1800,SH=SN*SC/2,SNOW=new Uint8Array(SN*SN),RC=2,RN=960,HILL=new Uint8Array(RN*RN),MMU=440; // 0..0.58 m
-export function stampGrid(xs,zs,Y){const C=xs.length,R=zs.length,i0=Math.max(0,Math.ceil((xs[0]+SH)/SC)),i1=Math.min(SN-1,Math.floor((xs[C-1]+SH)/SC)),j0=Math.max(0,Math.ceil((zs[0]+SH)/SC)),j1=Math.min(SN-1,Math.floor((zs[R-1]+SH)/SC));let r=0;for(let j=j0;j<=j1;j++){const z=j*SC-SH;while(r<R-2&&zs[r+1]<z)r++;const g=(z-zs[r])/(zs[r+1]-zs[r]),a=(R-1-r)*C,b=(R-2-r)*C;let c=0;for(let i=i0;i<=i1;i++){const x=i*SC-SH;while(c<C-2&&xs[c+1]<x)c++;const f=(x-xs[c])/(xs[c+1]-xs[c]),y=(Y[a+c]*(1-f)+Y[a+c+1]*f)*(1-g)+(Y[b+c]*(1-f)+Y[b+c+1]*f)*g,d=(y-groundAt(x,z))*MMU;SNOW[j*SN+i]=d<0?0:d>255?255:d}}}
+export function stampGrid(xs,zs,Y){const C=xs.length,R=zs.length,i0=Math.max(0,Math.ceil((xs[0]+SH)/SC)),i1=Math.min(SN-1,Math.floor((xs[C-1]+SH)/SC)),j0=Math.max(0,Math.ceil((zs[0]+SH)/SC)),j1=Math.min(SN-1,Math.floor((zs[R-1]+SH)/SC));let r=0;for(let j=j0;j<=j1;j++){const z=j*SC-SH;while(r<R-2&&zs[r+1]<z)r++;const g=(z-zs[r])/(zs[r+1]-zs[r]),a=(R-1-r)*C,b=(R-2-r)*C;let c=0;for(let i=i0;i<=i1;i++){const x=i*SC-SH;while(c<C-2&&xs[c+1]<x)c++;const f=(x-xs[c])/(xs[c+1]-xs[c]),y=(Y[a+c]*(1-f)+Y[a+c+1]*f)*(1-g)+(Y[b+c]*(1-f)+Y[b+c+1]*f)*g,d=(y-groundAt(x,z))*MMU;SNOW[j*SN+i]=d<0||cutAt(x,z)?0:d>255?255:d}}}
 export function stampPoint(x,y,z){const i=Math.round((x+SH)/SC),j=Math.round((z+SH)/SC);if(i<0||j<0||i>=SN||j>=SN)return;const q=j*SN+i,d=Math.min(255,(y-groundAt(i*SC-SH,j*SC-SH))*MMU);if(d>SNOW[q])SNOW[q]=d}
 export const stampRows=rows=>{for(let r=0;r<rows.length;r++)for(let c=0;c<rows[r].length;c++){const p=rows[r][c],q=rows[r][c+1],u=rows[r+1]?.[c];stampPoint(...p);if(q)stampPoint((p[0]+q[0])/2,(p[1]+q[1])/2,(p[2]+q[2])/2);if(u)stampPoint((p[0]+u[0])/2,(p[1]+u[1])/2,(p[2]+u[2])/2)}};
 export function stampHill(x,y,z){const i=Math.round(x/RC)+RN/2,j=Math.round(z/RC)+RN/2;if(i<0||j<0||i>=RN||j>=RN)return;const q=j*RN+i,d=Math.min(255,(y-heightAt(x,z))*MMU);if(d>HILL[q])HILL[q]=d}
@@ -83,7 +111,7 @@ sp(6,1,'Marsh Laboratory',[[0,0,52,40,14,'lab']],{fence:1});sp(7,1,'Greenhouses'
 export const SPECIAL=S;
 export const BUILDINGS=[];   // {x,z,w,d,h,style,i,j,shop,sign,seed}
 const SIGNS=['Bageri','Apotek','Café Lind','Livs','Järnhandel','Optik','Skor','Bokhandel','Frisör','Kiosk','Foto','Elektro','Tobak','Krog 11','Blommor','Radio & TV','Cykel','Mode','Bank','Tandläkare'];
-export const SHOPS=[],PLOTS=[],DRIVES=[],YARDS=[],NAVWALL=[],NAVGATE=[],NAVLANE=[],DEAD=[[-394,-378,12,10],[-210,-144,11,9],[386,272,10,8]];                  // PLOTS: private gardens, DRIVES: cars on their driveways, YARDS: old town courtyards
+export const PLAY=[],SUBSTOP=[],SHOPS=[],PLOTS=[],DRIVES=[],YARDS=[],NAVWALL=[],NAVGATE=[],NAVLANE=[],DEAD=[[-394,-378,12,10],[-210,-144,11,9],[386,272,10,8]];                  // PLOTS: private gardens, DRIVES: cars on their driveways, YARDS: old town courtyards
 (function lots(){const R=rng(417);
   const styles={'Old Town':['brick','plaster','plaster2','brick2'],Centre:['office','glass','civic','office'],Foundry:['ind','brick','shed','ind'],Northgate:['panel','panel','plaster2'],Research:['lab','office','lab'],Harbour:['ind','shed','brick']};
   const hs={'Old Town':[11,19],Centre:[24,58],Foundry:[8,15],Northgate:[20,31],Research:[10,20],Harbour:[8,13]};
@@ -97,6 +125,12 @@ export const SHOPS=[],PLOTS=[],DRIVES=[],YARDS=[],NAVWALL=[],NAVGATE=[],NAVLANE=
     else if(D==='Centre'){const n=R()<.35?1:2;for(let a=0;a<n;a++)for(let b=0;b<2;b++){const w=n===1?50:28,d=27;BUILDINGS.push({x:cx+(n===1?0:(a?15.5:-15.5)),z:cz+(b?15.5:-15.5),w,d,h:lerp(...hs[D],R()*R()+.1),style:styles[D][R()*4|0],i,j,shop:R()<.7,sign:SIGNS[R()*SIGNS.length|0],side:b?0:1,seed:R()*1e9|0})}}
     else{const n=2+(R()*2|0);for(let a=0;a<n;a++){const w=LOT/n-5,d=lerp(34,54,R());BUILDINGS.push({x:cx-LOT/2+(a+.5)*LOT/n,z:cz+(R()-.5)*(LOT-d-6),w,d,h:lerp(...hs[D],R()),style:styles[D][R()*styles[D].length|0],i,j,side:0,seed:R()*1e9|0})}}
     if(hm){BUILDINGS.length=B0;homes(i,j,cx,cz)}else if(D==='Old Town')yards(i,j,cx,cz,BUILDINGS.slice(B0))}
+  // blocks without houses: two cut corners, a park with a pond beside Northgate park, a park behind the court
+  for(let k=BUILDINGS.length;k--;){const b=BUILDINGS[k];if(noBlock(b.i,b.j)||b.i===1&&b.j===0||b.i===6&&b.j===6)BUILDINGS.splice(k,1)}
+  sp(1,0,'Skating pond',[],{park:1,pond:[-296,-377,20,13.5]});sp(6,6,'Court park',[],{park:1});sp(0,0,'Norra Kullen',[],{gone:1});sp(9,9,'River bank',[],{gone:1});
+  // the town steps down towards its edges
+  for(const b of BUILDINGS)if(!b.special&&(b.style==='panel'||b.style==='plaster2')&&b.j<=3&&b.i<=3&&!(b.i===2&&b.j===2||b.i===3&&b.j===1||b.i===1&&b.j===3)){const e=Math.min(b.i,b.j);b.h=e===0?11.5+b.seed%30/10:e===1?14.5+b.seed%40/10:b.h*.86}
+  suburb();
   signs();
   // the bonded warehouse beside the customs house, with a yard between them
   BUILDINGS.push({x:61,z:370,w:14,d:28,h:9,style:'ind',i:5,j:9,seed:5417,special:1});
@@ -109,12 +143,12 @@ export const SHOPS=[],PLOTS=[],DRIVES=[],YARDS=[],NAVWALL=[],NAVGATE=[],NAVLANE=
   // the wide streets: ordinary houses along them stand 17.5 m from the middle, so that two rows of trees, parked cars and a broad pavement fit
   for(const b of BUILDINGS){if(b.special||b.style==='house'||b.venue&&b.w<20)continue;for(const X of[0,84]){const e=b.x>X?1:-1,g=Math.abs(b.x-X)-b.w/2;if(g>11.5&&g<14&&b.w>=26&&b.d<b.w+6){const q=17.5-g;b.w-=q;b.x+=e*q/2}}}
   // some of the houses on the wide streets are older and lower than the offices: brick and plaster, five floors
-  for(const[x,z,st,h]of[[-15.5,225.5,'brick',18.6],[33.5,194.5,'plaster2',17.4],[117.5,194.5,'plaster',18.2],[117.5,110.5,'brick2',16.8],[-15.5,-57.5,'plaster',17.6],[117.5,-141.5,'brick',18]]){const b=BUILDINGS.find(b=>!b.special&&!b.yard&&Math.abs(b.x-x)<5&&Math.abs(b.z-z)<4);if(b){b.style=st;b.h=h}}
+  for(const[x,z,st,h]of[[-15.5,225.5,'brick',18.6],[33.5,194.5,'plaster2',17.4],[117.5,194.5,'plaster',18.2],[-15.5,-57.5,'plaster',17.6],[117.5,-141.5,'brick',18]]){const b=BUILDINGS.find(b=>!b.special&&!b.yard&&Math.abs(b.x-x)<5&&Math.abs(b.z-z)<4);if(b){b.style=st;b.h=h}}
   // Klockgränd: no window looks at the old shelter door in the back lane
   at(-132.1,134.6).blind=[3];at(-150.5,135).blind=[2]})();
 // ---- the scrapyard: how much a point is driven over (0..1, ring lane and aisles, two ruts), and where oil has soaked in ----
-const SR=[[304,252,304,231],[304,231,275,231],[275,231,275,202.8],[275,202.8,285.4,188],[285.4,188,316.8,187],[316.8,187,316.8,231],[316.8,231,304,231],[304,231,298,218],[285.6,231,285.6,190],[307.6,228,307.6,190]],OILS=[[300.4,206.6,2.6],[279.6,236.2,2.2],[269.8,206.4,1.7],[319.6,234.2,1.9],[285.4,209,1.2],[303.6,223,1.0],[275.4,216,1.3],[316.4,204,1.4]];
-export function scrapGround(x,z){let l=0,o=0;for(const[a,b,c,d]of SR){const u=c-a,v=d-b,t=clamp(((x-a)*u+(z-b)*v)/(u*u+v*v),0,1),e=Math.hypot(x-a-u*t,z-b-v*t);l=Math.max(l,smooth(3.3,2.2,e)*(.45+.55*smooth(.55,.15,Math.abs(e-.95))))}for(const[a,b,r]of OILS)o=Math.max(o,smooth(r,r*.45,Math.hypot(x-a,z-b)));return[l,o]}
+const SR=[[304,252,304,231],[304,231,275,231],[275,231,275,202.8],[275,202.8,285.4,188],[285.4,188,316.8,187],[316.8,187,316.8,231],[316.8,231,304,231],[304,231,298,218],[285.6,231,285.6,190],[307.6,228,307.6,190]],OILS=[[300.4,206.6,2.6],[279.6,236.2,2.2],[269.8,206.4,1.7],[319.6,234.2,1.9],[285.4,209,1.2],[303.6,223,1.0],[275.4,216,1.3],[316.4,204,1.4],[304.6,229.4,2.3],[276.2,226.4,1.6],[315.8,192.6,1.8],[293.4,187.4,2.0],[295.8,212.2,1.5],[285.8,232.2,1.4],[317.4,222.8,1.7]];
+export function scrapGround(x,z){let l=0,o=0;for(const[a,b,c,d]of SR){const u=c-a,v=d-b,t=clamp(((x-a)*u+(z-b)*v)/(u*u+v*v),0,1),e=Math.hypot(x-a-u*t,z-b-v*t);l=Math.max(l,smooth(3.3,2.2,e)*(.45+.55*smooth(.55,.15,Math.abs(e-.95))))}for(const[a,b,r]of OILS)o=Math.max(o,smooth(r,r*.45,Math.hypot(x-a,z-b)));const m=smooth(.30,.62,noise2(x*.23+5,z*.23)*.62+noise2(x*.8,z*.8+9)*.38+.34*l);return[l,o,m]}
 // ---- gates where lorries turn in: nobody parks or piles snow there: [x, z, half width] ----
 export const TURNIN=[[304,246,8]];
 // ---- the three wide streets: ax 1 = runs along z at x = v, 0 = along x at z = v; from a to b ----
@@ -126,12 +160,24 @@ function homes(i,j,cx,cz){const R=rng(9000+i*37+j*101),K=[['wood',9.4,8.2,4.1],[
       let t=Math.floor(R()*6);if(row.length&&row.at(-1).t===t)t=(t+1+(R()*4|0))%6;const[kind,w,d,h]=K[t],mir=R()<.5?1:-1,z=cz+s*(31-5.6-d/2),x=px-mir*(20.6/2-w/2-1.9),b={x,z,w,d,h:h+(R()-.5)*.3,style:'house',houseKind:kind,t,i,j,side:s>0?0:1,mir,s,seed:R()*1e9|0};BUILDINGS.push(b);const P={x:px,z:cz+s*15.5+s*1,w:20.6,s,b,mir,i,j,cx,cz,seed:R()*1e9|0,car:R()<.72};P.drive={x:px+mir*(20.6/2-2.6),z0:cz+s*31,z1:cz+s*(31-5.6-d*.8)};PLOTS.push(P);row.push(b);
       if(P.car)DRIVES.push({id:`h${i},${j},${s},${k}`,x:P.drive.x,z:cz+s*(31-4.1),yaw:s>0?(R()<.6?Math.PI:0):(R()<.6?0:Math.PI),h:R(),i,j,s,u:0,ns:1})}
   if(i===5&&j===1)BUILDINGS.push({x:cx+23.5,z:cz+22,w:13,d:11,h:4.4,style:'plaster2',i,j,shop:true,sign:'Livs',side:0,seed:777,small:1})}
+// ---- Björkhagen: one plot after the other along both sides of the two roads. s 1 = the garden lies north of the road, -1 = south ----
+
+function suburb(){const R=rng(61417),K=[['wood',9.4,8.2,4.1],['wood',9,9.6,5.9],['fine',10.4,8.6,6.1],['brick',14,8.4,3.3],['fine',11.2,9.8,5.7],['wood',10.6,8.4,4.2]];let last=-1,n=0;
+  const slope=(f,x)=>(f(x+9)-f(x-9))/18;
+  for(const[f,s,a,b,skip]of[[subA,1,146,424,[]],[subA,-1,146,424,[[161,183],[322,344]]],[subB,1,146,420,[]],[subB,-1,146,420,[[290,311]]]]){let x=a;while(x<b-19){const w=20.5+R()*7.5,px=x+w/2;const g=skip.find(q=>x+w>q[0]&&x<q[1]);if(g){x=g[1];continue}x+=w+(R()<.22?3+R()*5:.6);if(px+w/2>b+3)break;
+      // the street line stands clear of the road along the whole width of the plot
+      let zs=s>0?1e9:-1e9;for(let u=-w/2;u<=w/2;u+=2)zs=s>0?Math.min(zs,f(px+u)-5.4):Math.max(zs,f(px+u)+5.4);const cz=zs-s*30.9;
+      n++;if(f===subA&&s===-1&&px>184&&px<212&&!SUBSTOP.length){SUBSTOP.push({x:px,z:zs+.0,w});PLAY.push([px-3,zs+13]);continue} // green with the playground and the bus shelter
+      if(f===subA&&s===1&&px>300&&px<330&&!SUB.shop){SUB.shop={x:px,z:zs-6-5.5,zs};BUILDINGS.push({x:px-2,z:zs-6-5.5,w:13,d:11,h:4.4,style:'plaster2',i:Math.floor((px-O)/PITCH),j:Math.floor((cz-O)/PITCH),out:1,shop:true,sign:'Livs',side:0,seed:778,small:1});continue}
+      let t=Math.floor(R()*6);if(t===last)t=(t+1+(R()*4|0))%6;last=t;const[kind,w0,d0,h]=K[t],set=4.6+R()*7.6,mir=R()<.5?1:-1,k=.92+R()*.2,W=w0*k,D=d0*(.94+R()*.14),z=cz+s*(31-set-D/2),hx=px-mir*(w/2-W/2-1.8-R()*Math.max(0,w-W-7.5)*.5),i=Math.floor((hx-O)/PITCH),j=Math.floor((z-O)/PITCH);
+      const o={x:hx,z,w:W,d:D,h:h+(R()-.5)*.5,style:'house',houseKind:kind,t,i,j,out:1,side:s>0?0:1,mir,s,seed:R()*1e9|0};BUILDINGS.push(o);const P={x:px,z:cz+s*16,w,s,b:o,mir,i,j,cx:px,cz,seed:R()*1e9|0,car:R()<.72,sub:1,garage:R()<.5};P.drive={x:px+mir*(w/2-2.6),z0:cz+s*31,z1:cz+s*(31-set-D*.8)};PLOTS.push(P);
+      if(P.car)DRIVES.push({id:`s${n}`,x:P.drive.x,z:cz+s*(31-4.3),yaw:s>0?(R()<.6?Math.PI:0):(R()<.6?0:Math.PI),h:R(),i,j,s,u:0,ns:1})}}}
 // ---- old town yards: a narrow way in from the south, two back houses, lanes round them ----
 function yards(i,j,cx,cz,bs){const south=bs.filter(b=>b.side===0).sort((a,b)=>a.x-b.x);if(south.length<2)return;const[a,b]=south,R=rng(5100+i*53+j*17);a.w-=1.3;a.x-=.65;b.w-=2.3;b.x+=1.15;const st=['brick','plaster','brick2','plaster2'];
   const mk=(x0,x1,z0,z1,h,side)=>{const q={x:(x0+x1)/2,z:(z0+z1)/2,w:x1-x0,d:z1-z0,h,style:st[R()*4|0],i,j,side,seed:R()*1e9|0,yard:1};BUILDINGS.push(q);return q};
   const y1=mk(cx-13.9,cx+1.7,cz+3,cz+14.2,8+R()*2.5,1),y2=mk(cx+5.4,cx+14.2,cz-5.5,cz+14.2,6.8+R()*3,3);YARDS.push({i,j,cx,cz,y1,y2,mouth:cx-15,north:bs.filter(b=>b.side===1),seed:R()*1e9|0})}
 // ---- named venues on chosen corners, so that each occurs in the right part of town ----
-function signs(){const set=(x,z,t,ok=()=>true)=>{let b=null,d=1e9;for(const q of BUILDINGS){if(!q.shop&&!(q.style!=='house'&&!q.special&&!q.yard)||q.venue||!ok(q))continue;const e=Math.hypot(q.x-x,q.z-z)+(q.shop?0:60);if(e<d){d=e;b=q}}if(b){b.shop=true;b.sign=t;b.venue=1}},old=b=>['Old Town','Centre'].includes(district(b.x,b.z))&&b.sign!=='Krog 11';
+function signs(){const set=(x,z,t,ok=()=>true)=>{let b=null,d=1e9;for(const q of BUILDINGS){if(q.out||!q.shop&&!(q.style!=='house'&&!q.special&&!q.yard)||q.venue||!ok(q))continue;const e=Math.hypot(q.x-x,q.z-z)+(q.shop?0:60);if(e<d){d=e;b=q}}if(b){b.shop=true;b.sign=t;b.venue=1}},old=b=>['Old Town','Centre'].includes(district(b.x,b.z))&&b.sign!=='Krog 11';
   set(-190,30,'Gyllene Anden',old);set(-300,-60,'Trattoria Lucia',old);set(-130,110,'Konditori Stella',old);set(20,120,'Norrsken',old);set(-140,60,'Grill 24',old);set(-250,120,'Folkköket',old);
   // two houses on the quay itself
   for(const[x,z,w,d,h,style,sign,i,seed]of[[-141,401,18.4,13,8.4,'plaster2','Fiskekajen',3,4211],[64,401.4,16,12,7.9,'brick','Fyren',5,977]])BUILDINGS.push({x,z,w,d,h,style,i,j:9,shop:true,sign,venue:1,side:0,seed})}
