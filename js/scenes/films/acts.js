@@ -30,7 +30,9 @@ export function over(F,a,b,o={}){const x=at(a,-.06),y=at(b),d=y.clone().sub(x).s
 export const view=(F,p,l,fov,q,m,f2,time=8,hand=.5)=>F.rig.cut({p,l,fov,to:q?{p:q,l:m||l,fov:f2??fov}:undefined,time,hand});
 // runs a function every frame until the shot ends; several can run
 export const every=(F,f)=>{const L=F.ev??=[];L.push(f);F.tick=(dt,t)=>{for(const q of F.ev)q(dt,t)}};
-export const fresh=F=>{F.ev=[];F.tick=(dt,t)=>{for(const q of F.ev)q(dt,t)}};
+export const fresh=F=>{F.ev=[...(F.st||[])];F.tick=(dt,t)=>{for(const q of F.ev)q(dt,t)}};
+// something of the place itself (a flame, a drip): it outlives the shots of its stage
+export const always=(F,f)=>{(F.st??=[]).push(f);every(F,f);F.off.push(()=>{F.st=F.st.filter(q=>q!==f)})};
 export const mesh=(g,c,o={})=>{const m=new THREE.Mesh(g,c.isMaterial?c:new THREE.MeshStandardMaterial({color:c,roughness:.7,...o}));m.castShadow=m.receiveShadow=true;m.userData.own=true;return m};
 // title card at the end of a film
 export function title(F,t){const d=document.createElement('div');d.textContent=t;d.style.cssText='position:fixed;inset:0;display:grid;place-items:center;z-index:42;color:#dfe6e3;font:600 clamp(44px,9vh,110px)/1 Hakk,"Barlow Condensed",sans-serif;opacity:0;transition:opacity 2.2s;pointer-events:none;text-shadow:0 2px 30px rgba(0,0,0,.55)';document.body.append(d);requestAnimationFrame(()=>requestAnimationFrame(()=>d.style.opacity=1));F.last=()=>d.remove();return d}

@@ -1,6 +1,6 @@
 // Side quests: small stories about people of the city. Several of them come back in later missions, in the news and in the street.
 export default [
-{ id: "s01", act: 0, title: "Wednesday Wash", start: "launderette", from: "nils", time: "day", weather: "snow", needs: { flag: "done_m02" },
+{ id: "s01", act: 0, title: "Wednesday Wash", start: "launderette", from: "nils", time: "day", weather: "snow", needs: { flag: "done_m03" }, line: "Agnes has three bundles of clean sheets and nobody to take them round.",
   brief: [["Nils", "Agnes at the launderette is seventy-four and her delivery boy's been lifted. She's got a cart of clean sheets and nobody to push it."], ["Nils", "I said I knew a man who counts things. Don't make me regret it."]],
   rules: {},
   steps: [
@@ -21,7 +21,7 @@ export default [
   outro: [["Elias", "Your sheets have holes in them, Mrs. Moe. Burn holes."], ["Agnes", "Moths."], ["Elias", "Moths."], ["Agnes", "We get a lot of moths. Come on Wednesday. Be late, if you like."]],
   reward: { cash: 240, rep: 6, unlock: ["safehouse:launderette"], text: "There is a cot behind the dryers. It is warm. Agnes charges for it." } },
 
-{ id: "s02", act: 0, title: "Bread Queue", start: "bakery", from: "tomas", time: 6.8, weather: "snow", needs: { flag: "done_m03" },
+{ id: "s02", act: 0, title: "Bread Queue", start: "bakery", from: "tomas", time: 6.8, weather: "snow", needs: { flag: "done_m04" }, line: "The bakery is shut as a punishment. Tomas wants the bread to reach the queue after all.",
   brief: [["Tomas", "They've shut the bakery on Klockgatan. Somebody in the queue wouldn't show his hands, so nobody in the queue gets bread. That's the rule now."], ["Tomas", "The bread's still baked, mind you. It goes to the depot canteen in a van. Two men and a van."]],
   rules: {},
   steps: [
@@ -35,21 +35,21 @@ export default [
   outro: [["Johan", "He came back, the old boy. He took one loaf and he paid for it. I couldn't stop him.", { flag: "bread", is: "queue" }], ["Tomas", "I heard about the bread. I'm not saying anything. We needed the papers.", { flag: "bread", is: "sold" }], ["Tomas", "I'm just saying I heard.", { flag: "bread", is: "sold" }]],
   reward: { cash: 300, rep: 8, unlock: ["item:cash:1"], text: "Nobody on Klockgatan has seen anything." } },
 
-{ id: "s03", act: 0, title: "Bycatch", start: "fishmarket", from: "nils", time: "dawn", weather: "fog", needs: { flag: "done_m02" },
+{ id: "s03", act: 0, title: "Bycatch", start: "fishmarket", from: "nils", time: "dawn", weather: "fog", needs: { flag: "done_m05" }, line: "Gunnar has something in his net that he will not name on the telephone.", giver: "Gunnar",
   brief: [["Nils", "Gunnar's got something in his net and he won't say what on the telephone. He asked for you. He doesn't ask for people."]],
   rules: {},
   steps: [
     { t: "talk", at: "pier", npc: "Gunnar", char: "civ_m5", obj: "Meet Gunnar on the pier", lines: [["Gunnar", "He's under the sail. I've covered his face. I didn't know if you people do that."], ["Elias", "We do."], ["Gunnar", "Third one since Christmas. They come off the prison road, at the bend. The current brings them to me."], ["Gunnar", "The first two I rang the police. They came and thanked me, and they weighed him. In front of me. Like cod."]] },
     { t: "work", order: true, items: [{ do: "lift", at: { poi: "pier", dx: 3, dz: 2 }, what: "sail", label: "Lift the sail" }, { do: "search", at: { poi: "pier", dx: 3, dz: 2 }, what: "body", label: "Look for his number", say: [["Elias", "Two thousand and ninety-three. Three digits off somebody I trained with."], ["Elias", "His pockets are sewn shut. He did that himself. So that nobody could put anything in them."]], look: "bheem_m" }, { do: "wrap", at: { poi: "pier", dx: 3, dz: 2 }, what: "sail", label: "Wrap him in the sail" }], obj: "Find out who he was" },
-    { t: "steal", vehicle: "boat", at: "pier", obj: "Get into the boat. Gunnar has him aboard" },
+    { t: "steal", vehicle: "boat", at: "pier", aboard: { npc: "Gunnar", char: "civ_m5" }, cargo: true, obj: "Get into the boat. Gunnar has him aboard" },
     { t: "goto", at: { poi: "ferry", dx: 10, dz: 60 }, r: 30, vehicle: "boat", obj: "Take him out past the ferry, where the current goes the other way" },
-    { t: "work", items: [{ do: "lift", at: "here", what: "ground", label: "Lower him over the side", say: [["Gunnar", "Is there something you say?"], ["Elias", "The number. And then 'you can stand down now.'"], ["Gunnar", "Go on, then."], ["Elias", "Two thousand and ninety-three. You can stand down now."]] }], obj: "Give him to the water" },
+    { t: "still", say: [["Gunnar", "Is there something you say?"], ["Elias", "The number. And then 'you can stand down now.'"], ["Gunnar", "Go on, then."], ["Elias", "Two thousand and ninety-three. You can stand down now."]], obj: "Stop the engine and give him to the water" },
     { t: "goto", at: "pier", r: 40, vehicle: "boat", obj: "Take Gunnar home" }
   ],
   outro: [["Gunnar", "I'll do it the same way with the next one. If I've got it right."], ["Elias", "You've got it right."], ["Gunnar", "I hope I don't get good at it."]],
   reward: { cash: 200, rep: 8, unlock: ["perk:heel2"], text: "Gunnar gave you his spare boots, two sizes up. You can get out of them fast." } },
 
-{ id: "s04", act: 0, title: "Off Duty", start: "bar", from: "sergei", time: "night", weather: "clear", needs: { flag: "done_m08" },
+{ id: "s04", act: 0, title: "Off Duty", start: "bar", from: "sergei", time: "night", weather: "clear", needs: { flag: "done_m08" }, line: "A constable drinks alone in the wrong bar and talks too much. Sit down with him.",
   brief: [["Sergei", "There is a constable who has been drinking in the wrong bar for three evenings. He talks, and nobody sits near him."], ["Sergei", "He is our size. One could do worse than to be kind to him."]],
   rules: { noKill: true },
   steps: [
@@ -63,7 +63,7 @@ export default [
   outro: [["Rolf", "I've got a spare. They gave us two. As if you'd need to change."], ["Sergei", "A constable's tunic, and it is even pressed. You have a gift, Mr. Vall."]],
   reward: { cash: 200, rep: 8, unlock: ["disguise:police"], text: "A police uniform. It still has a tram ticket in the pocket." } },
 
-{ id: "s05", act: 0, title: "Sanctuary", start: "church", from: "pavel", time: "night", weather: "blizzard", needs: { flag: "done_m12" },
+{ id: "s05", act: 0, title: "Sanctuary", start: "church", from: "pavel", time: "night", weather: "blizzard", needs: { flag: "done_m12" }, line: "A boy with a rifle is asleep under the church organ, and somebody is coming for him.",
   brief: [["Pavel", "I sweep a church, as you know. This evening there was somebody asleep under the organ."], ["Pavel", "He is nineteen and he has a rifle. I've put the kettle on and I'm standing between him and the door."]],
   rules: {},
   steps: [
@@ -77,7 +77,7 @@ export default [
   outro: [["Emil", "What do I tell her?"], ["Elias", "Tell her you were in the signals."], ["Emil", "You didn't ask me if I'd told them about you. In the church. Your hand was smoking on the rail."], ["Elias", "Did you?"], ["Emil", "I shut the door."]],
   reward: { cash: 200, rep: 10, unlock: ["ally:emil"], text: "Emil will warn you when his old section is about." } },
 
-{ id: "s06", act: 0, title: "Five Faces", start: "theatre", from: "lena", time: "dusk", weather: "snow", needs: { flag: "done_m18" },
+{ id: "s06", act: 0, title: "Five Faces", start: "theatre", from: "lena", time: "dusk", weather: "snow", needs: { flag: "done_m18" }, line: "Lena has five faces ready, and five people wait for them behind a checkpoint.",
   brief: [["Lena", "I've got five faces drying and five people waiting for them, and there's a checkpoint between the two."], ["Lena", "They'll search a van. They won't mind a theatre van. Nobody's ever been afraid of a wig."]],
   rules: {},
   steps: [
@@ -93,7 +93,7 @@ export default [
   outro: [["Lena", "He put one ON? ...Which one?"], ["Elias", "The schoolteacher."], ["Lena", "Then she'll have to be careful whom she smiles at on the north bridge. He may think he knows her."]],
   reward: { cash: 400, rep: 8, unlock: ["disguise:civilian"], text: "Lena has made you an ordinary coat for an ordinary man." } },
 
-{ id: "s07", act: 0, title: "Ice Road", start: "scrapyard", from: "tomas", time: "night", weather: "clear", needs: { flag: "done_m03" },
+{ id: "s07", act: 0, title: "Ice Road", start: "scrapyard", from: "tomas", time: "night", weather: "clear", needs: { flag: "done_m06" }, line: "Beat Kaja in the Saturday race round the scrapyard. The prize is fuel cards.",
   brief: [["Tomas", "There's a race, Saturdays, round the scrapyard. The prize is fuel cards. I need fuel cards."], ["Tomas", "The one to beat is called Kaja. She's twenty-two and she drives like she's got a train to catch."]],
   rules: {},
   steps: [
@@ -105,7 +105,7 @@ export default [
   outro: [["Tomas", "You won ten fuel cards and you haven't got any fuel cards.", { flag: "kaja", is: "gave" }], ["Elias", "No.", { flag: "kaja", is: "gave" }], ["Tomas", "There's a car outside with your name on it. Well. Somebody's name. She said you'd brake better in hers.", { flag: "kaja", is: "gave" }], ["Tomas", "Ten cards. That's the van till March. She sold her car this morning, that girl. I bought it. I didn't know what else to do.", { flag: "kaja", is: "kept" }]],
   reward: { cash: 500, rep: 6, unlock: ["vehicle:sedan2"], text: "Kaja's car is in the garage." } },
 
-{ id: "s08", act: 0, title: "Retired Dog", start: "park", from: "nils", time: "day", weather: "fog", needs: { flag: "done_m15" },
+{ id: "s08", act: 0, title: "Retired Dog", start: "park", from: "nils", time: "day", weather: "fog", needs: { flag: "done_m15" }, line: "An old dog handler walks a lead without a dog. He knows where the dog is.",
   brief: [["Nils", "There's an old boy walks round the park every day with a dog lead and no dog. Used to be a handler for J.A.Y. He asked my sister if she knew anybody who can open doors."]],
   rules: {},
   steps: [
@@ -119,7 +119,7 @@ export default [
   outro: [["Einar", "You put your heel down too hard. She used to hear people by it. Roll it. Like that. Like that, now nobody'd know you were there."]],
   reward: { cash: 150, rep: 8, unlock: ["perk:quiet"], text: "Einar taught you to walk so that a dog would not lift its head." } },
 
-{ id: "s09", act: 0, title: "Room Six", start: "hotel", from: "sergei", time: 20.2, weather: "snow", needs: { flag: "done_m11" },
+{ id: "s09", act: 0, title: "Room Six", start: "hotel", from: "sergei", time: 20.2, weather: "snow", needs: { flag: "done_m11" }, line: "The guest in room six sells names, five hundred crowns each. Get the list.",
   brief: [["Sergei", "Colonel Holt's aide has given up room six. The gentleman who has it now is in cloth. He has no samples. He has a list, and he sells it by the name. Five hundred crowns each."], ["Sergei", "Fourteen names. He dines from eight until half past nine. I shall see to it that he orders the duck."]],
   rules: { noAlarm: true },
   steps: [
@@ -133,7 +133,7 @@ export default [
   outro: [["Sergei", "He has left for the south, without his hat. Fourteen families will never know they were for sale.", { flag: "broker", is: "ash" }], ["Sergei", "Major Lind was asked to take off his gloves at breakfast. In front of the whole dining room. I dropped a tray.", { flag: "broker", is: "names" }], ["Sergei", "Room six is free, then. I shall forget to let it."]],
   reward: { cash: 700, rep: 10, unlock: ["safehouse:hotel"], text: "Room six at the Hotel Varn is yours. The bill goes to a Mr. Krag, who has left." } },
 
-{ id: "s10", act: 0, title: "Back Pay", start: "bank", from: "tomas", time: "night", weather: "snow", needs: { flag: "done_m10" },
+{ id: "s10", act: 0, title: "Back Pay", start: "bank", from: "tomas", time: "night", weather: "snow", needs: { flag: "done_m10" }, line: "Astrid is quiet with doors. She wants the foundry's stolen wages back out of the bank.",
   brief: [["Tomas", "J.A.Y. docks four crowns a week from everyone at the foundry. 'Security contribution.' It goes into the bank and sits there."], ["Tomas", "There's a woman called Astrid who's very quiet with doors. She wants somebody who's quiet with steel."]],
   rules: {},
   steps: [
@@ -149,7 +149,7 @@ export default [
   outro: [["Tomas", "Every man on the night shift had an envelope in his locker. Four of them handed it in. Astrid's taken those four off her Christmas list.", { flag: "payday", is: "paid" }], ["Tomas", "Half of them got an envelope and half of them didn't. They're not talking to each other now. J.A.Y. couldn't have done it better.", { flag: "payday", is: "kept" }]],
   reward: { cash: 900, rep: 10, unlock: ["ally:astrid"], text: "Astrid will look at any lock you like. She keeps receipts." } },
 
-{ id: "s11", act: 0, title: "Undelivered", start: "metro_c", from: "kirill", time: "day", weather: "snow", needs: { flag: "done_m11" },
+{ id: "s11", act: 0, title: "Undelivered", start: "metro_c", from: "kirill", time: "day", weather: "snow", needs: { flag: "done_m13" }, line: "The post for certain streets lies in sacks at the metro. Three letters should arrive.",
   brief: [["Kirill", "The post office has stopped delivering to certain streets. They keep it in sacks at the metro. I walk past it every day and it's driving me mad."], ["Kirill", "There are three with proper stamps on. Somebody paid for those."]],
   rules: {},
   steps: [
@@ -167,7 +167,7 @@ export default [
   outro: [["Kirill", "One for a cat, one for a drawer, and one with a biscuit. I've known worse Mondays."], ["Kirill", "There's a whole sack left. Someone in a postal coat could walk anywhere with it."]],
   reward: { cash: 200, rep: 9, unlock: ["disguise:postal"], text: "A postman's coat. People look at the bag and never at the man." } },
 
-{ id: "s12", act: 0, title: "Tallow Street", start: "clinic", from: "matvei", time: "night", weather: "snow", needs: { flag: "done_m14" },
+{ id: "s12", act: 0, title: "Tallow Street", start: "clinic", from: "matvei", time: "night", weather: "snow", needs: { flag: "done_m14" }, line: "Eleven people drank from the wrong tap. J.A.Y. keeps the salve for its own staff.",
   brief: [["Matvei", "I have eleven people in a cellar on Tallow Street who drank from the wrong tap. Their hands are peeling."], ["Matvei", "There is a salve. J.A.Y. issues it to its own trial staff, naturally. I'd like some. I would like all of it."]],
   rules: {},
   steps: [
@@ -185,7 +185,7 @@ export default [
   outro: [["Elias", "He wanted to know if it hurts. When it's you that burns things."], ["Matvei", "What did you say?"], ["Elias", "I said only when I'm not looking where I put my hands."]],
   reward: { cash: 300, rep: 10, unlock: ["perk:solvent2"], text: "Matvei mixed you a better solvent out of what was left." } },
 
-{ id: "s13", act: 0, title: "Private Collection", start: "court", from: "josef", time: "dusk", weather: "snow", needs: { flag: "done_m27" },
+{ id: "s13", act: 0, title: "Private Collection", start: "court", from: "josef", time: "dusk", weather: "snow", needs: { flag: "done_m27" }, line: "A judge keeps our numbers on velvet, in order. Josef wants them back.",
   brief: [["Josef", "A judge of the custody court invites friends on Fridays to see his cabinet. He showed it to me once, when I was a guest of the state."], ["Josef", "It is numbers. Our numbers, on their chains. He has them on velvet, in order. I counted thirty-one."]],
   rules: {},
   steps: [
@@ -201,7 +201,7 @@ export default [
   outro: [["Josef", "Eighteen hundred and six. That was Danil. He snored. Twenty-two-forty, I don't know. Does anybody know twenty-two-forty?"], ["Josef", "We'll hang them where the aircraft came down. It was a long way to come, and there's a wall there that's still standing."]],
   reward: { cash: 600, rep: 12, unlock: ["safehouse:crash_site"], text: "Thirty-one numbers hang in the wreck in the woods. Somebody has started to write the names beside them." } },
 
-{ id: "s14", act: 0, title: "Cold Case", start: "police_hq", from: "ilya", time: 12.6, weather: "fog", needs: { flag: "done_m24" },
+{ id: "s14", act: 0, title: "Cold Case", start: "police_hq", from: "ilya", time: 12.6, weather: "fog", needs: { flag: "done_m24" }, line: "A police file is never found. Ilya knows which drawer it is in.",
   brief: [["Ilya", "There's a constable who's asked my court for the same file eleven times. A boy who fell off a school roof in October. Eleven times it's come back 'not found'. I'm the one who has to stamp it."], ["Ilya", "I know where it is. It's at the police station, in a drawer. I just can't be the person who says so."]],
   rules: {},
   steps: [
@@ -216,21 +216,21 @@ export default [
   outro: [["Frida", "I've got him downstairs. He's asked for his gloves. I said, which ones?"], ["Frida", "It won't come to anything. But it's typed. In four copies, and one of them's with the boy's mother."]],
   reward: { cash: 500, rep: 12, unlock: ["ally:frida"], text: "Constable Ek will lose a report for you now and then." } },
 
-{ id: "s15", act: 0, title: "Ten Rounds", start: "gym", from: "tomas", time: "night", weather: "clear", needs: { flag: "done_m05" },
+{ id: "s15", act: 0, title: "Ten Rounds", start: "gym", from: "tomas", time: "night", weather: "clear", needs: { flag: "done_m07" }, line: "Magnus boxes with his hands wrapped and answers nobody. Find out if he is still one of us.",
   brief: [["Tomas", "There's one of ours who doesn't answer. Magnus. He boxes, with his hands wrapped to the elbow, and he's never lost. Anton wants to know if he's still with us."], ["Tomas", "He won't talk to anybody who hasn't been hit."]],
   rules: { noToxin: true, unarmed: true, noKill: true },
   steps: [
     { t: "enter", interior: "in_gym", at: "gym", obj: "Go into the gym" },
-    { t: "talk", at: "in_gym:lockers", npc: "Magnus Dahl", char: "worker", obj: "Talk to the champion", lines: [["Magnus", "I know who sent you. You've got the shoes."], ["Magnus", "You want to talk, there's two before me on the card. Get past them."], ["Elias", "With gloves on."], ["Magnus", "With gloves on. That's the whole trick of it. Keeping them on."]] },
-    { t: "clear", at: "in_gym:ring", squad: [["worker", 1]], fists: true, rules: { unarmed: true, noToxin: true, noKill: true }, obj: "First bout: a docker with a good left" },
-    { t: "clear", at: "in_gym:ring", squad: [["worker", 1]], fists: true, rules: { unarmed: true, noToxin: true, noKill: true }, obj: "Second bout: the J.A.Y. garrison champion", say: [["Magnus", "He drops his right when he's pleased with himself. He's nearly always pleased with himself."]] },
+    { t: "talk", at: "in_gym:lockers", npc: "Magnus Dahl", char: "worker", obj: "Talk to the champion", lines: [["Magnus", "I know who sent you. You've got the shoes."], ["Magnus", "You want to talk, there's two before me on the card. Get past them."], ["Elias", "With gloves on."], ["Magnus", "With gloves on. That's the whole trick of it. Keeping them on."], ["Magnus", "Not in the ring. The ring's for members. You go on the floor, by the bags."]] },
+    { t: "clear", at: "in_gym:ring", squad: [["worker", 1]], fists: true, rules: { unarmed: true, noToxin: true, noKill: true }, obj: "First bout, on the floor by the bags: a docker with a good left" },
+    { t: "clear", at: "in_gym:ring", squad: [["worker", 1]], fists: true, rules: { unarmed: true, noToxin: true, noKill: true }, obj: "Second bout, same place: the J.A.Y. garrison champion", say: [["Magnus", "He drops his right when he's pleased with himself. He's nearly always pleased with himself."]] },
     { t: "talk", at: "in_gym:lockers", npc: "Magnus Dahl", char: "worker", obj: "Magnus is taking his wraps off", lines: [["Magnus", "I lose on Friday. To that one. I've got it all worked out, I go down in the seventh."], ["Elias", "You've never lost."], ["Magnus", "Forty-one and nothing. Somebody in an office has started to wonder about that. A man with forty-one and one is just a boxer."], ["Magnus", "I've got a wife. She knows. She does the wraps for me, every morning, with oven gloves on. We laugh about it."], ["Magnus", "So tell Anton I'm not coming back. Tell him I'm sorry about the radio. I put it in the canal."]] },
     { t: "exit", at: "gym", obj: "Leave him to it" }
   ],
   outro: [["Anton", "What did he say?"], ["Elias", "He's lapsed. He's got oven gloves."], ["Anton", "...I will write 'no contact'."]],
   reward: { cash: 500, rep: 8, unlock: ["perk:tough"], text: "Magnus showed you how to be hit." } },
 
-{ id: "s16", act: 0, title: "Night Fares", start: "tram_stop", from: "kirill", time: 22.2, weather: "snow", needs: { flag: "done_m11" },
+{ id: "s16", act: 0, title: "Night Fares", start: "tram_stop", from: "kirill", time: 22.2, weather: "snow", needs: { flag: "done_m16" }, line: "One cab for the whole of Old Town, and its driver has flu. Drive it for an hour.",
   brief: [["Kirill", "The trams stop at ten now, and there's one cab for the whole of Old Town. Its driver's got flu. He's got real flu, I checked."], ["Kirill", "Take it out for an hour. People tell a cab driver everything. They think you're part of the car."]],
   rules: {},
   steps: [
@@ -245,7 +245,7 @@ export default [
   outro: [["Kirill", "He's paid in full, that driver, for a night he was in bed. And there's a hand burnt into his back seat.", { flag: "cab", is: "help" }], ["Kirill", "Tell him it was a cigar.", { flag: "cab", is: "help" }], ["Kirill", "You're quiet. Bad tips?", { flag: "cab", is: "drive" }], ["Elias", "They paid. She left it on the seat. Exact money.", { flag: "cab", is: "drive" }]],
   reward: { cash: 380, rep: 8, unlock: ["vehicle:sedan"], text: "The cab is yours when you want it." } },
 
-{ id: "s17", act: 0, title: "Someone Else's Face", start: "market", from: "ida", time: "day", weather: "clear", needs: { flag: "done_m31" },
+{ id: "s17", act: 0, title: "Someone Else's Face", start: "market", from: "ida", time: "day", weather: "clear", needs: { flag: "done_m31" }, line: "Somebody is going round the market with your face, and he hits people.",
   brief: [["Ida", "I've got a photograph of J.A.Y. beating you up outside the market. This morning."], ["Elias", "I was at home this morning."], ["Ida", "I know. So who is he?"]],
   rules: {},
   steps: [
@@ -259,7 +259,7 @@ export default [
   outro: [["Ida", "I burned the picture. The one of him. It was good, too.", { flag: "double", is: "boat" }], ["Ida", "I've got another picture of you being beaten up. This one was in Foundry. You were in Harbour. I'm not going to print it. I just thought you should see it.", { flag: "double", is: "hire" }]],
   reward: { cash: 300, rep: 8, unlock: ["item:papers:1"], text: "A set of honest papers in the name of Oskar Vik, seller of buttons." } },
 
-{ id: "s18", act: 0, title: "Winter Garden", start: "rooftop3", from: "matvei", time: "day", weather: "clear", needs: { flag: "done_m17" },
+{ id: "s18", act: 0, title: "Winter Garden", start: "rooftop3", from: "matvei", time: "day", weather: "clear", needs: { flag: "done_m17" }, line: "Vegetables are dying on a roof, and it is our fault. Go up and put it right.",
   brief: [["Matvei", "A patient of mine grows vegetables on a roof, in February. I told her it was impossible, and she sent me a radish."], ["Matvei", "Now they're dying, and I know what is in her water. It's us. Two of ours slept up there in January and washed in the tank. She has a bad hip. Go up and carry things."]],
   rules: {},
   steps: [
@@ -272,7 +272,7 @@ export default [
   outro: [["Matvei", "Well? Did she give you a radish?"], ["Elias", "A tomato."], ["Matvei", "...I have been treating that woman for two years."], ["Elias", "I didn't tell her it was us in the tank."], ["Matvei", "She knows. Why do you think she had you carry it?"]],
   reward: { cash: 120, rep: 9, unlock: ["safehouse:rooftop3"], text: "Hedda leaves the hatch open for you. You are expected to weed." } },
 
-{ id: "s19", act: 0, title: "Station Six", start: "rooftop1", from: "ida", time: "night", weather: "clear", needs: { flag: "done_m34" },
+{ id: "s19", act: 0, title: "Station Six", start: "rooftop1", from: "ida", time: "night", weather: "clear", needs: { flag: "done_m34" }, line: "Station Six is a man in a cupboard, and somebody keeps cutting his aerials.",
   brief: [["Ida", "You know the station that comes on after Novak? The one that reads out what she left out? It's called Six. There's no staff. It's a man in a cupboard with a bad chest."], ["Ida", "His aerials keep getting cut down. He's asked if I know anybody who likes roofs."]],
   rules: {},
   steps: [
@@ -285,7 +285,7 @@ export default [
   outro: [["Ida", "He read them all. It took six minutes, not four. He had to stop and cough."], ["Ida", "People had their windows open. In this cold. You could hear it all the way down the street."]],
   reward: { cash: 260, rep: 10, unlock: ["safehouse:rooftop1"], text: "Station Six is on the air. You can hear it on any radio." } },
 
-{ id: "s20", act: 0, title: "Practice Street", start: "barracks", from: "anton", time: "night", weather: "blizzard", needs: { flag: "done_m22" },
+{ id: "s20", act: 0, title: "Practice Street", start: "barracks", from: "anton", time: "night", weather: "blizzard", needs: { flag: "done_m22" }, line: "J.A.Y. recruits practise on a street indoors. This week there are real people in the beds.",
   brief: [["Anton", "J.A.Y. has built a street indoors, at the barracks, so that recruits can learn to clear a house. There are beds in it. There is a table laid for supper."], ["Anton", "For the last week they have been putting people in it. Real ones. It makes the lads take it seriously."]],
   rules: {},
   steps: [
@@ -303,7 +303,7 @@ export default [
   outro: [["Prisoner", "There was soup in the pot. Did you see? Painted. My wife went to stir it. Every time, she went to stir it."], ["Oleg", "I ate the bread on the table. It was plaster. I don't know why I did that."], ["Anton", "Oleg is dead. He went into the hall first. He said he was good at the hall.", { flag: "lost_oleg", is: "s20" }], ["Anton", "Stepan is dead, and I had not even sent him there. He heard it from me.", { flag: "lost_stepan", is: "s20" }], ["Anton", "They have closed the exercise hall. 'For repairs to the set.' I give it three weeks."]],
   reward: { cash: 700, rep: 12, unlock: ["safehouse:barracks"], text: "Nobody goes near the practice street now. There is a bed in it." } },
 
-{ id: "s21", act: 0, title: "Next of Kin", start: "monument", from: "nils", time: "day", weather: "snow", needs: { flag: "done_m30" },
+{ id: "s21", act: 0, title: "Next of Kin", start: "monument", from: "nils", time: "day", weather: "snow", needs: { flag: "done_m30" }, line: "Mrs. Aune asks everybody at the monument the same question. You know the answer.",
   brief: [["Nils", "Mrs. Aune stands at the monument every day from ten till one. Her husband was on the bridge at Kessel. She asks everybody the same question."], ["Nils", "I can't look at her any more. I thought perhaps you could."]],
   rules: {},
   steps: [
@@ -314,19 +314,19 @@ export default [
   outro: [["Misha", "Somebody was singing. Under the second span. I thought I'd made that up. Tell her yes.", { flag: "aune", is: "truth" }], ["Nils", "She's gone home. First time before one o'clock. She left this for you. She said she'd seen what he looks like.", { flag: "aune", is: "truth" }], ["Nils", "She left you this. She says a man shouldn't walk about unarmed in weather like this.", { flag: "aune", is: "leave" }]],
   reward: { cash: 0, rep: 12, unlock: ["weapon:revolver"], text: "A fitter's service revolver, cleaned every Sunday." } },
 
-{ id: "s22", act: 0, title: "Toll", start: "bridge_s", from: "nils", time: "dusk", weather: "fog", needs: { flag: "done_m10" },
+{ id: "s22", act: 0, title: "Toll", start: "bridge_s", from: "nils", time: "dusk", weather: "fog", needs: { flag: "done_m09" }, line: "Three J.A.Y. soldiers on the south bridge take money that nobody told them to take.",
   brief: [["Nils", "There are three J.A.Y. on the south bridge who charge to cross it. Five crowns a cart. It's not official. The official one's further on."], ["Nils", "They took the wheel off a fishwife's cart because she was short."]],
   rules: {},
   steps: [
-    { t: "photo", at: "bridge_s", far: 34, rules: { noAlarm: true }, label: "Photograph them taking the money", subjects: [{ at: "bridge_s", label: "Police taking money at the bridge" }], obj: "Three policemen are taking money from people on the south bridge. Get a photograph of it from a distance", say: [["Officer", "Five crowns."], ["Woman in the line", "It was four yesterday."], ["Officer", "It's gone up. It's the war."]] },
-    { t: "clear", at: "bridge_s", squad: [["police", 3]], obj: "Close the business" },
+    { t: "goto", at: "spot.toll_table", r: 24, obj: "Three policemen are charging people five crowns to cross the south bridge. Go there, and do not let them see your hands" },
+    { t: "clear", at: "spot.toll_table", squad: [["police", 3]], obj: "Send them away from the bridge, whichever way you like", say: [["Officer", "Five crowns."], ["Woman in the line", "It was four yesterday."], ["Officer", "It's gone up. It's the war."]] },
     { t: "collect", items: [{ at: "spot.toll_table", label: "A biscuit tin, full of coins", what: "box" }, { at: "spot.toll_cart", label: "One cart wheel", what: "wheel" }], obj: "Take the tin, and the wheel" },
     { t: "talk", at: "fishmarket", npc: "Fishwife", char: "civ_f3", obj: "Give the wheel back", lines: [["Fishwife", "That's my wheel. Where'd you... No. Don't tell me."], ["Elias", "There's a tin as well. I don't know whose any of it is."], ["Fishwife", "I do. That's Lise's, she only ever has twos. That's the coal man's. That's mine, it's got fish on it."], ["Fishwife", "Leave it with me. It'll be home by tonight."]] }
   ],
   outro: [["Nils", "Twenty-six people got their money back out of a biscuit tin. She even kept the biscuits separate."], ["Nils", "There's a keeper's hut under that bridge, by the way. It seems to be free."]],
   reward: { cash: 200, rep: 10, unlock: ["safehouse:bridge_s"], text: "The bridge keeper's hut has a stove and two ways out." } },
 
-{ id: "s23", act: 0, title: "The 03:00", start: "metro_n", from: "anton", time: 2.75, weather: "snow", needs: { flag: "done_m35" },
+{ id: "s23", act: 0, title: "The 03:00", start: "metro_n", from: "anton", time: 2.75, weather: "snow", needs: { flag: "done_m35" }, line: "A train runs at three in the morning, where there is no train. Go and look.",
   brief: [["Anton", "When I lived under Northgate I used to hear a train at three in the morning. There is no train at three in the morning."], ["Anton", "I never went to look. I was very frightened of it, if you want to know. Would you go and look?"]],
   rules: {},
   steps: [
@@ -340,7 +340,7 @@ export default [
   outro: [["Anton", "Soup."], ["Elias", "Every night. For two years. Outside your door."], ["Anton", "I heard someone put something down. I sat there and I held the pistol. ...What kind of soup?"]],
   reward: { cash: 500, rep: 11, unlock: ["safehouse:metro_n"], text: "The signal room is warm again. There is a bowl outside the door." } },
 
-{ id: "s24", act: 0, title: "The Mittens", start: "refuge", from: "matvei", time: "dawn", weather: "clear", needs: { flag: "done_m42" },
+{ id: "s24", act: 0, title: "The Mittens", start: "refuge", from: "matvei", time: "dawn", weather: "clear", needs: { flag: "done_m42" }, line: "The oldest of us would like to see some water before he dies.",
   brief: [["Matvei", "I have a patient at the refuge who is a hundred and nine. His number is three. He came off the ice at Orsk with the first of them, holding his father's belt."], ["Matvei", "He has perhaps a day. He'd like to see some water, and I'm not allowed to drive."]],
   rules: {},
   steps: [
@@ -354,7 +354,7 @@ export default [
   outro: [["Matvei", "Did he get his water?"], ["Elias", "He got the whole sea. He said it moved."], ["Matvei", "Then I've had worse nights. Come in. I'll make tea, and you'll tell me about the camel."]],
   reward: { cash: 0, rep: 14, unlock: ["perk:palm3"], text: "Before he slept Arvid showed you how the first ones used their hands. You rest the wrist. That's all it is." } },
 
-{ id: "s25", act: 0, title: "Closing Down", start: "gunsmith", from: "tomas", time: "night", weather: "snow", needs: { flag: "done_m28" },
+{ id: "s25", act: 0, title: "Closing Down", start: "gunsmith", from: "tomas", time: "night", weather: "snow", needs: { flag: "done_m28" }, line: "Holger is closing the gun shop, and the police want his customer book.",
   brief: [["Tomas", "Holger at the gun shop's packing it in. Forty years. J.A.Y. want his customer book and he's told them it's in the post."], ["Tomas", "Half the names in that book are farmers with a shotgun and a fox. The other half are us."]],
   rules: {},
   steps: [
@@ -365,7 +365,8 @@ export default [
     { t: "plan", at: "gunsmith", flag: "plan_shop", quiet: "blind", crew: [{ who: "Oleg 2214", role: "breach" }, { who: "Timur 3380", role: "medic" }], text: "A shop window, a shutter that sticks, and a back door on the yard.", obj: "Tomas has sent two men with a van for the stock. Decide how to keep the shop", lines: [["Timur", "We came for the crates. Nobody mentioned an old man with a book."], ["Oleg", "How long does he want?"], ["Holger", "I'm at nineteen eighty-four. I'm a slow reader."]], options: [{ id: "blind", label: "Shutter down, lamp out. They will knock first", say: [["Oleg", "It sticks. ...It doesn't stick now."]] }, { id: "street", label: "Meet them in the street, away from the glass", say: [["Timur", "In the street. Of course. In the street."]] }] },
     { t: "hold", at: "gunsmith", r: 14, time: 90, waves: [[["police", 3]], [["trooper", 3]], [["trooper", 3], ["officer", 1]]], obj: "They have come for the book. Give him time to read", say: [["Holger", "Nineteen eighty-four. A twelve-bore to a Mr. Lie. He shot his own foot. He came in to complain."]] },
     { t: "enter", interior: "in_gunsmith", at: "gunsmith", obj: "He has finished reading. Go back in" },
-    { t: "use", at: "in_gunsmith:stove", label: "Burn the book", time: 4, prop: "room", obj: "He has finished. Burn it for him", do: "burnpapers" },
+    { t: "footage", at: "gunsmith", obj: "The camera over the counter has every customer since New Year. Take the disk, so that it can go in the stove as well", say: [["Holger", "There's that, too. The insurance made me put it in. It's got everybody's face since New Year, and not one of them bought a picture frame."]] },
+    { t: "use", at: "in_gunsmith:stove", label: "Burn the book", time: 4, prop: "room", obj: "Put the book and the disk into the stove", do: "burnpapers" },
     { t: "exit", at: "gunsmith", obj: "Leave him to it" },
     { t: "extract", to: { poi: "gunsmith", dx: 34, dz: 20 }, obj: "Get your two back to the van" },
     { t: "escape", obj: "Get away from the shop" }

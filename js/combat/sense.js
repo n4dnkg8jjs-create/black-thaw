@@ -21,7 +21,7 @@ function points(){const g=new THREE.BufferGeometry();g.setAttribute('position',n
   pts=new THREE.Points(g,m);pts.frustumCulled=false;pts.renderOrder=9;pts.visible=false;G.scene.add(pts)}
 const kin=n=>!!(n.bheem||n.o?.bheem||n.def?.bheem||n.ch?.bheem||/bheem|council/.test(n.kind||''));
 // how fast this heart goes and how well
-const rate=n=>n.wnd||n.out?n.out?.9:.75+.35*Math.sin(G.rt*1.7+(n.sid||0)):n.rx||n.state==='flee'||n.shock>0?2.6:n.state==='combat'||n.fight?2.1:n.jay?1.25:1.1+((n.ch.seed||0)%1)*.3;
+const rate=n=>n.hb?n.hb:n.wnd||n.out?n.out?.9:.75+.35*Math.sin(G.rt*1.7+(n.sid||0)):n.rx||n.state==='flee'||n.shock>0?2.6:n.state==='combat'||n.fight?2.1:n.jay?1.25:1.1+((n.ch.seed||0)%1)*.3;
 const toggle=()=>{const P=G.player;if(S.on){end();return}if(P.dead||P.vehicle?.d.heli||G.cine||P.swim)return;if(S.charge<(run>0?0:.35)){P.why?.('Your heart needs rest');G.audio.play('ui_deny',{vol:.4});return}S.on=true;run=0;ph=.02;G.audio.play('heartbeat',{vol:1,rate:.75});G.bus.emit('sense',true)};
 function end(){if(!S.on)return;S.on=false;const used=clamp(run/LEN(),0,1);S.shake=Math.max(S.shake,(.25+.75*used)*(has('heart3')?.45:1));S.shakeT=S.shake;G.audio.play('gasp',{vol:.5});G.bus.emit('sense',false)}
 // a blink: a very short pause for a counter blow
@@ -38,6 +38,6 @@ export function updateSense(rd){const P=G.player,I=G.input;if(!P)return;if(G.cin
   const gr=G.engine?.grade;if(gr?.uSat&&(S.k>0||S.gr)){if(!S.gr)S.gr=[gr.uSat.value,gr.uVig.value,gr.uTint.value.clone()];const k=S.k,g=S.gr;gr.uSat.value=g[0]*(1-k*(.72-.3*S.beat));gr.uVig.value=g[1]+k*(.30+.22*S.beat);gr.uTint.value.setRGB(g[2].r*(1+.05*k),g[2].g*(1-.02*k),g[2].b*(1-.05*k));if(!S.k){gr.uSat.value=g[0];gr.uVig.value=g[1];gr.uTint.value.copy(g[2]);S.gr=null}}
   // ---- the hearts of the others ----
   if(!pts)return;pts.visible=S.k>.02;if(!pts.visible)return;const c=G.camera.position,A=pts.geometry.attributes,X=A.position.array,Q=A.q.array;let n=0;const L=G.npcs.filter(o=>!o.dead&&!o.gone&&!o.ch.isMelted).map(o=>[o,o.ch.pos.distanceToSquared(c)]).filter(o=>o[1]<2500).sort((a,b)=>a[1]-b[1]);
-  for(const[o,d2]of L){if(n>=MAX)break;const f=clamp(1.15-Math.sqrt(d2)/50,0,1);if(f<=0)break;o.sid??=Math.random()*9;o.pp=((o.pp??Math.random())+(G.dt||rd)*rate(o)*1.4)%1;const own=kin(o),b=Math.min(1,thud(o.pp)),col=own?3:o.hostile||o.jay?2:o.rx||o.state==='flee'?1:0;o.ch.bone('spine_03',V);const y=o.ch.yaw,rx=Math.cos(y),rz=-Math.sin(y);
+  for(const[o,d2]of L){if(n>=MAX)break;const f=clamp(1.15-Math.sqrt(d2)/50,0,1);if(f<=0)break;o.sid??=Math.random()*9;o.pp=((o.pp??Math.random())+(G.dt||rd)*rate(o)*1.4)%1;const own=kin(o),b=Math.min(1,thud(o.pp)),col=o.hb?1:own?3:o.hostile||o.jay?2:o.rx||o.state==='flee'?1:0;o.ch.bone('spine_03',V);const y=o.ch.yaw,rx=Math.cos(y),rz=-Math.sin(y);
     const put=(s,u,bb,sz)=>{const i=n++;X[i*3]=V.x+rx*s;X[i*3+1]=V.y+u;X[i*3+2]=V.z+rz*s;Q[i*4]=bb;Q[i*4+1]=sz;Q[i*4+2]=col;Q[i*4+3]=f};put(.045,.05,b,.5);if(own&&n<MAX)put(-.05,-.10,Math.min(1,thud((o.pp+.5)%1)),.42)}
   pts.geometry.setDrawRange(0,n);A.position.needsUpdate=A.q.needsUpdate=true;pts.material.uniforms.h.value=(G.engine?.r?.domElement||document.querySelector('canvas')).height;pts.material.uniforms.k.value=S.k}

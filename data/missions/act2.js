@@ -12,6 +12,7 @@ export default [
     { t: "exit", at: "church", obj: "Leave the church. Kirill will put the book back at vespers" },
     { t: "enter", interior: "in_casino", at: "casino", obj: "The second book is at the casino. Go in" },
     { t: "photo", at: "in_casino:cloak", label: "Photograph the book in his coat", obj: "Major Lind keeps his in his coat. Photograph it in the cloakroom", say: [["Anton", "He plays on Tuesdays and Fridays and he loses on both. He will not leave the table."]] },
+    { t: "footage", at: "casino", obj: "A camera over the tables saw you go to the cloakroom. Take the disk out of the recorder in the back", say: [["Anton", "There was a camera over the till. They keep the recorder in the back."], ["Elias", "Who looks at it?"], ["Anton", "Nobody, until somebody asks. The Major will ask."]] },
     { t: "exit", at: "casino", obj: "Leave the casino" },
     { t: "pickpocket", at: "tram_stop", char: "officer", name: "Courier", label: "Take the book out of his bag", obj: "The courier is waiting for the number six. Get behind him and take the book from his bag", say: [["Kirill", "I'll be two minutes late with the tram. I'm never late, so you owe me."]] },
     { t: "photo", at: "tram_stop", label: "Photograph the pages", obj: "Photograph it, quickly" },
@@ -21,8 +22,8 @@ export default [
   reward: { cash: 900, rep: 15, unlock: ["weapon:smoke"], text: "You can read J.A.Y. dispatches. They don't know it." } },
 
 { id: "m12", n: 12, act: 2, title: "White Badge", start: "lab", from: "anton", time: "night", weather: "clear",
-  file: { target: "Annex 2, Dr. Stephen Marsh's laboratory", why: "Winterline is tested there. There are other laboratories, but this is the one we have an address for. We need to know what it does and how soon. We also need a person inside who will talk.", cover: { name: "H. Vall", job: "Technician, night rota", outfit: "lab" }, tools: ["Camera"], out: "The service door at the back.", risk: "They swab bare hands at the desk. Keep your gloves on and have a reason." },
-  brief: [["Anton", "Annex 2 takes on night technicians through the port office. Our forger has made you one."], ["Anton", "Ilya wishes me to say that the stamp took him nine hours, and that you will probably get it wet."], ["Anton", "They swab hands at the desk. You have a rash. You are very sorry about it."]],
+  file: { target: "Annex 2, Dr. Stephen Marsh's laboratory", why: "J.A.Y. is testing Winterline, the stuff from the nine crates, on prisoners there. We need to know what it does and how soon, and we need somebody inside who will talk.", cover: { name: "H. Vall", job: "Technician, night rota", outfit: "lab" }, tools: ["Camera"], out: "The service door at the back.", risk: "They swab bare hands at the desk. Keep your gloves on and have a reason." },
+  brief: [["Anton", "The word from your crate is in that page as well. Winterline. Whatever it is, they are trying it out at Annex 2."], ["Anton", "Annex 2 takes on night technicians through the port office. Our forger has made you one."], ["Anton", "Ilya wishes me to say that the stamp took him nine hours, and that you will probably get it wet."], ["Anton", "They swab hands at the desk. You have a rash. You are very sorry about it."]],
   rules: { noToxin: true },
   steps: [
     { t: "disguise", as: "lab", at: { poi: "lab", dx: -10, dz: 6 }, obj: "The technician's coat is in the boot of your car. Agnes washes for Annex 2, and she has kept one back. Put it on", boot: true },
@@ -37,7 +38,7 @@ export default [
   reward: { cash: 900, rep: 18, unlock: ["disguise:lab", "ally:hanna"], text: "Hanna Weiss will help. She does not like you, and she cannot sleep." } },
 
 { id: "m13", n: 13, act: 2, title: "Cold Store", start: "lab_back", from: "hanna", time: 2.6, weather: "blizzard",
-  file: { target: "Matvei 3150, our medic", why: "He looked after everybody in this cell and he knows where every family is hidden. On Thursday he is subject twelve.", tools: ["Silenced pistol"], out: "Your car, to Tomas's garage.", risk: "Three in the night watch. If they reach the alarm, the store locks from outside." },
+  file: { target: "Matvei 3150, our medic", why: "Matvei, our medic, is in their cold store and he knows where every family is hidden. On Thursday they use him as subject twelve.", tools: ["Silenced pistol"], out: "Your car, to Tomas's garage.", risk: "Three in the night watch. If they reach the alarm, the store locks from outside." },
   brief: [["Hanna", "The door's on the latch. There are three of them on nights and they play cards by the chamber."], ["Hanna", "There are two men in there. Your medic, and a baker's boy called Yuri. He can't walk any more."]],
   open: { who: "Hanna", lines: [["Hanna", "I've left it on the latch. If anybody asks, I'm out here because I smoke. I don't smoke."], ["Elias", "How many inside?"], ["Hanna", "Three, on nights. They play cards by the test chamber and they let me win."], ["Hanna", "And two of yours in the cold store. The medic, and a baker's boy called Yuri. He was subject eleven. He can't walk now."], ["Elias", "Was that who I saw?"], ["Hanna", "Yes. He asked me who the new man was. He said you looked sorry."]] },
   rules: {},
@@ -167,7 +168,7 @@ export default [
   reward: { cash: 1200, rep: 24, unlock: ["vehicle:suv"], text: "Marsh's card opens doors in Research, and his car. The Winterline date is on the wall of your cellar." } },
 
 { id: "m20", n: 20, act: 2, title: "Greenhouse", start: "greenhouse", from: "anton", time: "night", weather: "blizzard",
-  file: { target: "The Winterline cultures, and Dr. Marsh", why: "What this laboratory makes grows from the cultures in the dome. Let the cold in and Varnholm makes no more of it this year. The war office also wants the man who knows how.", tools: ["Three men from the northern group", "Hanna, who knows which tanks"], out: "The waterworks tunnel.", risk: "A company on guard. And Hanna is coming with you, because she insists." },
+  file: { target: "The Winterline cultures, and Dr. Marsh", why: "The Winterline this laboratory makes grows from the cultures in the dome. Let the cold in and Varnholm makes no more of it this year. The war office also wants the man who knows how.", tools: ["Three men from the northern group", "Hanna, who knows which tanks"], out: "The waterworks tunnel.", risk: "A company on guard. And Hanna is coming with you, because she insists." },
   brief: [["Anton", "It is a hothouse. The cultures die at four degrees, and it is eleven below outside. You only have to let the weather in."], ["Anton", "There is a company on it. So the northern group is lending us three men. They came down the coast under a load of herring. They do not know your cell, and they should not."], ["Anton", "Marsh sleeps there now. The order from the war office is one line long."], ["Hanna", "I'm coming. I know which tanks. And I'd like him to see that it was me."]],
   rules: {},
   steps: [

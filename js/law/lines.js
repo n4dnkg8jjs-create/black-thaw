@@ -9,6 +9,10 @@ team:{
   relief:['Engines. That is their column.','Lamps on the road. We have to go.'],lost:['He\'s gone. {who} is gone. Leave him, we have to leave him.','{who} is dead. Keep moving.'],out:['That\'s it. Out, everybody out.'],wounded:['I can\'t get up.','It went through. I think it went through.','Don\'t leave me with them.']},
 siege:{contact:['Contact! They\'re at the fence!','Shots! Everybody up!'],alarm:['Alarm\'s on! Hold until the column comes!'],fallback:['Back! Back to the next room!','We can\'t hold this. Inside, inside!'],reliefin:['Off the trucks! Spread out!','Get between them and the road!']},
 civilian:{
+  mon_empty:['All right. All right. There. It is empty.','I never look at it anyway. It is gone, see?','Please. That was the only copy.'],
+  mon_dark:['The picture has gone again.','Nothing on the screen. I will have a look.','Who has been at the recorder?'],
+  mon_green:['He has green hands. He is in the building.','Look at the screen. That is one of them.'],mon_gun:['There is a man with a gun on the screen.','Gun. By the door. I am calling it in.'],mon_saw:['I saw that. I have you on the screen.','Somebody go out there. Now.'],
+  cam_anton:[['Anton','There was a camera on that wall. The recorder hangs in the grey cabinet beside it.'],['Anton','There was a camera over the till. They keep the recorder in the back.'],['Anton','There was a camera over that door. They keep the recorder in the back room.']],
   grenade:['What is that? What is that?','Run! Run!','Get down!','Oh God, it\'s a bomb!'],
   fight_start:['All right. Come on, then.','You want to do that again?','Wrong man. Wrong day.','Hands up, you. Properly.','I grew up with four brothers. Come on.','Right. Coat off. Come here.','You hit me. In the street. You hit me.','Try that when I am looking at you.'],
   fight_friend:['Get away from my friend!','Two of us now. Still want to?','Hey! Pick on me!','Leave him, I\'ve got you.','Off! Get off, I said!'],
@@ -70,6 +74,8 @@ civilian:{
   prisoner:['Tell them I was here! Birger Sund! Tell them!','You can\'t keep us in there with no coats!']
 },
 police:{
+   mon_dark:['The picture has gone again.','Nothing on the screen. I will have a look.','Who has been at the recorder?'],
+  mon_green:['He has green hands. He is in the building.','Look at the screen. That is one of them.'],mon_gun:['There is a man with a gun on the screen.','Gun. By the door. I am calling it in.'],mon_saw:['I saw that. I have you on the screen.','Somebody go out there. Now.'],
   cctv_take:['I need this recorder. All of it.','That comes with me. Somebody at the station wants to see it.','Unplugged. Right. Which way is out?','They say it caught him over the door.'],
   mum:['Nothing to say? Say it at the station.','No answer is an answer. Hands behind you.','He doesn\'t talk. Take him along.'],
   grenade:['Grenade!','Get away from it! Away!','Down! Get down!','Grenade! Move, move!'],
@@ -90,7 +96,11 @@ police:{
   corner:['Corner. You first.','Light on that doorway.','Clear. Next one.','Check behind the bins.'],pairs:['Stay where I can see you.','You take that side. Don\'t wander off.','Slowly. He might still be here.'],
   coverbody:['Put something over him. People are looking.','Somebody get a blanket.'],closing:['Close it off here. Nobody in, nobody out.','Turn round. The street\'s closed.','Not through here. Go back.'],
   quiet:['Nothing. Whoever it was, he\'s gone.','False alarm, control. We\'re leaving.','Half an hour of my life. Come on.'],smallcall:['So. Who rang?','Somebody called about a disturbance.','What have we got here, then?'],
-  moreunits:['Control, this is worse than you said. Send more.','I need another car here. Two.','Control, we have somebody dead. Get everyone.'],
+  moreunits:['Control, this is worse than you said. Send more.','I need another car here. Two.'],
+  f_blood:['Blood. Here, on the ground.','That is blood. It isn\'t old.','Look at this. Somebody bled here.'],f_casing:['Spent cases. Two, three. Somebody was shooting.','Cases here. Mark them.'],
+  f_lock:['The lock\'s been forced.','Somebody broke this open. Look at the edge.'],f_tracks:['Footprints. They go that way.','Fresh prints. Follow them.'],
+  f_body:['Control, we have a dead man here. Get everyone.','He\'s dead. Control, this is a killing.'],f_hurt:['Somebody\'s down here. He\'s breathing. Send an ambulance.','He\'s been beaten half to death. Control, second car.'],
+  f_jay:['Control says J.A.Y. is taking this one over.','They are sending J.A.Y. Stand where you can be seen.'],
   footprints:['Prints. Fresh ones.','Scorched. Look at the edges. Clean as a saw.','That isn\'t fire. That\'s one of them.'],
   harsh:['Face the wall. All of you.','I said nobody moves. What part of that was hard?','Papers. Not tomorrow. Now.','You were standing here the whole time and you saw nothing?','Off the street. Off it!'],
   gloves_off:['Gloves off. Both of them. Turn them over.','Hold them out till I say.','Longer. I didn\'t say put them back.'],
@@ -110,6 +120,7 @@ trooper:{
   corner:['Corner.','Clear.'],mandown:['Man down! Smoke, give me smoke!','I\'m going to him!'],wounded_cop:['I\'m hit, I\'m hit.','My leg. Drag me.'],aid_cop:['Plate stopped most of it. Stay with me.','Breathe. In. Out.'],plate:['Plate took it!','Still standing!']
 },
 officer:{
+  f_detective:['I\'ll take it from here. Who touched him?','Nobody walks through there. Show me what you have.'],
   harsh:['One of these people knows. We stay until they remember.','Cold helps the memory.','Nobody goes home yet.'],holdvan:['Hold your fire. I want him able to speak.','Wait. He has nowhere to go.'],negotiate:['I don\'t shout. You can hear me. Put it down.','You are alone in there and I have all night.'],
   meddle:['You have a name, I suppose?','How brave. Papers.'],gloves_off:['Gloves. All of you. I have time.'],nudge:['You make a point. A small one. Let them go.'],mandown:['See to him. The rest of you, eyes front.'],zoneask:['I know everybody who works here. I do not know you.']
 }};

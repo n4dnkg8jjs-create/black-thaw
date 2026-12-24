@@ -3274,5 +3274,12 @@
   "url": "https://github.com/thewh1teagle/kokoro-onnx",
   "licence": "Apache-2.0",
   "used": "all spoken lines in assets/voice (synthetic, blended stock voices)"
+ },
+ {
+  "name": "ZONOS3-Mini text to speech",
+  "author": "Zyphra",
+  "url": "https://huggingface.co/Zyphra/ZONOS3-Mini",
+  "licence": "Apache-2.0 (weights, revision 8843977b), MIT (code)",
+  "used": "all spoken lines in assets/voice. Every character is a blend of the stock voices published with the model, changed in pitch and texture; no clip of anybody was supplied and nobody is imitated. The maker does not state where its stock voices come from. The controls for mood and voice character were derived by Zyphra partly from speech collections of which some allow non-commercial use only (EARS, VoxCeleb, Expresso); Zyphra publishes the controls themselves under MIT."
  }
 ]

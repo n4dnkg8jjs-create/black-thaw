@@ -28,6 +28,8 @@ function load(o,id){const l=LOAD[id];if(!l)return o;const b=carve(K=>{K.paint([.
 const LAMP_Y=6.42,BENCH={b:.28,y:.86};
 export function updateProps(dt){updateKit(dt);updateStreet(dt)}
 export const boxOf=id=>PH[id]||kinds()[id]?.ph; // half sizes, mass, breaking speed
+// is anything placed within r metres? For builders, before the grid exists
+export function placedNear(x,z,r){for(const l of lists.values())for(const t of l)if(Math.abs(t.x-x)<r&&Math.abs(t.z-z)<r&&!/^(drain|manhole|grate|vent)$/.test(t.id)&&Math.hypot(t.x-x,t.z-z)<r)return true;return false}
 export function near(x,z,r,f){const a=Math.floor((x-r)/8),b=Math.floor((x+r)/8),c=Math.floor((z-r)/8),d=Math.floor((z+r)/8);for(let i=a;i<=b;i++)for(let j=c;j<=d;j++){const l=grid.get(i+','+j);if(l)for(const t of l)if(!t.gone&&Math.hypot(t.x-x,t.z-z)<r)f(t)}}
 export function knock(t,vx,vy,vz){const h=PH[t.id]||kinds()[t.id]?.ph;if(!h||!h[3]||t.gone)return;const P=G.phys,R=P.R;t.gone=true;P.drop(t.col);t.sw.hide(t.it,true);if(t.ig)SWG.hide(t.ig,true);
   const o=A.models['prop_'+t.id]?inst('prop_'+t.id):carved(t.id),w=new THREE.Group();o.scale.setScalar(t.sc);w.add(o);o.position.y=-h[1]*t.sc;G.scene.add(w);const y=t.y+h[1]*t.sc+.05;

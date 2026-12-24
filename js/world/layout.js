@@ -77,7 +77,7 @@ sp(1,5,'Market square',[],{square:1});sp(2,5,'St. Birgitta church',[],{church:1}
 sp(5,4,'Aldridge Plaza',[],{plaza:1});sp(5,3,'J.A.Y. Headquarters',[[0,0,40,40,74,'hq'],[-25.2,14,10.4,30,14,'jay'],[25.2,14,10.4,30,14,'jay']],{hq:1});sp(6,4,'J.A.Y. Political Embassy',[[0,-6,46,30,17,'embassy']],{embassy:1});
 sp(4,5,'Information Office',[[0,0,48,36,38,'glass']],{sign:'VARNHOLM TODAY'});sp(4,3,'Broadcast centre',[[-8,8,38,30,16,'glass']],{tower:1});sp(6,5,'Court',[[0,0,52,40,18,'civic']]);sp(5,5,'Riksbank',[[0,0,50,46,22,'civic']]);sp(4,6,'Police headquarters',[[0,0,52,38,26,'jay']]);sp(5,6,'Central metro',[[-14,14,26,20,30,'office'],[18,14,22,22,24,'office']],{metro:1});
 sp(8,5,'Varn Foundry',[[-6,0,44,56,18,'ind'],[24,-14,12,24,10,'ind']],{stacks:3});sp(9,5,'Rail yard north',[[20,0,12,40,7,'shed']],{rail:1});sp(9,6,'Rail yard south',[],{rail:1});sp(7,6,'Fuel depot A',[],{tanks:1});sp(9,7,'Fuel depot B',[],{tanks:1});sp(7,7,'Fuel depot C',[],{tanks:1});
-sp(8,6,'Vehicle depot',[[0,-14,58,26,9,'jay']],{motor:1});sp(7,5,"Tomas's garage",[[-10,0,34,34,7,'garage'],[22,-12,16,30,9,'brick']]);sp(8,7,'Scrapyard',[[-22,-22,14,12,5,'shed']],{scrap:1});sp(9,4,'Substation 1',[[-18,-18,18,14,6,'ind']],{sub:1});sp(8,4,'Substation 2',[[-18,-18,18,14,6,'ind']],{sub:1});
+sp(8,6,'Vehicle depot',[[0,-14,58,26,9,'jay']],{motor:1});sp(7,5,"Tomas's garage",[[-10,0,34,34,7,'garage'],[22,-12,16,30,9,'brick']]);sp(8,7,'Scrapyard',[[-22,-22,14,12,5,'shed']],{scrap:1,sign:'LUNDIN METALL'});sp(9,4,'Substation 1',[[-18,-18,18,14,6,'ind']],{sub:1});sp(8,4,'Substation 2',[[-18,-18,18,14,6,'ind']],{sub:1});
 sp(1,1,'Northgate estate',[[-20,0,14,58,27,'panel'],[20,0,14,58,27,'panel']]);sp(0,1,'School 14',[[0,-8,56,22,12,'panel']]);sp(3,2,'Boxing hall',[[0,0,40,36,9,'brick'],[0,0,0,0,0,'x']]);sp(3,0,'Northgate metro',[[-16,-14,24,22,24,'panel'],[16,-14,24,22,24,'panel']],{metro:1});sp(0,3,'Substation 3',[[18,-18,18,14,6,'ind']],{sub:1});sp(2,0,'Northgate park',[],{park:1});
 sp(6,1,'Marsh Laboratory',[[0,0,52,40,14,'lab']],{fence:1});sp(7,1,'Greenhouses',[],{green:1});sp(8,1,'Test dome',[[0,24,30,10,6,'lab']],{dome:1});sp(7,0,'Neutraliser plant',[[-6,0,42,40,15,'ind'],[24,0,10,30,9,'lab']],{stacks:2});sp(6,0,'Pumping station',[[0,-8,40,24,9,'brick']],{tanks:1});sp(9,0,'Substation 4',[[-18,-18,18,14,6,'ind']],{sub:1});sp(9,1,'Helipad',[[-18,18,22,16,7,'jay']],{heli:1});sp(8,2,'Barracks',[[0,-20,58,14,9,'jay'],[0,4,58,14,9,'jay']],{motor:1});
 export const SPECIAL=S;
@@ -106,8 +106,20 @@ export const SHOPS=[],PLOTS=[],DRIVES=[],YARDS=[],NAVWALL=[],NAVGATE=[],NAVLANE=
   // houses that missions name say so over the door
   for(const b of BUILDINGS)if(b.sign==='Tobak')b.sign='Kiosk';
   for(const[x,z,t]of[[-384.6,150.5,'Tvätteri'],[-300.6,150.5,'Krog 11'],[-300.6,-17.5,'Bageri'],[-300.6,234.5,'Saluhall'],[230.7,-46.1,'Vapen']]){const b=at(x,z);b.shop=true;b.sign=t}at(-118.3,150.5).shop=false;{const b=at(-216.6,-17.5);b.shop=false;b.sign='Bokhandel'}
+  // the wide streets: ordinary houses along them stand 17.5 m from the middle, so that two rows of trees, parked cars and a broad pavement fit
+  for(const b of BUILDINGS){if(b.special||b.style==='house'||b.venue&&b.w<20)continue;for(const X of[0,84]){const e=b.x>X?1:-1,g=Math.abs(b.x-X)-b.w/2;if(g>11.5&&g<14&&b.w>=26&&b.d<b.w+6){const q=17.5-g;b.w-=q;b.x+=e*q/2}}}
+  // some of the houses on the wide streets are older and lower than the offices: brick and plaster, five floors
+  for(const[x,z,st,h]of[[-15.5,225.5,'brick',18.6],[33.5,194.5,'plaster2',17.4],[117.5,194.5,'plaster',18.2],[117.5,110.5,'brick2',16.8],[-15.5,-57.5,'plaster',17.6],[117.5,-141.5,'brick',18]]){const b=BUILDINGS.find(b=>!b.special&&!b.yard&&Math.abs(b.x-x)<5&&Math.abs(b.z-z)<4);if(b){b.style=st;b.h=h}}
   // Klockgränd: no window looks at the old shelter door in the back lane
   at(-132.1,134.6).blind=[3];at(-150.5,135).blind=[2]})();
+// ---- the scrapyard: how much a point is driven over (0..1, ring lane and aisles, two ruts), and where oil has soaked in ----
+const SR=[[304,252,304,231],[304,231,275,231],[275,231,275,202.8],[275,202.8,285.4,188],[285.4,188,316.8,187],[316.8,187,316.8,231],[316.8,231,304,231],[304,231,298,218],[285.6,231,285.6,190],[307.6,228,307.6,190]],OILS=[[300.4,206.6,2.6],[279.6,236.2,2.2],[269.8,206.4,1.7],[319.6,234.2,1.9],[285.4,209,1.2],[303.6,223,1.0],[275.4,216,1.3],[316.4,204,1.4]];
+export function scrapGround(x,z){let l=0,o=0;for(const[a,b,c,d]of SR){const u=c-a,v=d-b,t=clamp(((x-a)*u+(z-b)*v)/(u*u+v*v),0,1),e=Math.hypot(x-a-u*t,z-b-v*t);l=Math.max(l,smooth(3.3,2.2,e)*(.45+.55*smooth(.55,.15,Math.abs(e-.95))))}for(const[a,b,r]of OILS)o=Math.max(o,smooth(r,r*.45,Math.hypot(x-a,z-b)));return[l,o]}
+// ---- gates where lorries turn in: nobody parks or piles snow there: [x, z, half width] ----
+export const TURNIN=[[304,246,8]];
+// ---- the three wide streets: ax 1 = runs along z at x = v, 0 = along x at z = v; from a to b ----
+export const BOUL=[{ax:1,v:0,a:-168,b:420},{ax:1,v:84,a:-168,b:420},{ax:0,v:0,a:-420,b:420}];
+export const onBoul=(x,z)=>{for(const o of BOUL){const e=Math.abs((o.ax?x:z)-o.v),t=o.ax?z:x;if(e<17.4&&t>o.a&&t<o.b)return e}return 0};
 // ---- private houses: three a side, front gardens to the street, a lane between the back gardens ----
 function homes(i,j,cx,cz){const R=rng(9000+i*37+j*101),K=[['wood',9.4,8.2,4.1],['wood',9,9.6,5.9],['fine',10.4,8.6,6.1],['brick',14,8.4,3.3],['fine',11.2,9.8,5.7],['wood',10.6,8.4,4.2]];const row=[];
   for(const s of[1,-1])for(let k=0;k<3;k++){const px=cx+(k-1)*20.6;if(i===5&&j===1&&s===1&&k>0){if(k===1)row.push({green:1});continue} // the green with the playground, and the corner shop
@@ -133,6 +145,9 @@ const P={drain:[-68.6,433.6],drain_out:[HATCH.x,HATCH.z],shed_safe:[-199.1,388.6
  estate:B(1,1,0,8),school:B(0,1,0,12),gym:B(3,2,0,21),metro_n:B(3,0,0,10),substation3:B(0,3,-6,10),checkpoint_n:[0,-428],park:B(2,0,0,6),flat_safe:B(2,1,0,0),
  lab:B(6,1,0,24),lab_back:B(6,1,0,-25),greenhouse:B(7,1,0,24),pumping_station:B(6,0,0,12),plant:B(7,0,-6,24),dome:B(8,1,0,-4),substation4:B(9,0,6,10),helipad:B(9,1,10,-10),barracks:B(8,2,0,18),
  crash_site:[-330,-790],farm:[-470,-560],radio1:[-160,-640],radio2:[300,-760],radio3:[-600,260],cabin:[-740,-190],quarry:[720,40],airfield:[520,-560],refuge:[-690,180],prison:[600,-300]};
+// ---- cameras outside places that stay shut: a concrete service pillar each, with a pole for the camera and a face for the recorder (posts.js) ----
+export const CCTV=[['fuel1',7,6,8.5,18.4,0],['fuel2',9,7,8.5,18.4,0],['fuel3',7,7,8.5,18.4,0],['metro_c',5,6,4,.8,Math.PI],['metro_n',3,0,9,-.9,0],['embassy',6,4,9.5,24.6,Math.PI]].map(([poi,i,j,dx,dz,yaw])=>{const x=blockC(i)+dx,z=blockC(j)+dz,q=P[poi],n=[Math.sin(yaw),Math.cos(yaw)],t=poi==='embassy'?[q[0],q[1]+10]:q;
+  return{poi,x,z,yaw,cams:[{x,y:3.55,z,yaw:Math.atan2(t[0]-x,t[1]-z)}],box:{x:x+n[0]*.17,y:1.25,z:z+n[1]*.17,yaw}}});
 export const POI={};
 // ---------- doors that missions use ----------
 // Jonas's net shed in the lane between the old sheds: front door u right of the middle, back door ub

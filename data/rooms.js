@@ -70,7 +70,7 @@ export const ANTON=[
  {k:'r0',t:'They search flats. Nobody has looked behind those bins since the war. Push them back every time you go in or out.'},
  {k:'r1',t:'Everything on the wall was signed for. Bring back what you can, and don’t tell me what you can’t.'},
  {k:'r2',t:'The coal chute comes out on Birgittagatan. Use the steps when you’re clean and the chute when you aren’t.'},
- {k:'r3',t:'Six of them are alive, Elias. I have that from two people who don’t know each other. Sleep if you can.'},
+ {k:'r3',t:'There should be coffee in the tin on the left. Jonas always kept some. Sleep if you can.'},
  {k:'r4',t:'Gloves on, indoors too. A chair with a hand burned through the arm is a chair somebody photographs.'},
  {k:'r5',t:'I’m here. Nothing new on the wire. Eat something.'}];
 export const LINES={

@@ -31,7 +31,7 @@ export function buildStreet(parent){const K=new Kit('st',{far:230}),D=new Kit('s
   const col=(x,y,z,w,h,d,yaw=0,mat='metal')=>P.box(x,y,z,w/2,h/2,d/2,yaw,{mat});
   const hash=(a,b,c)=>{const v=Math.sin(a*127.1+b*311.7+c*74.7)*43758.5;return v-Math.floor(v)};
   // free(x,z,r): nothing important within r metres
-  const KEEP=[...L.DEAD,[53,356,5,16],...[L.NETSHED,L.SIGNALBOX].map(o=>[o.x,o.z,o.w+1,o.d+3])];
+  const KEEP=[...L.DEAD,...L.TURNIN.map(([x,z,r])=>[x,z,r*2-3,14]),[53,356,5,16],...[L.NETSHED,L.SIGNALBOX].map(o=>[o.x,o.z,o.w+1,o.d+3])];
   for(const id in SPOTS)for(const p of SPOTS[id])if(p[1]<2.5){const w=/van|bay|wagon|ramp|shelter/.test(id)?7:1.6;KEEP.push([p[0]+Math.sin(p[3])*.6,p[2]+Math.cos(p[3])*.6,w,w])}
   const free=(x,z,r,o={})=>{for(const d of DOORS)if(Math.abs(d.x-x)<r+1.6&&Math.abs(d.z-z)<r+1.6)return false;for(const p of pois)if(Math.hypot(p.x-x,p.z-z)<r+3)return false;for(const v of VENTS)if(Math.hypot(v.x-x,v.z-z)<r+.9)return false;if(!o.stop)for(const s of stops)if(Math.hypot(s.x-x,s.z-z)<r+5)return false;for(const d of KEEP)if(Math.abs(d[0]-x)<d[2]/2+r+.6&&Math.abs(d[1]-z)<d[3]/2+r+.6)return false;if(o.lot)for(const b of L.BUILDINGS)if(Math.abs(b.x-x)<b.w/2+r+.4&&Math.abs(b.z-z)<b.d/2+r+.4)return false;return true};
   // frame on a pavement: side k of block, u along, e metres from the kerb
@@ -95,7 +95,7 @@ export function buildStreet(parent){const K=new Kit('st',{far:230}),D=new Kit('s
     if(Dn==='Northgate'&&!s.park&&!s.sub&&!s.metro&&!L.isHomes(i,j)){const h=q=>hash(i,j,q);for(let k=0;k<7;k++){const x=cx+(h(k)-.5)*50,z=cz+(h(k+20)-.5)*50;if(free(x,z,1.8,{lot:1}))place(['birch_a','birch_b','spruce_c','birch_a','oak_a'][k%5],x,.15,z,h(k+5)*6,.8+h(k+9)*.3)}for(let k=0;k<9;k++){const x=cx+(h(k+30)-.5)*54,z=cz+(h(k+40)-.5)*54;if(free(x,z,1,{lot:1}))place(k%3?'shrub_a':'grass_b',x,.15,z,h(k)*6)}
       if(h(50)<.75&&free(cx,cz,5,{lot:1}))playground0(cx,cz,h(51)<.5)}
     if(Dn==='Research'&&!s.heli&&!s.dome){const h=q=>hash(i,j,q);for(let k=0;k<6;k++){const x=cx+(h(k)-.5)*54,z=cz+(h(k+20)-.5)*54;if(free(x,z,1.8,{lot:1}))place(k%2?'spruce_a':'birch_a',x,.15,z,h(k+5)*6,.75+h(k+9)*.3)}for(let k=0;k<8;k++){const x=cx-LOT/2+2+k*2.45;if(free(x,cz+LOT/2-1.2,.9,{lot:1})&&!s.fence)place('hedge',x,.15,cz+LOT/2-1.2)}}
-    if((Dn==='Foundry'||Dn==='Harbour')&&!s.rail){const h=q=>hash(i,j,q);for(let k=0;k<8;k++){const x=cx+(h(k)-.5)*58,z=cz+(h(k+20)-.5)*58;if(!free(x,z,1.6,{lot:1}))continue;const id=['dumppile','grass_b','pallet','barrel','grass_b','crate','dumppile','shrub_a'][k];place(id,x,.15,z,h(k+4)*6);if(id==='barrel'){place('barrel',x+.8,.15,z+.3);place('barrel',x+.2,.15,z+.9)}}}}
+    if((Dn==='Foundry'||Dn==='Harbour')&&!s.rail&&!s.scrap){const h=q=>hash(i,j,q);for(let k=0;k<8;k++){const x=cx+(h(k)-.5)*58,z=cz+(h(k+20)-.5)*58;if(!free(x,z,1.6,{lot:1}))continue;const id=['dumppile','grass_b','pallet','barrel','grass_b','crate','dumppile','shrub_a'][k];place(id,x,.15,z,h(k+4)*6);if(id==='barrel'){place('barrel',x+.8,.15,z+.3);place('barrel',x+.2,.15,z+.9)}}}}
   // reeds in the canal corners and along the shore, dead grass beside the hill roads
   {const cx=lineAt(CANAL);for(let k=0;k<260;k++){const s=k%2?1:-1,z=-410+R()*825;if(noise2(z*.05,s*3)<.5)continue;place(k%3?'reed_a':'reed_b',cx+s*(5.6+R()*1.1),-1.3,z,R()*6,.7+R()*.4)}
     for(let k=0;k<900;k++){const s=R()<.5?-1:1,x=s*(438+R()*480),z=300+R()*140,y=L.heightAt(x,z);if(y<-2.6||y>1.2)continue;place(R()<.7?'reed_a':'grass_b',x,y-.05,z,R()*6,.8+R()*.5)}

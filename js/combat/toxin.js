@@ -46,7 +46,7 @@ export function initToxin(){const T={g:{l:1,r:1,f:1,s:1,k:1},raw:{l:0,r:0},next:
     if(m.hp<=0&&!m.done){T.spend(hand);T.stopBurn();open(m,'burn')}return m.done};
   // one stroke of the foot
   T.cut=m=>{m.hp=(m.hp??1)-.62;const p=V(m.x,m.y,m.z);G.audio.play('toxin_metal',{pos:p});hiss(p,.8);G.fx.sparks(p,12,null,4);smoke(p,5,1.2);line(m,1-Math.max(0,m.hp));if(m.hp<=0&&!m.done)open(m,'kick');return m.done};
-  // a small scorch on whatever was touched
+  // a small scorch on whatever was touched. Only for something he burns on purpose
   T.mark=(p,n)=>{if(n)return G.residue.add(p,n,.3);const f=G.phys.ray(p,DN,2,GR.WORLD);if(f)return G.residue.add(f,f.n,.3)};
   T.stopBurn=()=>{T.hiss?.stop();T.hiss=null};
   T.trail=()=>{if(!T.ready('f')){return false}T.spend('f');T.trailT=5;G.audio.play('toxin_burst',{pos:G.player.ch.pos});return true};

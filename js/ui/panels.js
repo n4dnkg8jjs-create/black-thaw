@@ -1,7 +1,7 @@
 // Settings, controls and credits as plain panels that fill any element. They need G.settings and, where they exist, G.input, G.audio and G.engine;
 // no city, no player. The pause menu and the menu room use the same three.
 import {G} from '../core/game.js';import {ACTIONS,LABEL} from '../core/input.js';import {esc} from '../core/util.js';import {icon} from './icons.js';import * as SAVE from '../core/save.js';
-export const DEFAULTS={difficulty:'normal',sights:false,voices:1,sfx:1,amb:1,subs:'m',subback:'plate',text:'m',contrast:false,safe:false,fps:0,fov:62,hud:1,aimAssist:.35,camFollow:.25,keyTurn:1,sensAim:1};
+export const DEFAULTS={difficulty:'normal',sights:false,voices:1,sfx:1,amb:1,subs:'m',subback:'plate',text:'m',contrast:false,safe:false,fps:0,fov:62,hud:1,aimAssist:.35,camFollow:0,keyTurn:1,sensAim:1};
 const TEXT={s:.92,m:1,l:1.14,x:1.3},SUB={s:.86,m:1,l:1.28,x:1.6};
 export function applySettings(){const s=G.settings;for(const k in DEFAULTS)s[k]??=DEFAULTS[k];const e=document.documentElement,r=e.style;r.setProperty('--hs',s.hud||1);r.setProperty('--ts',TEXT[s.text]||1);r.setProperty('--sub',SUB[s.subs]||1);e.classList.toggle('hc',!!s.contrast);e.classList.toggle('safe',!!s.safe);e.dataset.sub=s.subback||'plate';return s}
 const save=()=>{try{SAVE.saveSettings(G.settings)}catch{}},click=(v=.3)=>G.audio?.play?.('ui_click',{vol:v});

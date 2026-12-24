@@ -7,13 +7,16 @@ import act5 from './act5.js';
 import side from './side.js';
 
 export const ACTS = {
-  1: { title: 'Slack Water', target: 'Col. Karen Holt', summary: 'Find out what happened to the seven delegates.' },
+  1: { title: 'Slack Water', target: 'Col. Karen Holt', summary: 'One job at a time for Anton, in a port that would hand you over. And the man who had this post before you.' },
   2: { title: 'White Badge', target: 'Dr. Stephen Marsh', summary: 'Find out what Winterline is, and what it would cost them to start again.' },
-  3: { title: 'Custody', target: 'Maj. Gen. Paul Renner', summary: 'Get the delegates out from under the Embassy. Get Misha out from under the Press.' },
-  4: { title: 'Signal', target: 'Claire Novak', summary: 'Find who sold the delegation, and tell the city.' },
+  3: { title: 'Custody', target: 'Maj. Gen. Paul Renner', summary: 'Seven men are held under the Embassy. Your partner is waiting for the Press.' },
+  4: { title: 'Signal', target: 'Claire Novak', summary: 'Somebody has been selling us since January. Find him, and tell the city.' },
   5: { title: 'Black Thaw', target: 'Cmdr. Thomas Aldridge', summary: 'One dark night, one airfield, and forty drums that nobody has signed for.' },
 };
 export const MAIN = [...act1, ...act2, ...act3, ...act4, ...act5];
 export const SIDE = side;
+// Most orders wait for the one before. These come together, and the player picks which one he does first; the one after them waits for all of them.
+export const AFTER = { m16: ['m15'], m17: ['m15'], m18: ['m15'], m19: ['m16', 'm17', 'm18'], m21: ['m20'], m22: ['m20'], m23: ['m20'], m24: ['m21', 'm22', 'm23'], m41: ['m40'], m42: ['m40'], m43: ['m41', 'm42'] };
+export const openMain = done => MAIN.filter((m, i) => !done.includes(m.id) && (AFTER[m.id] || (i ? [MAIN[i - 1].id] : [])).every(q => done.includes(q)));
 export const MISSIONS = [...MAIN, ...SIDE];
 export const BY_ID = Object.fromEntries(MISSIONS.map(m => [m.id, m]));

@@ -22,7 +22,8 @@ const root=()=>{const s=G.state.cctv??={p:{},known:null,told:0,disks:{}};s.p??={
 const book=p=>root().p[p.id]??={f:null,dead:{},off:0,gone:0,st:'',t:0};
 const P=[],by={},cars=new Map();let S=null,cur=null,active=[],live=null,LV=null,ft=0,st=0,mt=0,vn=0;
 const emit=(action,p,o)=>G.bus.emit('cctv',{action,id:p.id,poi:p.poi,name:p.name,...o});
-const name=D=>{const n=D.name||'the shop';return/^(J\.A\.Y|Hotel|Casino|Police)/.test(n)?n.replace(/^(Hotel|Casino|Police)/,m=>'the '+(m==='Police'?'police':m)):'the '+n.replace(/,.*$/,'').replace(/^./,c=>c.toLowerCase())};
+const NAME={gunsmith:'the gun shop',casino:'the casino',hotel:'Hotel Varn',newsroom:'the Information Office',customs:'the customs house',market:'the market hall',depot:'the depot'};
+const name=D=>D.tpl==='police'?D.poi==='police_hq'?'police headquarters':`the police post in ${D.district==='Centre'?'the centre':D.district}`:D.poi==='bank'?'the Riksbank':NAME[D.tpl]||'the '+(D.name||'shop').replace(/,.*$/,'').replace(/^./,c=>c.toLowerCase());
 function places(){const add0=o=>{P.push(o);by[o.id]=o;if(o.poi)by[o.poi]??=o;return o};
   for(const D of G.rooms?.doors||[]){if(D.main||!(HAS.test(D.tpl)||D.tpl==='shop'&&SHOPS.test(D.opt?.kind)))continue;add0({id:D.id,poi:D.poi||null,name:name(D),tpl:D.tpl,D,x:D.x,y:D.y,z:D.z,district:D.district,out:D.tpl==='shop'||D.b?.i===-1?[]:[outer(D)],ins:null,rec:null})}
   // places nobody can go into: the recorder hangs in a steel cabinet on the outside wall
@@ -47,8 +48,8 @@ function recorder(o,r){const p=o.p,b=()=>book(p),box=!o.inside,m=o.rec=box?MD.ca
   if(r.own){const t=MD.table();t.position.set(r.x,Y0,r.z);t.rotation.y=r.yaw;o.g.add(t);o.cols.push(G.phys.box(r.x,Y0+.37,r.z,.31,.37,.21,r.yaw,{mat:'metal'}))}
   target(o,r.x+(box?s*.1:0),r.y+(box?0:.055),r.z+(box?c*.1:0),box?.23:.21,box?.31:.055,box?.1:.16,r.yaw,d=>{o.hp=(o.hp??26)-(d||10);G.fx?.burst?.(V(r.x,r.y+.1,r.z),V(s,.4,c),'spark');if(o.hp<=0)smash(p,'smashed')});
   const q=(u,n)=>({x:r.x+c*u+s*n,z:r.z-s*u+c*n,y:fl}),dark=()=>b().gone>0,no=()=>{const l=p.locked;if(!l)return false;G.ui?.toast?.(typeof l==='string'?l:'It is locked');return true};
-  prompt(o,{...q(-.12,.62),r:1.05,pri:-.35,hold:3,anim:'Interact',get label(){return p.label||(worth(b().f)?'Take the disk with the recording':'Take the disk out')},off:()=>dark()||!!G.cine||p.busyCop,fn:()=>{if(no())return;pull(p)}});
-  prompt(o,{...q(.8,.6),r:.75,pri:-.2,hold:.5,anim:'Interact',get label(){return b().off>0?'Switch the recorder on':'Switch the recorder off'},off:()=>dark()||!!G.cine||p.busyCop,fn:()=>{if(no())return;b().off=b().off>0?0:900;G.audio.play('ui_click',{pos:m.position,vol:.7});show(o);emit(b().off?'off':'on',p)}});
+  prompt(o,{...q(-.15,.62),r:1.05,pri:-.35,hold:3,anim:'Interact',get label(){return p.label||(worth(b().f)?'Take the disk with the recording':'Take the disk out')},off:()=>dark()||!!G.cine||p.busyCop,fn:()=>{if(no())return;pull(p)}});
+  prompt(o,{...q(.55,.6),r:.95,pri:-.3,hold:.5,anim:'Interact',get label(){return b().off>0?'Switch the recorder on':'Switch the recorder off'},off:()=>dark()||!!G.cine||p.busyCop,fn:()=>{if(no())return;b().off=b().off>0?0:900;G.audio.play('ui_click',{pos:m.position,vol:.7});show(o);emit(b().off?'off':'on',p)}});
   // a bare hand goes through it as through anything else
   const T=G.toxin?.meltables;if(T){o.melt={x:r.x,y:r.y+.06,z:r.z,what:'recorder',hp:1,time:1.8,r:.25,onMelt:()=>smash(p,'melted')};T.push(o.melt)}show(o)}
 function show(o){const b=book(o.p),on=!(b.gone>0)&&!(b.off>0);if(o.rec){MD.glow(o.rec,on);const d=o.rec.userData.disk;if(d)d.visible=!(b.gone>0);const i=G.toxin?.meltables?.indexOf(o.melt)??-1;if(b.gone>0&&i>=0)G.toxin.meltables.splice(i,1)}mt=0}
@@ -60,20 +61,28 @@ function furnish(p,R){const k=R.kit||R.lit||{};let l=(k.cams||[]).map((c,i)=>cam
   // no marks: one in the corner that sees the counter, one opposite the door
   const corner=(r,q,far)=>{let b=null,bs=-1;for(const x of[r.wx0+.12,r.wx1-.12])for(const z of[r.wz0+.12,r.wz1-.12]){const d=Math.hypot(x-q.x,z-q.z);if(d>IN-2)continue;const s=(d<2?0:10)-Math.abs(d-far);if(s>bs){bs=s;b={x,z}}}return b&&{x:b.x,y:Y0+Math.min(r.h-.3,2.7),z:b.z,yaw:Math.atan2(q.x-b.x,q.z-b.z)}};
   if(!l.length&&inn){const r=room(inn.x,inn.z)||rooms[0];if(r){const a=corner(r,cnt||inn,5),c=corner(r,inn,8);if(a)l.push(cam({...a,dome:false},IN,0));if(c&&(!a||c.x!==a.x||c.z!==a.z))l.push(cam({...c,dome:false},IN,1))}}
-  if(!p.rec&&rooms.length){const back=(k.exits||[]).find(e=>e.kind==='back');let r=back&&room(back.x,back.z);
-    if(r){// against a wall of the back room, away from its doors
-      let b=null,bs=-1;const mx=(r.wx0+r.wx1)/2,mz=(r.wz0+r.wz1)/2;for(const[x,z,y]of[[r.wx0+.24,mz,PI/2],[r.wx1-.24,mz,-PI/2],[mx,r.wz0+.24,0],[mx,r.wz1-.24,PI]]){const s=Math.sin(y),c=Math.cos(y);let f=1;for(const h of[.4,1])for(const u of[-.3,.3])if(!G.phys.clear({x:x+c*u+s*1.1,y:Y0+h,z:z-s*u+c*1.1},{x:x+c*u,y:Y0+h,z:z-s*u}))f=0;const d=Math.hypot(x-back.x,z-back.z);if(!f||d<1)continue;if(d>bs){bs=d;b={x,y:Y0+.752,z,yaw:y,own:1}}}p.rec=b}
-    if(!p.rec&&cnt){const who=(k.people||[]).find(w=>/keeper|cashier/.test(w.role));const x=who?who.x+(cnt.x-who.x)*.42:cnt.x,z=who?who.z+(cnt.z-who.z)*.42:cnt.z;p.rec={x,y:Y0+.52,z,yaw:who?Math.atan2(who.x-cnt.x,who.z-cnt.z):cnt.yaw||0,under:1}}}
+  if(!p.rec&&rooms.length){const back=(k.exits||[]).find(e=>e.kind==='back'),br=back&&room(back.x,back.z),fr=inn&&room(inn.x,inn.z);
+    // on a steel table against a wall: in the back room, else in any room but the one people come into
+    const wall=r=>{let b=null,bs=-1;for(const f of[.5,.3,.7,.18,.82]){const mx=r.wx0+(r.wx1-r.wx0)*f,mz=r.wz0+(r.wz1-r.wz0)*f;for(const[x,z,y]of[[r.wx0+.24,mz,PI/2],[r.wx1-.24,mz,-PI/2],[mx,r.wz0+.24,0],[mx,r.wz1-.24,PI]]){const s=Math.sin(y),c=Math.cos(y);let ok=x>r.wx0+.2&&x<r.wx1-.2;for(const e of k.exits||[])if(Math.hypot(x-e.x,z-e.z)<1.1)ok=false;
+        for(const h of[.3,.9])for(const u of[-.33,0,.33])if(ok&&!G.phys.clear({x:x+c*u+s*1.05,y:Y0+h,z:z-s*u+c*1.05},{x:x+c*u,y:Y0+h,z:z-s*u}))ok=false;
+        // there is a wall behind it, not a doorway
+        if(!ok||G.phys.clear({x,y:Y0+1,z},{x:x-s*.6,y:Y0+1,z:z-c*.6}))continue;const d=Math.min(4,back?Math.hypot(x-back.x,z-back.z):2)-Math.abs(f-.5);if(d>bs){bs=d;b={x,y:Y0+.752,z,yaw:y,own:1}}}}return b};
+    if(br&&br!==fr)p.rec=wall(br);if(!p.rec)for(const r of rooms)if(r!==fr&&r!==br&&(p.rec=wall(r)))break;
+    if(!p.rec&&cnt){const who=(k.people||[]).find(w=>/keeper|cashier/.test(w.role));const x=who?who.x+(cnt.x-who.x)*.42:cnt.x,z=who?who.z+(cnt.z-who.z)*.42:cnt.z;p.rec={x,y:Y0+.52,z,yaw:who?Math.atan2(who.x-cnt.x,who.z-cnt.z):cnt.yaw||0,under:1}}
+    if(!p.rec&&fr)p.rec=wall(fr)}
   p.ins=l;p.R=R}
 const placeOf=R=>{if(!R)return null;if(R.door)return by[(R.door.main||R.door).id]||null;const n=String(R.id||'').replace(/^in_/,'');return by[n]||P.find(p=>p.D&&p.tpl===n&&p.poi)||null};
 function enter(R){const p=placeOf(R);if(!p)return;cur=p;furnish(p,R);mount(p,true);const b=book(p);
   // an officer who went in for the recorder is still in there
   if(b.st==='in'&&p.rec&&!R.staged){p.cop=cop(p,standAt(p.rec),Y0);p.cop.ch.yaw=p.rec.yaw+PI;duty(p.cop,'film',{p,s:1})}
-  if(R.kit&&!R.staged)owner(p,R)}
+  if(R.kit&&!R.staged){owner(p,R);if(p.tpl==='newsroom')press(p,R)}}
 function leave(){const p=cur;for(const o of[...active])if(o.inside)drop(o);if(p){const b=book(p);if(b.st==='in'||b.st==='have'){const has=b.st==='have';b.st=has?'door':'in';b.t=has?9:b.t;p.cop=null}p.R=p.ins=null}cur=null}
 const standAt=r=>({x:r.x+Math.sin(r.yaw)*.75,z:r.z+Math.cos(r.yaw)*.75});
 // the man behind the counter can be made to do it
 function owner(p,R){const o=active.find(o=>o.inside&&o.p===p),q={x:0,y:Y0,z:0,r:1.9,pri:-.1,hold:1.4,label:'Make them wipe the recording',off(){const n=R.keeper;if(!n||n.dead||n.gone||n.out||!worth(book(p).f)||blind(p)&&book(p).gone>0||!(G.player.weaponOut||!G.player.gloved)||(R.kit.uses||[]).some(u=>u.kind==='till')&&!G.state.flags?.[p.id+'_till']&&p.tpl!=='hotel')return true;q.x=n.ch.pos.x;q.z=n.ch.pos.z;return false},fn(){const n=R.keeper;speak(n,pick(['All right. All right. There. It is empty.','I never look at it anyway. It is gone, see?','Please. That was the only copy.']));G.stats?.xp?.('nerve',1);S.wipe(p.id,'owner')}};if(o)prompt(o,q)}
+// the paper buys what a camera at a gate or a counter has seen all week: who goes in and out of the station, the customs house, the bank
+const WORTH={police:320,customs:280,embassy:300,depot:260,bank:220,casino:240,hotel:180},price=id=>WORTH[by[String(id).replace(/^disk:/,'')]?.tpl]||60;
+function press(p,R){const o=active.find(o=>o.inside&&o.p===p);if(!o)return;const mine=()=>Object.keys(root().disks).filter(k=>G.inv?.has?.('disk:'+k)).sort((a,b)=>price(b)-price(a))[0];const q={x:0,y:Y0,z:0,r:1.9,pri:.05,hold:.4,anim:'Interact',get label(){return`Sell the disk from ${root().disks[mine()]?.name||'the shop'}, ${price(mine())} kr`},off(){const n=R.keeper||R.folk?.find(n=>!n.jay&&!n.dead&&!n.out&&!n.gone);if(!n||n.dead||n.out||n.gone||n.scaredT>0||G.cine||!mine())return true;q.x=n.ch.pos.x;q.z=n.ch.pos.z;return false},fn(){const k=mine(),n=price(k),g=root().disks[k]?.good;G.inv.take('disk:'+k);delete root().disks[k];G.state.cash+=n;G.ui?.cash?.(n);G.goodwill?.add?.(p.district,1,'press');speak(R.keeper||R.folk[0],g?'There is somebody on this I had better not know. We cut that part out.':'A week of who goes in and who comes out. That is a front page, if you know the faces.');emit('sold',by[k]||p,{price:n})}};prompt(o,q)}
 // ---------- things done to it ----------
 function kill(o,c,how){const p=o.p,b=book(p);if(c.dead)return;const saw=!blind(p)&&live&&live.p===p&&G.time-live.t<1&&live.c===c;c.dead=true;b.dead[key(c)]=1800;if(c.m){if(how==='cut')MD.glow(c.m,false);else MD.wreck(c.m)}if(c.j)c.j.userData.cable.visible=how!=='cut';if(how!=='cut'){G.audio.play('impact_glass',{pos:c.m?.position,vol:.8});G.fx?.burst?.(V(c.x,c.y,c.z),V(Math.sin(c.yaw),.2,Math.cos(c.yaw)),'spark');G.bus.emit('noise',V(ppos().x,ppos().y,ppos().z),16,G.player);G.heat.crime('vandal',ppos(),{r:9})}
   // the last thing it saw was him
@@ -81,7 +90,7 @@ function kill(o,c,how){const p=o.p,b=book(p);if(c.dead)return;const saw=!blind(p
 function smash(p,how){const b=book(p);if(b.gone>0)return;const o=active.find(o=>o.p===p&&o.rec);if(o?.rec){MD.wreck(o.rec);G.audio.play('impact_metal',{pos:o.rec.position,vol:.8});if(how!=='melted')G.bus.emit('noise',V(ppos().x,ppos().y,ppos().z),14,G.player)}wipe(p,how);b.gone=1500;if(o)show(o);G.heat.crime('vandal',ppos(),{r:9})}
 function wipe(p,how='wiped'){const b=book(p),had=worth(b.f);if(p.cop&&!p.cop.dead&&b.st==='in')free(p.cop);b.f=null;b.st='';b.t=0;live=live?.p===p?null:live;if(had)G.ui?.toast?.(how==='disk'?'You have the recording':'The recording is gone');emit(how==='disk'?'disk':'wiped',p,{how,had})}
 function pull(p){const b=book(p),had=b.f;G.audio.play('drawer',{vol:.6});wipe(p,'disk');b.gone=1500;give(p,had);const o=active.find(o=>o.p===p&&o.rec);if(o)show(o);G.heat.crime('theft',ppos(),{r:5})}
-function give(p,f){const good=worth(f);root().disks[p.id]={name:p.name,good,k:{...(f?.k||{})}};const n=p.name.replace(/^the /,'');G.inv?.add?.('disk:'+p.id,1,{name:'Recorder disk, '+n,desc:good?'You are on it. As long as it is in your pocket, nobody else can look at it.':'Hours of an empty room.',kind:'paper'})}
+function give(p,f){const good=worth(f);root().disks[p.id]={name:p.name,good,k:{...(f?.k||{})}};const n=p.name.replace(/^the /,'');G.inv?.add?.('disk:'+p.id,1,{name:'Recorder disk, '+n,desc:good?'You are on it. As long as it is in your pocket, nobody else can look at it.':'Hours of people at a door. A newspaper might pay for it.',kind:'paper'})}
 // ---------- recording ----------
 function rec(p,kind){if(blind(p)||!live||live.p!==p)return;const b=book(p),new_=!worth(b.f);if(/^(in|have|door|out|car|body|away)$/.test(b.st))return;b.f=add(b.f,kind,live.D);if(new_){b.st='film';b.t=0;S.first=G.time;emit('filmed',p,{kind})}}
 const fake={ch:{pos:V()}};
@@ -132,9 +141,9 @@ function guard(o,dt){const p=o.p,R=p.R;if(!WATCH.test(p.tpl)||!R?.folk||!p.scr||
 // ---------- every frame ----------
 export function updateCctv(dt){if(!S||!G.started)return;if(!S.ok){if(!G.rooms?.doors?.length)return;S.ok=1;places();loaded();LV=sign()}
   const R=G.inside;if(R!==S.R){if(S.R)leave();S.R=R;if(R)enter(R)}
-  if((ft-=dt)<=0){const h=.2;ft=h;if(!R)for(const p of P){if(!p.out.length&&!p.box)continue;const d=di(ppos(),p),o=active.find(o=>o.p===p&&!o.inside);if(!o&&d<62)mount(p,false);else if(o&&d>78)drop(o)}else for(const o of[...active])if(!o.inside)drop(o);
+  if((ft-=dt)<=0){const h=.2;ft=h;if(!R)for(const p of P){if(!p.out.length&&!p.box)continue;const d=di(ppos(),p),o=active.find(o=>o.p===p&&!o.inside);if(!o&&d<62)mount(p,false);else if(o&&d>78)drop(o);else if(o)o.g.visible=d<44}else for(const o of[...active])if(!o.inside)drop(o);
     watch(h);fires()}
-  if((st-=dt)<=0){const h=.5;st=h;stages(h);const s=root();if(s!==S.book)loaded();if(s.known){if((s.known.t-=h)<=0){s.known=null;W.film=null}else{if(s.known.show>0)s.known.show-=h;know()}}else W.film=null;for(const o of active)if(o.inside)guard(o,h);list();anton();if(live&&G.time-live.t>60)live=null}
+  if((st-=dt)<=0){const h=.5;st=h;stages(h);const s=root();if(s!==S.book)loaded();if(s.known){if((s.known.t-=h)<=0){s.known=null;W.film=null}else{if(s.known.show>0)s.known.show-=h;know()}}else W.film=null;for(const o of active){if(o.inside)guard(o,h);/* a mission that begins or ends empties the list of prompts */if(o.pr.length&&!G.prompts.includes(o.pr[0]))G.prompts.push(...o.pr)}list();anton();if(live&&G.time-live.t>60)live=null}
   // lamps blink, one in three turns
   const bl=(G.time*1.6)%1<.55;for(const o of active){const dark=blind(o.p);for(const c of o.cams){if(!c.m||c.dead)continue;if(c.pan&&!dark){c.turn=Math.sin(G.time*.32+c.x)*c.pan;c.m.userData.head.rotation.y=c.turn}MD.glow(c.m,!dark&&(c===S.on?true:bl))}
     if(o.scr&&(mt-=dt)<0){mt=1.3;const p=G.player.ch.pos,s=o.scr.position,d=di(p,s);if(d<5.5&&G.phys.clear({x:p.x,y:Y0+1.6,z:p.z},{x:s.x+Math.sin(o.scr.rotation.y)*.1,y:s.y,z:s.z+Math.cos(o.scr.rotation.y)*.1}))MD.draw(o.scr,{dark,rooms:o.p.R?.kit?.rooms,cams:o.cams,men:[{x:p.x,z:p.z,me:1},...G.npcs.filter(n=>!n.gone).map(n=>n.ch.pos)]});else mt=.4}}}
@@ -157,7 +166,7 @@ export function initCctv(){if(S)return S;S=G.cctv={P,seen:false,on:null,ok:0,R:n
   disk:(id,take)=>{const p=find(id);if(!p)return null;const k='disk:'+p.id;if(!G.inv?.has?.(k))return null;const d=root().disks[p.id]||{name:p.name};if(take)G.inv.take(k);return d},
   // missions: a locked recorder says why; label names the prompt; spot is where it stands (null while the room is shut)
   lock:(id,why=true)=>{const p=find(id);if(p)p.locked=why||null},label:(id,t)=>{const p=find(id);if(p)p.label=t||null},spot:id=>{const p=find(id);if(!p)return null;const r=p.box||(here(p)?p.rec:null);return r?{x:r.x,y:r.y,z:r.z,yaw:r.yaw}:{x:p.x,y:p.y,z:p.z,door:true}},
-  rec:(id,kind='crime')=>{const p=find(id);if(p)rec(p,kind)},price:id=>root().disks[String(id).replace(/^disk:/,'')]?.good?260:20};
+  rec:(id,kind='crime')=>{const p=find(id);if(p)rec(p,kind)},price};
   RUNS.film=film;
   // whatever he does while a camera has him in the picture is on the film
   G.bus.on('crime',(k,p,o)=>{if(live&&G.time-live.t<1.3&&S.seen){live.k=G.time;rec(live.p,k)}});G.bus.on('robbed',()=>{if(live&&G.time-live.t<1.3&&S.seen){live.k=G.time;rec(live.p,'robbery')}});

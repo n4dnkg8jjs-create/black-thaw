@@ -1,7 +1,7 @@
 // The drawn map of Varnholm. Everything comes from the real layout: coast, canal, streets, houses, hills.
 // Drawn in map metres into square tiles at five scales; the big map and the small one use the same tiles.
 import * as L from '../world/layout.js';import {rng,fbm,noise2,clamp,smooth} from '../core/util.js';
-export const PAL={paper:'#dfe6e3',land:'#cdd6d2',town:'#d9e0dd',block:'#c3cdc8',yard:'#b7c1bc',park:'#bcc8b4',house:'#93a09a',shed:'#a4afaa',civic:'#6f7d77',jay:'#d39a8c',line:'#101a17',soft:'#5c6964',road:'#f4f7f6',edge:'#7c8883',water0:'#7f959b',water1:'#97aaaf',water2:'#abbbbf',water3:'#bcc9cb',ice:'#e9efef',blue:'#101a17',red:'#b92d18',green:'#6b7a2a',pencil:'#2a3833',yolk:'#f2b22a'};
+export const PAL={paper:'#dfe6e3',land:'#cdd6d2',town:'#d9e0dd',block:'#c3cdc8',yard:'#b7c1bc',park:'#bcc8b4',house:'#93a09a',shed:'#a4afaa',civic:'#6f7d77',jay:'#d39a8c',line:'#101a17',soft:'#5c6964',road:'#f4f7f6',edge:'#7c8883',water0:'#7f959b',water1:'#97aaaf',water2:'#abbbbf',water3:'#bcc9cb',ice:'#e9efef',blue:'#101a17',red:'#b92d18',green:'#6b7a2a',pencil:'#2a3833',yolk:'#f2b22a',side:'#2672b4'};
 const H=L.HALF,{lineAt,blockC,PITCH,ROAD,CANAL,N,SEA,BLK,CELL,GN,HG,PIERS,SPECIAL,BUILDINGS}=L;
 export const LEVELS=[.4,.8,1.6,3.2,6.4],TILE=512;
 const TRAM_Z=5,TRAM_X=3,RED='#b92d18';

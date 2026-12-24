@@ -57,10 +57,10 @@ export const Gunplay={
     if(!want){if(g.ammo===0&&g.res>0&&!(this.reloading>0)&&(this.autoR=(this.autoR??.12)-dt)<0&&!this.inWay(false))this.reload();return}
     const b=car?(this.reloading>0?(g.ammo>0?(this.cancelReload(),null):{text:'Reloading',wait:1}):this.eqT>0?{text:'',wait:1}:null):this.inWay(true);
     this.waitR=b?b.k||b.text:g.cd>0?'cycle':ch.aim<=.55?'raise':'';
-    // a pull is kept until he can shoot: as long as the trigger is down, otherwise for a good second
-    if(b){if(b.text&&(!b.wait||now-this.trg>.18))this.why(b.text);if(!b.wait)this.trg=0;else if(this.trg&&!held&&now-this.trg>1.1)this.trg=0;return}
+    // a pull is kept until he can shoot: as long as the trigger is down, otherwise for most of a second: later nobody expects the shot any more
+    if(b){if(b.text&&(!b.wait||now-this.trg>.18))this.why(b.text);if(!b.wait)this.trg=0;else if(this.trg&&!held&&now-this.trg>.8)this.trg=0;return}
     if(!car)this.fireT=1.1;
-    if(g.cd>0)return void(this.trg&&now-this.trg>1.4&&(this.trg=0));
+    if(g.cd>0)return void(this.trg&&!held&&now-this.trg>.8&&(this.trg=0));
     if(g.ammo>0){if(car||ch.aim>.55){this.trg=0;this.autoR=.16;car?this.shootCar(g):this.shoot(g)}return}
     if(g.res>0){this.reload();this.why('Reloading');this.trg=0;return}
     // nothing left at all: a dry click, and the next press draws something that is loaded

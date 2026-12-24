@@ -7,7 +7,7 @@ const PT={},parted=id=>{const m=A.models['char_'+id];if(!m)return false;if(PT[id
 // a named man has his own body; if it has not arrived yet he looks as his kind does, and it is there the next time
 const bodyOf=b=>{const m=A.models['char_'+b];if(!m&&STAND[b])return b;if(m)return m.scene.userData.missing?null:b;model('char_'+b).catch?.(()=>{});return null};
 const districtOf=(x,z)=>L.district(x,z);
-const CIV=['civ_m1','civ_m2','civ_m3','civ_m4','civ_m5','civ_m3','civ_f1','civ_f2','civ_f3','civ_f4','civ_f2','civ_f4','civ_f1','civ_f3','worker','suit_m','suit_f'],COATS=[0xffffff,0xc8b8a0,0x9fb0c0,0xb09090,0x98a890,0xd8c8b0,0x8a8f98,0xa88870];
+const CIV=['civ_m1','civ_m2','civ_m3','civ_m4','civ_m5','civ_m6','civ_f1','civ_f2','civ_f3','civ_f4','civ_f5','civ_f6','civ_f1','civ_f3','worker','suit_m','suit_f'],COATS=[0xffffff,0xc8b8a0,0x9fb0c0,0xb09090,0x98a890,0xd8c8b0,0x8a8f98,0xa88870];
 const LODD={low:22,medium:30,high:38};
 let think=0,frameN=0,nid=0;
 // things on the pavement that people walk around: radius in metres

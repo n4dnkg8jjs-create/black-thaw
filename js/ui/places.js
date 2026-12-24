@@ -1,8 +1,8 @@
 // What the map knows about places: name, kind, what you can do there, opening hours, and what Elias pencilled next to it.
 // k = kind (see KINDS); s = drawing in assets/ui/places.webp; p = importance for labels (3 = always wins)
-export const KINDS={job:['Main work','job'],side:['Side work','side'],safe:['Safehouses','safe'],shop:['Shops','cash'],sight:['Landmarks','sight'],jay:['Closed to civilians','jay'],door:['Open doors','door']};
+export const KINDS={job:['Orders','job'],side:['Side work','side'],safe:['Safehouses','safe'],shop:['Shops','cash'],sight:['Landmarks','sight'],jay:['Closed to civilians','jay'],door:['Open doors','door']};
 export const PLACES={
- hideout:{n:"Elias's flat",k:'safe',i:'home',p:3,t:'Klockgatan, top floor. The street door sticks, so lift it.',d:['Rest and save','Change clothes and face','Pick up what is behind the bookcase'],h:'You have the key'},
+ hideout:{n:"Elias's shelter",k:'safe',i:'home',p:3,t:'Klockgränd, the iron door in the back lane. A shelter from the war that nobody has on a list.',d:['Rest and save','Change clothes and face','Fetch weapons from the locked room'],h:'You have the key'},
  // shops
  gunsmith:{n:'Lindqvist sporting arms',k:'shop',i:'gun',p:2,t:'Three generations of hunting rifles in the window. The rest is under the counter.',d:['Buy weapons and ammunition'],h:'Rings open day and night'},
  scrapyard:{n:'Back of the scrapyard',k:'shop',i:'gun',p:2,s:'scrapyard',t:'A caravan between the stacks. Cash only, no names.',d:['Buy weapons and ammunition'],h:'Always somebody there'},
@@ -15,7 +15,7 @@ export const PLACES={
  // landmarks
  church:{n:'St. Birgitta',k:'sight',p:3,s:'church',t:'The burial book for 1918 is still in the vestry.',d:['Step inside'],h:'Never locked'},
  square:{n:'Market square',k:'sight',p:2,t:'Stalls by day, patrols by night.',d:[]},
- hotel:{n:'Hotel Varn',k:'sight',p:2,s:'hotel',t:'The seventh floor was booked for a delegation that never came.',d:[]},
+ hotel:{n:'Hotel Varn',k:'sight',p:2,s:'hotel',t:'Seventh floor closed since January. Water damage, they say.',d:[]},
  plaza:{n:'Aldridge Plaza',k:'sight',p:2,s:'plaza',t:'Renamed twice since the war began.',d:[]},
  newsroom:{n:'Information Office',k:'sight',p:2,s:'newsroom',t:'Varnholm Today is written here, some of it before it happens.',d:[]},
  broadcast:{n:'Broadcast centre',k:'sight',p:2,s:'broadcast',t:'The mast can be seen from the ice.',d:[]},
@@ -46,7 +46,7 @@ export const PLACES={
  barracks:{n:'Barracks',k:'jay',p:2,s:'barracks',t:'',d:[],w:'J.A.Y. uniform'},lab:{n:'Marsh Laboratory',k:'jay',p:3,s:'lab',t:'',d:[],w:'J.A.Y. uniform or laboratory coat'},plant:{n:'Neutraliser plant',k:'jay',p:2,s:'plant',t:'',d:[],w:'J.A.Y. uniform or laboratory coat'},
  depot:{n:'Vehicle depot',k:'jay',p:2,s:'depot',t:'',d:[],w:'J.A.Y. uniform'},helipad:{n:'Helipad',k:'jay',p:1,s:'helipad',t:'',d:[],w:'J.A.Y. uniform'},container_yard:{n:'Container yard',k:'jay',p:2,s:'container_yard',t:'',d:[],w:'J.A.Y. uniform or dock coat'},crane_dock:{n:'Crane dock',k:'jay',p:2,s:'crane_dock',t:'',d:[],w:'J.A.Y. uniform or dock coat'},
  fuel1:{n:'Fuel depot A',k:'jay',p:1,s:'fuel1',t:'',d:[],w:'J.A.Y. uniform'},fuel2:{n:'Fuel depot B',k:'jay',p:1,s:'fuel1',t:'',d:[],w:'J.A.Y. uniform'},fuel3:{n:'Fuel depot C',k:'jay',p:1,s:'fuel1',t:'',d:[],w:'J.A.Y. uniform'},
- prison:{n:'Prison',k:'jay',p:3,s:'prison',t:'Apparatus 9 stands in the east wing.',d:[],w:'J.A.Y. uniform'},airfield:{n:'Airfield',k:'jay',p:2,s:'airfield',t:'',d:[],w:'J.A.Y. uniform'},crash_site:{n:'The wreck in the woods',k:'jay',p:2,s:'crash_site',t:'The delegates\u2019 aircraft came down here and burned. Fenced off since.',d:[],w:'J.A.Y. uniform'},checkpoint_n:{n:'North checkpoint',k:'jay',i:'halt',p:2,t:'Papers and a look at your face.',d:[]},dock_gate:{n:'Dock gate',k:'jay',i:'halt',p:1,t:'',d:[]},
+ prison:{n:'Prison',k:'jay',p:3,s:'prison',t:'Apparatus 9 stands in the east wing.',d:[],w:'J.A.Y. uniform'},airfield:{n:'Airfield',k:'jay',p:2,s:'airfield',t:'',d:[],w:'J.A.Y. uniform'},crash_site:{n:'The wreck in the woods',k:'jay',p:2,s:'crash_site',t:'An aircraft came down here in January and burned. Fenced off since.',d:[],w:'J.A.Y. uniform'},checkpoint_n:{n:'North checkpoint',k:'jay',i:'halt',p:2,t:'Papers and a look at your face.',d:[]},dock_gate:{n:'Dock gate',k:'jay',i:'halt',p:1,t:'',d:[]},
  substation1:{n:'Substation 1',k:'sight',p:0,s:'substation1',t:'',d:[]},substation2:{n:'Substation 2',k:'sight',p:0,s:'substation1',t:'',d:[]},substation3:{n:'Substation 3',k:'sight',p:0,s:'substation1',t:'',d:[]},substation4:{n:'Substation 4',k:'sight',p:0,s:'substation1',t:'',d:[]}
 };
 // pencilled by hand: [x, z, text, turn, smallest scale it shows at]

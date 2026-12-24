@@ -1,20 +1,22 @@
 // Hands: finger shapes written as joint angles, grips that close round a bar of any thickness, wrists that bend like wrists,
 // and reaching: put a palm or a grip on a point in the world (door handle, wheel, cup, another person) and keep it there.
 import * as THREE from 'three';
-import {qm,qcm,qax,rot,nlerp,IX,FX,PAR,rest,handQ} from './anim.js';
+import {qm,qcm,qax,rot,nlerp,IX,FX,PAR,rest,handQ,N} from './anim.js';
+import {arm,STD} from './arms.js';
 const D2=Math.PI/180;
 // ---- shapes. f = index to little finger: [knuckle, middle joint, end joint, spread toward the thumb] in degrees.
 // th = thumb: [swing away from the palm, bend at the root across the palm, second joint, end joint, roll of the pad toward the fingers].
 // The thumbs were solved so that their tips touch what they should (tools/mocap/hands_solve.mjs).
 export const SHAPES={
+  ground:{f:[[-12,4,2,5],[-12,4,2,0],[-12,5,3,-5],[-11,6,3,-11]],th:[58,-12,12,12,35]},
   flat:{f:[[4,6,4,3],[3,7,4,0],[4,8,5,-3],[7,9,6,-7]],th:[55,-9,24,23,35]},
-  relax:{f:[[22,30,16,3],[29,36,18,0],[34,40,20,-2],[36,38,22,-5]],th:[14,-2,34,20,46]},
-  relax2:{f:[[16,24,12,4],[24,30,15,1],[31,37,19,-2],[37,42,24,-5]],th:[27,-3,35,18,46]},
-  relax3:{f:[[30,42,22,2],[36,46,24,0],[40,48,26,-2],[41,46,26,-4]],th:[-1,2,27,22,42]},
+  relax:{f:[[15,20,12,3],[20,25,15,0],[25,30,19,-2],[30,34,23,-5]],th:[22,-9,20,12,44]},
+  relax2:{f:[[11,16,9,4],[17,21,12,1],[23,28,16,-2],[30,34,22,-5]],th:[30,-10,18,10,44]},
+  relax3:{f:[[21,27,16,2],[26,31,18,0],[30,35,21,-2],[33,37,24,-4]],th:[14,-7,22,14,42]},
   open:{f:[[-4,8,5,9],[-3,8,5,2],[-1,10,6,-6],[2,12,8,-14]],th:[61,-22,15,60,-9]},
   spread:{f:[[-10,14,9,13],[-9,15,9,3],[-6,17,10,-8],[-2,19,12,-19]],th:[49,-22,-6,67,-8]},
   claw:{f:[[2,46,28,8],[4,48,30,1],[7,50,32,-7],[10,50,34,-14]],th:[3,-22,30,49,26]},
-  cup:{f:[[26,28,14,2],[30,31,16,0],[33,33,18,-2],[36,35,20,-3]],th:[-14,-4,20,26,33]},
+  cup:{f:[[23,25,14,2],[26,28,16,0],[29,31,18,-2],[33,34,21,-3]],th:[8,-8,20,15,38]},
   fist:{f:[[82,100,58,-2],[84,102,62,0],[86,102,62,2],[88,98,62,5]],th:[-10,0,40,59,9]},
   loosefist:{f:[[56,76,40,0],[62,82,42,0],[66,84,44,1],[68,80,44,2]],th:[-14,0,27,43,13]},
   point:{f:[[6,8,5,1],[72,94,52,0],[78,96,56,2],[82,92,54,4]],th:[-14,-3,39,57,9]},
@@ -55,7 +57,9 @@ export function bakeShape(s){const o=new Float32Array(120);for(let h=0;h<2;h++){
     const[sw,bd,m,e,rl]=s.th,b=[TB[0],g*TB[1],g*TB[2]];for(let k=0;k<3;k++){const i=h*15+12+k;if(k===0){ax4(Dq,0,g*TD[0],TD[1],TD[2],g*rl*D2);ax4(Dq,4,...b,bd*D2);qm(Dq,8,Dq,4,Dq,0);ax4(Dq,4,1,0,0,-sw*D2);qm(Dq,0,Dq,4,Dq,8)}else ax4(Dq,0,...b,[0,m,e][k]*D2);setJ(o,i,FX[i],Dq,0)}}
   return o}
 export const mix=(a,b,k)=>{const o=a.slice();for(let e=0;e<120;e+=4)nlerp(o,e,b,e,k);return o};
-export function initHands(){if(RG)return;handQ(new Float64Array(4),0,0,1,0,0,0,-1,0);RG=rest.G;for(const k in SHAPES)HAND[k]=bakeShape(SHAPES[k]);HAND.grip=HAND.trigger;HAND.wheel=barOf(.014).set;HAND.rail=barOf(.021).set;HAND.bottle=barOf(.034).set;HAND.torch=barOf(.018).set;HAND.handle=barOf(.011).set;HAND.haft=barOf(.017).set}
+// hands that hold nothing: these shapes are never held still
+const SOFT=['relax','relax2','relax3','open','spread','beg','cup','claw'];
+export function initHands(){if(RG)return;handQ(new Float64Array(4),0,0,1,0,0,0,-1,0);RG=rest.G;for(const k in SHAPES)HAND[k]=bakeShape(SHAPES[k]);for(const k of SOFT)HAND[k].soft=1;HAND.grip=HAND.trigger;HAND.wheel=barOf(.014).set;HAND.rail=barOf(.021).set;HAND.bottle=barOf(.034).set;HAND.torch=barOf(.018).set;HAND.handle=barOf(.011).set;HAND.haft=barOf(.017).set}
 // ---- bars ----
 const bars=new Map();
 // everything about gripping a bar of radius r (metres): finger angles, and where the bar passes the hand
@@ -77,6 +81,18 @@ export function wrist(r,side,limit=1){const h=side?IX.hand_r:IX.hand_l,e=side?IX
   qax(t,0,ax,ay,az,-give);qm(t,4,t,0,t,4);if(limit){ // what is left: roll about the forearm, then bend
     const lw=limit>1?.75+limit-1.22:.75,w=Math.max(-lw,Math.min(lw,tw-give));qax(t,0,ax,ay,az,-(tw-give));qm(t,8,t,4,t,0);const a=2*Math.acos(Math.min(1,Math.abs(t[11]))),mx=limit>1?limit:1.22;if(a>mx){const s=Math.sin(mx/2)/(Math.sin(a/2)||1)*(t[11]<0?-1:1);t[8]*=s;t[9]*=s;t[10]*=s;t[11]=Math.cos(mx/2)}qax(t,0,ax,ay,az,w);qm(t,4,t,8,t,0)}
   qm(l,o,t,4,RQ,o);qax(t,0,ax,ay,az,give);qm(t,4,l,e*4,t,0);for(let k=0;k<4;k++)l[e*4+k]=t[4+k]}
+// ---- a free hand is never stiff: it lags a little behind the arm, hangs straight when the arm hangs, and the wrist drifts slowly. S = the person, i = side, k = how free the hand is ----
+const w9=new Float64Array(16);
+export function looseHand(S,i,k,dt){const r=S.r,h=i?IX.hand_r:IX.hand_l,H=h*4,e=(i?IX.lowerarm_r:IX.lowerarm_l),q=r.gq,l=r.lq,RQ=rest.RQ,A=(S.lhq??=[new Float64Array(5),new Float64Array(5)])[i];
+  // straight wrist for a hanging arm
+  const fy=(r.gp[h*3+1]-r.gp[e*3+1])/(Math.hypot(r.gp[h*3]-r.gp[e*3],r.gp[h*3+1]-r.gp[e*3+1],r.gp[h*3+2]-r.gp[e*3+2])||1),hang=Math.max(0,Math.min(1,(-fy-.55)/.35)),T=S.t,sd=S.seed+i*17.3;
+  for(let c=0;c<4;c++)w9[c]=l[H+c];if(hang>0){// keep the roll, take most of the bend away
+    const L=rest.RT,n=Math.hypot(L[h*3],L[h*3+1],L[h*3+2])||1,ax=L[h*3]/n,ay=L[h*3+1]/n,az=L[h*3+2]/n;t[0]=-RQ[H];t[1]=-RQ[H+1];t[2]=-RQ[H+2];t[3]=RQ[H+3];qm(t,4,w9,0,t,0);if(t[7]<0)for(let c=4;c<8;c++)t[c]=-t[c];const tw=2*Math.atan2(t[4]*ax+t[5]*ay+t[6]*az,t[7]);qax(t,0,ax,ay,az,tw);qm(t,8,t,0,RQ,H);nlerp(w9,0,t,8,hang*.62*k)}
+  // slow drift: the hand sinks and lifts, and turns a little
+  const a=(Math.sin(T*.71+sd)*.5+Math.sin(T*1.33+sd*2.1)*.3)*.075*k,b=(Math.sin(T*.53+sd*1.7)+.5*Math.sin(T*1.13+sd))*.045*k;qax(t,0,0,0,1,a);qm(t,4,w9,0,t,0);qax(t,0,0,1,0,b);qm(w9,0,t,4,t,0);
+  qm(w9,4,q,e*4,w9,0); // where the hand would look now
+  // follow through
+  if(A[4]&&dt>0&&dt<.2){let d=0;for(let c=0;c<4;c++)d+=A[c]*w9[4+c];if(d<0)for(let c=0;c<4;c++)A[c]=-A[c];d=Math.min(1,Math.abs(d));nlerp(A,0,w9,4,1-Math.exp(-17*dt));d=0;for(let c=0;c<4;c++)d+=A[c]*w9[4+c];const an=2*Math.acos(Math.min(1,Math.abs(d))),mx=.38;if(an>mx)nlerp(A,0,w9,4,1-mx/an);nlerp(w9,4,A,0,k)}else for(let c=0;c<4;c++)A[c]=w9[4+c];A[4]=1;for(let c=0;c<4;c++)A[c]=A[c]+(w9[4+c]-A[c])*(1-k);r.setG(h,w9,4)}
 // ---- hands on a gun. Everything is measured on the model once per weapon: where its grip and its fore-end are and how thick, then both hands close round
 // that, and the index finger is solved so that it lies on the trigger. In the weapon's own space: +z muzzle, +y up, +x left. ----
 const gunCache=new Map(),TIP=new Float64Array(3),fq=new Float64Array(12);
@@ -96,11 +112,14 @@ export function gunGrip(W){let g=gunCache.get(W.id);if(g)return g;const o=W.obj;
   const L={q:new Float64Array(4),p:new Float64Array(3)},gl=W.glP;let set=null;
   if(pist){const rr=Math.min(.034,r+.01),b=barOf(rr);gripFrame(L.p,L.q,false,{...b,a:.42},at[0]-.004,at[1]-.008,at[2]+.007,...ax,-.95,0,-.05);set=b.set}
   else if(gl){const mag=W.magP&&Math.abs(W.magP.z-gl.z)<.05&&mv.length?cut(mv,1,gl.y-.045,()=>true):null,vg=mag?null:cut(tris,1,gl.y-.036,(x,z)=>Math.abs(z-gl.z)<.075&&Math.abs(x)<.035);
-    if(mag){const z=(mag.a0+mag.a1)/2,b=barOf(Math.min(.026,(mag.x1-mag.x0+mag.a1-mag.a0)/4+.002));gripFrame(L.p,L.q,false,{...b,a:.35},0,gl.y-.035,z,0,1,.05,-.8,0,.6);set=b.set}
-    else if(vg&&vg.a1-vg.a0<.062&&vg.a1-vg.a0>.015){const b=barOf(Math.max(.014,Math.min(.026,(vg.x1-vg.x0+vg.a1-vg.a0)/4)));gripFrame(L.p,L.q,false,{...b,a:.4},0,gl.y-.012,(vg.a0+vg.a1)/2,0,1,.05,-.8,0,.6);set=b.set}
+    if(mag){const z=(mag.a0+mag.a1)/2,b=barOf(Math.min(.026,(mag.x1-mag.x0+mag.a1-mag.a0)/4+.002));gripFrame(L.p,L.q,false,{...b,a:.35},0,gl.y-.035,z,.12,1,-.12,-.75,0,-.55);set=b.set}
+    else if(vg&&vg.a1-vg.a0<.062&&vg.a1-vg.a0>.015){const b=barOf(Math.max(.014,Math.min(.026,(vg.x1-vg.x0+vg.a1-vg.a0)/4)));gripFrame(L.p,L.q,false,{...b,a:.4},0,gl.y-.012,(vg.a0+vg.a1)/2,.12,1,-.12,-.75,0,-.55);set=b.set}
     else{const c=cut(tris,2,gl.z,(x,y)=>Math.abs(x)<.05&&y>gl.y-.055&&y<gl.y+.06)||{x0:-.024,x1:.024,a0:gl.y-.025,a1:gl.y+.025},w=c.x1-c.x0,h=Math.min(c.a1-c.a0,w*1.25),rr=Math.max(.02,Math.min(.03,(w+h)/4)),b=barOf(Math.min(.036,rr*1.15));gripFrame(L.p,L.q,false,{...b,n:rr+.013,a:.72},0,c.a0+h*.5,gl.z,0,0,1,-.42,1,0);set=b.set}}
   if(set){L.set=set;L.v=new THREE.Vector3(...L.p);L.Q=new THREE.Quaternion(...L.q);g.l=L}
   gunCache.set(W.id,g);return g}
+// where the fingers and the palm of a hand turned by q look, for the arm solver
+const AR={q:null,f:[0,0,0],n:[0,0,0],pole:null,w:1,cl:0},iq=new Float64Array(8);
+function handAxes(q,i){const G=rest.G,o=(i?IX.hand_r:IX.hand_l)*4;iq[0]=-G[o];iq[1]=-G[o+1];iq[2]=-G[o+2];iq[3]=G[o+3];qm(iq,4,q,0,iq,0);rot(AR.f,0,iq,4,i?-1:1,0,0);rot(AR.n,0,iq,4,0,-1,0);AR.q=q}
 // ---- reaching ----
 const P=new Float64Array(3),Q=new Float64Array(4),p0=new THREE.Vector3(),n0=new THREE.Vector3(),z0=new THREE.Vector3(),m0=new THREE.Matrix4(),q0=new THREE.Quaternion(),pv=new Float64Array(3);
 const v3=(a,o)=>a.isVector3?o.copy(a):o.set(a[0],a[1],a[2]),sm=x=>{x=x<0?0:x>1?1:x;return x*x*(3-2*x)};
@@ -110,7 +129,8 @@ class Hands{
   // o.at = point (Vector3, [x,y,z]); o.on = Object3D whose own axes `at`, `n`, `f`, `z` are given in (moves with it); without it they are world axes
   // o.n = where the palm looks. Then ONE of: o.z = along a bar on the thumb's side, with o.r = its radius in metres (closes the fingers round it);
   // o.f = where the fingers point (palm flat on a surface); o.tip = true with o.f: the finger tips touch the point instead of the palm
-  // o.shape = finger shape (SHAPES), o.t = seconds to get there, o.k = 0..1 how much, o.pole = [x,y,z] where the elbow points (body axes, x to the left)
+  // o.shape = finger shape (SHAPES), o.t = seconds to get there, o.k = 0..1 how much, o.pole = [x,y,z] where the elbow would like to point (body axes, x to the left; leave it out and it finds its own place),
+  // o.face = true when the hand belongs at the face or the head (else the arm keeps away from it)
   reach(s,o){const i=SIDE(s),R=this.rc??=[null,null],old=R[i];const h={w:old?old.w:0,t:.28,k:1,...o};if(h.z){h.bar=barOf(h.r??.015)}h.set=h.shape?HAND[h.shape]||HAND.cup:h.bar?h.bar.set:HAND.wipe;h.pre=mix(h.set,HAND.open,h.bar||h.tip?.45:.1);if(old&&old.w>.01&&!o.snap){h.from=old.pq?.slice();h.fw=1}if(o.snap)h.w=h.k;R[i]=h;return h}
   // let go
   release(s,t=.25){const R=this.rc;if(!R)return;for(const i of s===undefined?[0,1]:[SIDE(s)]){const h=R[i];if(h){h.out=1;h.t=t}}}
@@ -119,6 +139,13 @@ class Hands{
   // both hands on a steering wheel. node: origin at the hub, z along the steering column toward the driver, rim = {r: radius to the middle of the rim, t: half its thickness}.
   // Call it every frame with a = how far the node is turned about its z. The hands turn with the wheel up to about 50 degrees, then the rim slides through them. one = 'l' or 'r' for one hand
   wheel(node,a=0,rim=node.userData?.rim||{r:.175,t:.014},one){const m=Math.max(-.9,Math.min(.9,a))-a;for(let i=0;i<2;i++){const s=i?'r':'l';if(one&&one!==s)continue;const f=(i?.2:Math.PI-.2)+m,c=Math.cos(f),n=Math.sin(f),g=i?1:-1;let h=this.rc?.[i];if(!h||h.on!==node||h.out)h=this.reach(s,{on:node,at:[0,0,0],n:[0,0,-1],z:[0,1,0],r:rim.t});h.at=[c*rim.r,n*rim.r,0];h.z=[-n*g,c*g,0];h.n=[-c,-n,-.45-1.1*Math.max(0,n)]}}
+  // For a film's own frame code, called AFTER ch.update (also after bones were turned by hand): the wrist to p, fingers toward f, palm toward n (world, Vector3 or [x,y,z]); done at once.
+  // o.pole = where the elbow would like to be (world direction), o.w = weight, o.shape = finger shape or o.curl 0 open .. .5 at rest .. 1 fist, o.palm = true: p is where the middle of the palm lies, o.face = the hand belongs at the face.
+  handTo(s,p,f,n,o={}){const S=this,r=S.r,i=SIDE(s),w=o.w??1;if(w<.01||!S.boneOK)return;if(S.ext){for(let j=1;j<N;j++){const q=S.bl[j].quaternion,k=j*4;r.lq[k]=q._x;r.lq[k+1]=q._y;r.lq[k+2]=q._z;r.lq[k+3]=q._w}r.has.fill(0);r.fk()}
+    v3(p,p0);v3(f,z0).normalize();v3(n,n0).addScaledVector(z0,-n0.dot(z0));if(n0.lengthSq()<1e-6)n0.set(0,-1,0).addScaledVector(z0,z0.y);n0.normalize();const T=S.t||0,sd=S.seed+i*7,a=.022*(Math.sin(T*.8+sd)+.5*Math.sin(T*1.7+sd*2));z0.addScaledVector(n0,a);
+    if(o.palm)palmFrame(P,Q,!!i,p0.x,p0.y,p0.z,z0.x,z0.y,z0.z,n0.x,n0.y,n0.z);else{P[0]=p0.x;P[1]=p0.y;P[2]=p0.z;handQ(Q,0,i,z0.x,z0.y,z0.z,n0.x,n0.y,n0.z)}
+    handAxes(Q,i);const e=o.pole;let x,y,z;if(e){x=e.x??e[0];y=e.y??e[1];z=e.z??e[2]}else{const g=i?-1:1,c=Math.cos(S.yaw),d=Math.sin(S.yaw);x=.45*g*c-.25*d;y=-.75;z=-.45*g*d-.25*c}AR.pole=[x,y,z];AR.w=w;AR.prev=(S.hpv??=[new Float64Array(6),new Float64Array(6)])[i];AR.ground=S.pos.y;AR.M=S.meas||STD;AR.hk=o.face?0:.8;arm(r,i,P[0],P[1],P[2],AR);
+    let F=o.shape&&HAND[o.shape];if(!F&&o.curl!=null){const c=Math.max(0,Math.min(1,o.curl+.05*Math.sin(T*.6+sd)));F=c<.5?mix(HAND.open,HAND.relax,c*2):mix(HAND.relax,HAND.fist,c*2-1)}if(F)S.fingers(i,F,w);S.write();S.ext=true}
   // the other way round: a thing held in the hand follows the hand. g = {at,z,n,r,shape} in the thing's own axes (or userData.grip)
   hold(s,obj,g){const i=SIDE(s);g??=obj.userData?.grip||{at:[0,0,0],z:[0,1,0],n:[1,0,0],r:.012};const at=v3(g.at,p0),n=v3(g.n,n0);if(g.z){const z=v3(g.z,z0);gripFrame(P,Q,!!i,barOf(g.r??.015),at.x,at.y,at.z,z.x,z.y,z.z,n.x,n.y,n.z)}else{const f=v3(g.f,z0);(g.tip?tipFrame(P,Q,!!i,g.shape,at.x,at.y,at.z,f.x,f.y,f.z,n.x,n.y,n.z):palmFrame(P,Q,!!i,at.x,at.y,at.z,f.x,f.y,f.z,n.x,n.y,n.z))}
     q0.set(Q[0],Q[1],Q[2],Q[3]);m0.compose(p0.set(P[0],P[1],P[2]),q0,z0.set(1,1,1)).invert();const b=this.b[i?'hand_r':'hand_l'];b.add(obj);m0.decompose(obj.position,obj.quaternion,p0);obj.visible=true;obj.updateMatrix();(this.held??=[null,null])[i]=obj;(this.hs??=[null,null])[i]=g.shape?HAND[g.shape]:g.z?barOf(g.r??.015).set:HAND.sheet;this.ver++;return obj}
@@ -136,8 +163,8 @@ class Hands{
       let x=.45*g,y=-.75,z=-.25;if(h.pole){x=h.pole[0];y=h.pole[1];z=h.pole[2]}const X=x*cy+z*sy,Z=-x*sy+z*cy,u=h.pole?.35:.9;const dx=P[0]-p[A],dy=P[1]-p[A+1],dz=P[2]-p[A+2],d=Math.hypot(dx,dy,dz);pv[0]=X-F3[0]*u;pv[1]=y-F3[1]*u;pv[2]=Z-F3[2]*u;
       // a little arc on the way, so the hand does not slide along a line
       const arc=Math.sin(Math.PI*w)*.05*(h.from?0:1);
-      const len=.52*(r.s||1);if(d>len){const m=Math.min(.16,(d-len))/d;lx+=dx*m*w;lz+=dz*m*w}
-      r.limb(a,b,c,P[0],P[1]+arc,P[2],pv[0],pv[1],pv[2],w,Q,w,.997);const cl=sm((w-.62)/.38);S.fingers(i,h.pre,sm(w*2.5)*(1-cl));if(cl>0)S.fingers(i,h.set,cl);h.pq??=new Float64Array(7);for(let k=0;k<3;k++)h.pq[k]=P[k];for(let k=0;k<4;k++)h.pq[3+k]=Q[k]}
+      {const L0=r.lay,len=(L0?(L0[a][4]+L0[b][4])*.985:.5)*(r.s||1),hl=Math.hypot(dx,dz)||1,ux=dx/hl,uz=dz/hl,q=Math.max(0,Math.min(.24,(S.rlx||0)*ux+(S.rlz||0)*uz+(d-len)*1.3));if(q>0){lx+=ux*q*w;lz+=uz*q*w}}
+      handAxes(Q,i);AR.pole=[X,y,Z];AR.w=w;AR.prev=(S.rpv??=[new Float64Array(6),new Float64Array(6)])[i];if(h.w<=dt/h.t+1e-6&&!h.from)AR.prev[3]=0;AR.ground=S.pos.y;AR.M=S.meas||STD;AR.hk=h.face?0:.8;arm(r,i,P[0],P[1]+arc,P[2],AR);const cl=sm((w-.62)/.38);S.fingers(i,h.pre,sm(w*2.5)*(1-cl));if(cl>0)S.fingers(i,h.set,cl);h.pq??=new Float64Array(7);for(let k=0;k<3;k++)h.pq[k]=P[k];for(let k=0;k<4;k++)h.pq[3+k]=Q[k]}
     // too far for the arm: the chest follows (used in the next frame)
     S.rlx=(S.rlx||0)+(lx-(S.rlx||0))*Math.min(1,dt*9);S.rlz=(S.rlz||0)+(lz-(S.rlz||0))*Math.min(1,dt*9)}
   // true once a reaching hand has arrived

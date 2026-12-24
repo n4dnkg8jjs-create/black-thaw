@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import {A} from '../core/assets.js';
 export const N=65,BJ=['pelvis','spine_01','spine_02','spine_03','neck_01','Head','clavicle_l','upperarm_l','lowerarm_l','hand_l','clavicle_r','upperarm_r','lowerarm_r','hand_r','thigh_l','calf_l','foot_l','ball_l','thigh_r','calf_r','foot_r','ball_r'],NB=22;
 export const NAME=[],PAR=new Int8Array(N),END=new Uint8Array(N),IX={};export const BX=new Uint8Array(NB),FX=new Uint8Array(30); // body joints and finger joints (15 left, 15 right) in the skeleton
-const R0=new Float32Array(4),RT=new Float32Array(N*3),RQ=new Float32Array(N*4),MIR=new Uint8Array(N);const clips=new Map();let raw=null;export const rig={hip:1,ok:false};
+const R0=new Float32Array(4),RT=new Float32Array(N*3),RQ=new Float32Array(N*4),MIR=new Uint8Array(N);export const clips=new Map();let raw=null;export const rig={hip:1,ok:false};
 // ---- small quaternion helpers on arrays ----
 export function qm(o,oi,a,ai,b,bi){const ax=a[ai],ay=a[ai+1],az=a[ai+2],aw=a[ai+3],bx=b[bi],by=b[bi+1],bz=b[bi+2],bw=b[bi+3];o[oi]=ax*bw+aw*bx+ay*bz-az*by;o[oi+1]=ay*bw+aw*by+az*bx-ax*bz;o[oi+2]=az*bw+aw*bz+ax*by-ay*bx;o[oi+3]=aw*bw-ax*bx-ay*by-az*bz}
 export function qcm(o,oi,a,ai,b,bi){const ax=-a[ai],ay=-a[ai+1],az=-a[ai+2],aw=a[ai+3],bx=b[bi],by=b[bi+1],bz=b[bi+2],bw=b[bi+3];o[oi]=ax*bw+aw*bx+ay*bz-az*by;o[oi+1]=ay*bw+aw*by+az*bx-ax*bz;o[oi+2]=az*bw+aw*bz+ax*by-ay*bx;o[oi+3]=aw*bw-ax*bx-ay*by-az*bz}
@@ -26,7 +26,9 @@ function mirror(s){const c=new Clip(s.n+'~',s.F,s.r,s.loop);c.s=s.s;c.a=-s.a;c.d
   for(let f=0;f<s.F;f++){for(let e=0;e<4;e++)g[e]=R0[e];l.set(RQ);for(let j=0;j<NB;j++)for(let e=0;e<4;e++)l[BX[j]*4+e]=s.b[(f*NB+j)*4+e]/K;for(let j=1;j<N;j++)qm(g,j*4,g,PAR[j]*4,l,j*4);for(let j=0;j<N;j++){const o=MIR[j]*4;m[j*4]=g[o];m[j*4+1]=-g[o+1];m[j*4+2]=-g[o+2];m[j*4+3]=g[o+3]}for(let j=0;j<NB;j++){const x=BX[j];qcm(tq,0,m,PAR[x]*4,m,x*4);const n=1/Math.hypot(tq[0],tq[1],tq[2],tq[3]);for(let e=0;e<4;e++)c.b[(f*NB+j)*4+e]=Math.round(tq[e]*n*K)}c.p[f*3]=-s.p[f*3];c.p[f*3+1]=s.p[f*3+1];c.p[f*3+2]=s.p[f*3+2]}
   if(c.loop){/* keep phase 0 = left foot strike */const h=s.F>>1,b=c.b.slice(),p=c.p.slice(),t=c.ct?.slice();for(let f=0;f<s.F;f++){const o=(f+h)%s.F;c.b.set(b.subarray(o*NB*4,(o+1)*NB*4),f*NB*4);c.p.set(p.subarray(o*3,o*3+3),f*3);if(t)c.ct[f]=t[o]}}return c}
 export const makers=new Map(); // name -> function that builds a clip the first time it is asked for (poses.js)
-export function clip(n){let c=clips.get(n);if(c!==undefined){if(c&&CHIN[n]&&!c.chin)chin(c,CHIN[n]);if(c&&!c.floor&&FLOOR.test(n))clipOffFloor(c);return c}c=null;if(n.endsWith('~')){const s=clip(n.slice(0,-1));if(s)c=mirror(s)}else if(makers.has(n))c=makers.get(n)();else if(A.anims[n])c=bake(A.anims[n]);if(c&&CHIN[n])chin(c,CHIN[n]);if(c&&!c.floor&&FLOOR.test(n))clipOffFloor(c);clips.set(n,c);return c}
+// corrections of single clips, done once when they are first used (n -> function of the clip)
+export const fixers=new Map();
+export function clip(n){let c=clips.get(n);if(c!==undefined){if(c&&CHIN[n]&&!c.chin)chin(c,CHIN[n]);if(c&&!c.floor&&FLOOR.test(n))clipOffFloor(c);return c}c=null;if(n.endsWith('~')){const s=clip(n.slice(0,-1));if(s)c=mirror(s)}else if(makers.has(n))c=makers.get(n)();else if(A.anims[n])c=bake(A.anims[n]);if(c&&fixers.has(n))fixers.get(n)(c);if(c&&CHIN[n])chin(c,CHIN[n]);if(c&&!c.floor&&FLOOR.test(n))clipOffFloor(c);clips.set(n,c);return c}
 const FLOOR=/^(f_|u_|h_|c_|i_crouch|w_loot|w_drag|w_sweep|Roll$|LayToIdle|Death01|Fixing_Kneeling|m_pickbox|sh_duck)/;
 // heads that hang or loll too far in the recordings: tilt from upright is held softly under a limit (degrees), turning stays
 const CHIN={i_sway:24,i_look:30,i_shift:30,h_scared2:36,i_old:38,i_tired:40,g_old:40,g_drag:40,g_tired:42,g_bent:42,g_afraid:40,g_angry:40,lean_rail:42,lean_table:42};
@@ -61,11 +63,11 @@ const sq=new Float64Array(16),sv=new Float64Array(4);
 export function initAnim(){const g=A.models.anims,J=g?.parser?.json;if(!J?.nodes)return false;const nd=J.nodes;if(NAME.length!==N){let k=0;const ids=[];const walk=(i,p)=>{const n=nd[i],me=k++;ids[me]=i;NAME[me]=n.name;PAR[me]=p;IX[n.name]=me;const t=n.translation||[0,0,0],q=n.rotation||[0,0,0,1];for(let e=0;e<3;e++)RT[me*3+e]=t[e];for(let e=0;e<4;e++)RQ[me*4+e]=q[e];for(const c of n.children||[])walk(c,me);END[me]=k};walk(0,0);PAR[0]=0;for(let e=0;e<4;e++)R0[e]=RQ[e];
     BJ.forEach((n,i)=>BX[i]=IX[n]);let f=0;for(const s of['l','r'])for(const n of['index','middle','ring','pinky','thumb'])for(const j of[1,2,3])FX[f++]=IX[`${n}_0${j}_${s}`];NAME.forEach((n,i)=>MIR[i]=IX[n.endsWith('_l')?n.slice(0,-1)+'r':n.endsWith('_r')?n.slice(0,-1)+'l':n])}
   const X=J.extras;if(X?.moves&&!raw){const b=g.parser.extensions.KHR_binary_glTF?.body;if(b){raw=b;const o=J.bufferViews[X.bv].byteOffset||0;for(const m of X.moves)clips.set(m.n,unpack(m,b,o))}}
-  rig.ok=true;return true}
+  rig.ok=true;rest.onready?.();return true}
 export const rest={RQ,RT,R0,MIR};
 // ---- hands: directions of fingers (f) and palm (n) for a wanted hand rotation. In the rest pose the arms point sideways, palms down. ----
 const hq=new Float64Array(8),hb=new Float64Array(12);let restG=null;
-function basis(o,i,f0,f1,f2,n0,n1,n2){let l=1/(Math.hypot(f0,f1,f2)||1);f0*=l;f1*=l;f2*=l;const d=f0*n0+f1*n1+f2*n2;n0-=f0*d;n1-=f1*d;n2-=f2*d;l=1/(Math.hypot(n0,n1,n2)||1);n0*=l;n1*=l;n2*=l;const c0=f1*n2-f2*n1,c1=f2*n0-f0*n2,c2=f0*n1-f1*n0; // columns f,n,c
+export function basis(o,i,f0,f1,f2,n0,n1,n2){let l=1/(Math.hypot(f0,f1,f2)||1);f0*=l;f1*=l;f2*=l;const d=f0*n0+f1*n1+f2*n2;n0-=f0*d;n1-=f1*d;n2-=f2*d;l=1/(Math.hypot(n0,n1,n2)||1);n0*=l;n1*=l;n2*=l;const c0=f1*n2-f2*n1,c1=f2*n0-f0*n2,c2=f0*n1-f1*n0; // columns f,n,c
   const t=f0+n1+c2;let x,y,z,w;if(t>0){const s=Math.sqrt(t+1)*2;w=s/4;x=(n2-c1)/s;y=(c0-f2)/s;z=(f1-n0)/s}else if(f0>n1&&f0>c2){const s=Math.sqrt(1+f0-n1-c2)*2;w=(n2-c1)/s;x=s/4;y=(n0+f1)/s;z=(c0+f2)/s}else if(n1>c2){const s=Math.sqrt(1+n1-f0-c2)*2;w=(c0-f2)/s;x=(n0+f1)/s;y=s/4;z=(c1+n2)/s}else{const s=Math.sqrt(1+c2-f0-n1)*2;w=(f1-n0)/s;x=(c0+f2)/s;y=(c1+n2)/s;z=s/4}o[i]=x;o[i+1]=y;o[i+2]=z;o[i+3]=w}
 export function handQ(out,oi,right,fx,fy,fz,nx,ny,nz){if(!restG){const r=new Rig();r.rq[3]=1;r.fk();restG=r.gq.slice();rest.G=restG}basis(hb,0,fx,fy,fz,nx,ny,nz);basis(hb,4,right?-1:1,0,0,0,-1,0);hb[8]=-hb[4];hb[9]=-hb[5];hb[10]=-hb[6];hb[11]=hb[7];qm(hq,0,hb,0,hb,8);qm(out,oi,hq,0,restG,(right?IX.hand_r:IX.hand_l)*4)}
 // ---- nothing sinks into the floor: knees and elbows swing up, feet lie on their instep, toes and hands bend at the joint ----

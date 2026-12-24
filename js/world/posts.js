@@ -9,6 +9,8 @@ export function buildPosts(parent){const K=new Kit('po'),F=new Kit('pod',{cell:4
 
   // ---- dock gate: an old hollow lamp post on the pavement, its little door hanging open ----
   {const v=o('dock_post',48.4,261.6,Math.PI);v.cyl(K,'iron',0,0,0,.2,.17,1.0,12);v.cyl(K,'iron',0,.98,0,.13,.08,3.4,10);v.cyl(K,'iron',0,1.0,0,.17,.15,.1,12);v.bb(F,'dark',0,.52,.176,.17,.36,.03,{b:.01});v.bb(F,'iron',-.13,.52,.25,.02,.38,.17,{b:.005,skip:'',yaw:.5});v.cyl(K,'iron',0,4.3,0,.05,.05,.3,8);v.bb(F,'iron',0,4.62,0,.34,.05,.34,{b:.02});v.box(F,'dgl',0,4.82,0,.26,.34,.26);F.spike('iron',v.x,v.y+5.0,v.z,.24,.22);v.blob(F,'snowg',0,5.02,0,.16,.1,.16,3,8);v.col(0,1.6,0,.36,3.2,.36);v.spot(0,.5,.2)}
+  // ---- service pillars for the cameras of places that stay shut ----
+  for(const c of L.CCTV){const v=o('cctv_'+c.poi,c.x,c.z,c.yaw);v.bb(K,'concrete',0,.98,0,.95,1.96,.3,{b:.03,skip:''});v.box(K,'stoneP',0,.05,0,1.2,.14,.56);v.bb(K,'stoneP',0,1.99,0,1.05,.08,.4,{b:.02,skip:''});v.blob(F,'snowg',0,2.02,0,.48,.1,.17,c.x,8);v.cyl(K,'iron',0,2.02,0,.045,.04,1.62,8);v.cyl(F,'iron',0,2.02,0,.08,.08,.05,8);F.spike('iron',v.x,v.y+3.62,v.z,.05,-.07);v.rod(F,'dark',[.12,1.4,.165],[.12,2.03,.165],.014,5);v.rod(F,'dark',[.12,2.03,.165],[.03,2.3,.04],.012,5);v.col(0,1,0,.95,2,.3,'concrete');v.spot(0,1.1,.8)}
   // ---- end of the fishing pier: bench towards the sea ----
   {place('bench',-205,0,556.4,0);SPOTS.pier_bench=[[-205,.45,556.4,0]]}
   // ---- radio masts: locked equipment box at the foot ----
