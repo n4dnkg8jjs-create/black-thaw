@@ -6,7 +6,7 @@ import {G} from '../core/game.js';import {rand,pick} from '../core/util.js';impo
 import {STREET} from './events/street.js';import {ACTS,pressure,initActs} from './events/acts.js';import {initCell,updateCell,clearCell} from './events/cellmen.js';
 const di=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),V=p=>new THREE.Vector3(p.x,p.y||0,p.z);
 export const LIST=[...STREET,...ACTS];
-let cur=null,next=70,lastT=-1e9;const recent=[],log=[];
+let cur=null,next=22,lastT=-1e9;const recent=[],log=[];
 const drop=o=>{G.scene.remove(o);o.traverse(m=>{if(m.isMesh){m.geometry.dispose();m.material.map?.dispose?.();m.material.dispose()}})};
 export class Ev{constructor(def,p){this.def=def;this.id=def.id;this.p=p;this.men=[];this.cars=[];this.pr=[];this.obj=[];this.t=0;this.out=null;this.wait=null;this.wt=0}
   // ---- people ----
@@ -35,15 +35,15 @@ export class Ev{constructor(def,p){this.def=def;this.id=def.id;this.p=p;this.men
   close_(){this.unprompt();this.obj.forEach(drop);this.off?.();for(const n of this.men)if(!n.gone)this.loose(n)}}
 // a pavement place that fits and that the player will come upon rather than watch appear
 export function place(a=30,b=70,ok){const F=G.focus;for(let i=0;i<8;i++){const q=G.life?.spot?.(F,a,b);if(!q||!G.life.clearOf(q,70)||ok&&!ok(q)||!G.spawner.unseen({x:q.x,y:L.groundAt(q.x,q.z),z:q.z})&&di(q,F)<50)continue;return q}return null}
-const quietNow=()=>{const p=G.player;return G.started&&!G.cine&&!G.inside&&!G.runner?.m&&!G.talk?.on&&p&&!p.dead&&!p.cuffed&&G.heat.lvl<1&&!G.law?.W?.ch&&!G.law?.W?.q&&!(p.vehicle&&Math.abs(p.vehicle.spd)>12)&&G.spawner?.on&&Math.abs(G.focus.x)<470&&G.focus.z>-470&&G.focus.z<520};
+const quietNow=()=>{const p=G.player;return G.started&&!G.cine&&!G.inside&&(G.runner?.free?.(95)??true)&&!G.talk?.on&&p&&!p.dead&&!p.cuffed&&G.heat.lvl<1&&!G.law?.W?.ch&&!G.law?.W?.q&&!(p.vehicle&&Math.abs(p.vehicle.spd)>17)&&G.spawner?.on&&Math.abs(G.focus.x)<470&&G.focus.z>-470&&G.focus.z<520};
 function begin(def,p){const e=new Ev(def,p);if(p.y===undefined)p.y=L.footAt(p.x,p.z);try{e.g=def.run(e)}catch(x){G.oops?.(x);return null}cur=e;recent.push(def.id);if(recent.length>7)recent.shift();log.push({id:def.id,t:G.time,out:null});if(log.length>40)log.shift();G.bus.emit('event',def.id,'start',e);return e}
 export function start(id,at){const def=LIST.find(d=>d.id===id);if(!def)return null;if(cur)finish('replaced');const p=at||def.place?.(place)||null;return p?begin(def,p):null}
-function finish(how){const e=cur;if(!e)return;cur=null;e.out??=how;const l=log.at(-1);if(l?.id===e.id)l.out=e.out;lastT=G.time;next=rand(75,150);try{e.g?.return?.()}catch(x){G.oops?.(x)}e.close_();(G.state.events??={})[e.id]=e.out;G.bus.emit('event',e.id,e.out,e)}
-export function clear(){if(cur){const e=cur;cur=null;e.unprompt();e.obj.forEach(drop);e.off?.()}next=60;clearCell()}
+function finish(how){const e=cur;if(!e)return;cur=null;e.out??=how;const l=log.at(-1);if(l?.id===e.id)l.out=e.out;lastT=G.time;next=rand(32,75);try{e.g?.return?.()}catch(x){G.oops?.(x)}e.close_();(G.state.events??={})[e.id]=e.out;G.bus.emit('event',e.id,e.out,e)}
+export function clear(){if(cur){const e=cur;cur=null;e.unprompt();e.obj.forEach(drop);e.off?.()}next=25;clearCell()}
 let ct=0;
 export function updateEvents(dt){if(!G.events?.start||!G.started||!G.life)return;updateCell(dt);pressure(dt);const e=cur;
   if(e){e.t+=dt;for(const q of e.pr)if(q.at){q.x=q.at.ch.pos.x;q.y=q.at.ch.pos.y;q.z=q.at.ch.pos.z}
-    if(e.out)return finish();if(G.inside||G.runner?.m&&!e.def.stay||e.t>(e.def.max||150)||e.d>150)return finish(e.t>(e.def.max||150)?'time':'left');
+    if(e.out)return finish();if(G.inside||G.runner?.m&&!G.runner.free(40)&&!e.def.stay||e.t>(e.def.max||150)||e.d>150)return finish(e.t>(e.def.max||150)?'time':'left');
     // somebody shot or a chase came through: the play is over, everybody does what frightened people do
     if(G.heat.lvl>=2&&!e.def.hot||G.time-(G.react?.loud??-99)<.5&&!e.def.loud)return finish('broken');
     let go=false;const w=e.wait;if(w===null)go=true;else if(typeof w==='number')go=(e.wt+=dt)>=w;else{e.wt+=dt;go=e.wt>=(w[1]??60)||!!w[0]()}
@@ -52,5 +52,8 @@ export function updateEvents(dt){if(!G.events?.start||!G.started||!G.life)return
   // weighted choice among those that fit the place, the hour and what has been going on
   const h=G.weather.hour,l=[];let s=0;for(const d of LIST){if(recent.includes(d.id))continue;const w=d.w?d.w(h):1;if(w>0){l.push([d,w]);s+=w}}
   for(let k=0;k<3&&l.length;k++){let x=Math.random()*s,i=0;while(i<l.length-1&&(x-=l[i][1])>0)i++;const d=l[i][0],p=d.place(place);if(p&&begin(d,p))return;s-=l[i][1];l.splice(i,1)}next=12}
-export function initEvents(){G.events={list:LIST,start,clear,finish,log,get current(){return cur},get next(){return next},set next(v){next=v},place};initCell();initActs();
-  G.bus.on('playerDead',()=>clear());G.bus.on('lawReset',()=>{next=Math.max(next,60)});return G.events}
+// what one would call it, for the small sign over the place; quarrels, drunks and the like are left for him to notice
+const SIGN={shoprob:'Shop robbery',mugging:'Mugging',cartheft:'Car thief',hitrun:'Accident',bridge:'Somebody on the railing',glove_line:'J.A.Y. glove check',stairs:'J.A.Y. house search',hostages:'Hostages',falk:'Arrest',wrong:'Arrest',armed:'Armed robbery',pursuit:'Police chase'};
+export const sign=()=>{const e=cur,t=e&&SIGN[e.id];if(!t||e.t<1.2||e.d>95||G.inside||G.cine)return null;return{x:e.p.x,y:(e.p.y||0)+2.3,z:e.p.z,label:t,d:e.d}};
+export function initEvents(){G.events={sign,list:LIST,start,clear,finish,log,get current(){return cur},get next(){return next},set next(v){next=v},place};initCell();initActs();
+  G.bus.on('playerDead',()=>clear());G.bus.on('lawReset',()=>{next=Math.max(next,30)});return G.events}

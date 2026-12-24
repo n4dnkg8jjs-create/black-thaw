@@ -1,13 +1,13 @@
 // Photographs of our own things: each weapon, tool and vehicle is taken once from its real model and kept as a picture.
 // One a moment, while nothing else is urgent; until it is there the old stencil stands in.
-import * as THREE from 'three';import {G} from '../core/game.js';import {A,inst} from '../core/assets.js';import {WEAPONS} from '../../data/weapons.js';import {stencil,WSHEET,VSHEET} from './places.js';import {icon} from './icons.js';
+import * as THREE from 'three';import {G} from '../core/game.js';import {A,inst,model} from '../core/assets.js';import {WEAPONS} from '../../data/weapons.js';import {stencil,WSHEET,VSHEET} from './places.js';import {icon} from './icons.js';
 const URLS={},want=[],asked=new Set(),W=512,H=192;let st=null,busy=false,wait=0;
 const IC={hands:'hand',torch:'beam',medkit:'heal',bandage:'heal',picks:'pick',lockpicks:'pick',camera:'camera',bug:'bug',tracker:'tracker',charge:'charge',suppressor:'supp',vest:'armour',plates:'armour',plate:'armour',phone:'phone',radio:'beam',helmet:'helmet'};
 const arm=id=>!!(G.armor?.item&&G.armor.TYPES?.[id]);
 const modelOf=id=>arm(id)?A.models.arm_set?'arm_set':undefined:(IC[id]?['wpn_'+id,'tool_'+id,'prop_tool_'+id]:[WEAPONS[id]?.model,'wpn_'+id,'veh_'+id,'prop_'+id,id]).find(m=>m&&A.models[m]&&!A.models[m].scene.userData.missing);
 const stand=id=>WSHEET.includes(id)||VSHEET.includes(id)?stencil(id):`<span class="sic">${icon(IC[id]||(/^helmet/.test(id)?'helmet':/^(vest|carrier)/.test(id)?'armour':WEAPONS[id]?.thrown?'nade':WEAPONS[id]?.melee?'knife':WEAPONS[id]?'gun':'bag'))}</span>`;
 // the html for a picture; it fills itself in when the photograph has been taken
-export function shot(id){if(URLS[id])return`<img class="shot" src="${URLS[id]}" alt="" draggable="false">`;if(!asked.has(id)&&modelOf(id)){asked.add(id);want.push(id)}return`<span class="shot" data-shot="${id}">${stand(id)}</span>`}
+export function shot(id){if(URLS[id])return`<img class="shot" src="${URLS[id]}" alt="" draggable="false">`;if(!asked.has(id)){if(modelOf(id)){asked.add(id);want.push(id)}else if(arm(id)){asked.add(id);Promise.resolve(model('arm_set')).then(()=>modelOf(id)?want.push(id):asked.delete(id)).catch(()=>{})}}return`<span class="shot" data-shot="${id}">${stand(id)}</span>`}
 export const hasModel=id=>!!modelOf(id);
 function studio(){if(st)return st;const s=new THREE.Scene(),c=new THREE.OrthographicCamera(-1,1,1,-1,.01,40);const a=new THREE.DirectionalLight(0xffffff,3.4),b=new THREE.DirectionalLight(0xdfeaf2,1.6),d=new THREE.DirectionalLight(0xffffff,2.2);s.add(a,b,d,a.target,b.target,d.target,new THREE.HemisphereLight(0xf2f6f8,0x77756c,2));
   const rt=new THREE.WebGLRenderTarget(W,H,{type:THREE.HalfFloatType,samples:4,generateMipmaps:false});return st={s,c,a,b,d,rt,buf:new Uint16Array(W*H*4)}}

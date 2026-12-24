@@ -108,6 +108,7 @@ export function initHud(U,{ticks,sleep,cur}){
       if(!G.runner.m&&!G.inside)for(const j of J){const d=Math.hypot(j.q.x-F.x,j.q.z-F.z);if(j.m.act){if(!G.waypoint||Math.hypot(G.waypoint.x-j.q.x,G.waypoint.z-j.q.z)<45||d<60)put(j.q.x,(j.q.y||0)+1.95,j.q.z,d<50?j.m.title:`${Math.round(d)} m`,'')}else if(d<150)put(j.q.x,(j.q.y||0)+2.15,j.q.z,d<9?j.m.title:d<45?j.by:'','side',null,'side')}
       const w=G.waypoint;if(w&&!(!G.runner.m&&J.some(j=>Math.hypot(j.q.x-w.x,j.q.z-w.z)<5&&(j.m.act||Math.hypot(w.x-F.x,w.z-F.z)<45)))||w&&Math.hypot(w.x-F.x,w.z-F.z)<12){const d=Math.hypot(w.x-F.x,w.z-F.z);if(d<12)G.waypoint=null;else if(!G.inside)put(w.x,1.95,w.z,`${Math.round(d)} m`,'way')}
       const mc=G.mycar?.mark?.();if(mc&&!(G.runner.m&&M.some(m=>Math.hypot(m.x-F.x,m.z-F.z)<120)))put(mc.x,mc.y,mc.z,'','mine',null,'car');
+      const ev=G.events?.sign?.();if(ev&&(G.heat?.lvl||0)<2)put(ev.x,ev.y,ev.z,ev.d<60?ev.label:'','side',null,'side');
       for(const q of G.grenades||[]){const o=q.pos;if(!o||Math.hypot(o.x-F.x,o.z-F.z)>14)continue;put(o.x,(o.y||0)+.35,o.z,'',q.enemy===false?'nad own':'nad',null,'nade')}
       for(const c of law().calls||[]){const q=c.npc?.ch;if(q)put(q.pos.x,(q.pos.y||0)+2.15,q.pos.z,`${Math.max(0,Math.ceil((c.max||8)-c.t))} s`,c.radio?'cal rad':'cal',c)}}
     for(let i=n;i<mk.length;i++)if(!mk[i]._o){mk[i]._o=true;mk[i].style.display='none'}};

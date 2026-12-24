@@ -20,233 +20,160 @@ export const KNOW = {
 };
 
 export const THREADS = [
-  // ---------------- stopped in the street ----------------
-  { id: 'hour', stage: 'stop', ask: [
-      [['Officer', 'Stop there. Where were you in the last hour?']],
-      [['Officer', 'You. Stand still. Tell me where you\'ve been since the bell went.']] ],
+  { id: 'from', stage: 'stop', ask: [[['Officer', 'Evening. Where are you coming from?']], [['Officer', 'Hold on a second. Where have you been?']], [['Officer', 'One moment, please. Where are you coming from?']]],
     a: [
-      { id: 'work', l: 'At work. I came straight from there.', skill: 'deceit', d: 4, fact: { hour: 'work' }, say: [['Elias', 'At work. I came straight from there. Same road I take every day.']], ok: [['Officer', 'Then you\'ll know it well enough to keep walking. In a moment.']], no: [['Officer', 'Straight from work. With no snow on your boots?']] },
-      { id: 'home', l: 'At home, asleep. I\'m on nights.', skill: 'nerve', d: 4, fact: { hour: 'home' }, say: [['Elias', 'Asleep. I\'m on nights this week.']], ok: [['Officer', 'My brother\'s on nights. He looks like you do.']], no: [['Officer', 'Asleep. Fully dressed. In that coat.']] },
-      { id: 'queue', l: 'In the bread queue. Forty minutes for one loaf.', skill: 'charisma', d: 4, fact: { hour: 'queue' }, say: [['Elias', 'In the bread queue. Forty minutes for one loaf, and I didn\'t get the loaf.']], ok: [['Officer', 'Nobody did. They sent it to the barracks.']], no: [['Officer', 'Which queue? The one on the corner closed at nine.']] },
-      { id: 'foundry', l: 'The foundry. We changed over at two.', if: { know: 'shift' }, skill: 'deceit', d: 2, m: .1, fact: { hour: 'work', job: 'foundry' }, say: [['Elias', 'Foundry. We changed over at two. Ask at the gate, there were ninety of us.']], ok: [['Officer', 'Two o\'clock. That\'s right. I heard the siren.']], no: [['Officer', 'Ninety of you. And I get the one who sweats.']] } ] },
-  { id: 'where', stage: 'stop', if: { night: 1 }, ask: [
-      [['Officer', 'It\'s late to be out. Where are you going?']],
-      [['Officer', 'Nobody walks here at this hour. Where to?']] ],
+      { id: 'work', l: 'From work.', skill: 'deceit', d: 4, fact: { hour: 'work' }, say: [['Elias', 'From work.']], ok: [['Officer', 'Long day. All right, get home safe.']], no: [['Officer', 'Where do you work, then?']] },
+      { id: 'shop', l: 'From the shop.', skill: 'charisma', d: 4, fact: { hour: 'queue' }, say: [['Elias', 'From the shop. They were out of everything.']], ok: [['Officer', 'Yeah, same everywhere. Go on.']], no: [['Officer', 'You were at the shop, and you\'ve got no bags.']] },
+      { id: 'home', l: 'From home. I needed some air.', skill: 'nerve', d: 4, fact: { hour: 'home' }, say: [['Elias', 'From home. I needed some air.']], ok: [['Officer', 'Don\'t stay out too long. It\'s cold.']], no: [['Officer', 'In this weather?']] },
+      { id: 'shift', l: 'From the foundry. The two o\'clock shift.', skill: 'deceit', d: 2, if: { know: 'shift' }, m: .12, fact: { hour: 'work' }, say: [['Elias', 'The foundry. We change at two.']], ok: [['Officer', 'Right, I saw the others come out. Go on.']], no: [['Officer', 'The two o\'clock shift left an hour ago.']] } ] },
+  { id: 'to', stage: 'stop', ask: [[['Officer', 'Where are you going?']], [['Officer', 'Hello. Where are you headed?']]],
     a: [
-      { id: 'clinic', l: 'The clinic. It\'s my sister.', skill: 'charisma', d: 4, fact: { to: 'clinic' }, say: [['Elias', 'The clinic. My sister\'s been there since Monday. They let me sit with her at night.']], ok: [['Officer', 'Which bed? No. Never mind. Go and sit with her.']], no: [['Officer', 'The clinic is behind you.']] },
-      { id: 'shift', l: 'Night shift. I\'m already late.', skill: 'deceit', d: 4, fact: { to: 'work' }, say: [['Elias', 'Night shift. I\'m late already, and every minute is off my wage.']], ok: [['Officer', 'Mine too. Go on, then.']], no: [['Officer', 'Then you\'ll have a night pass. Show me the night pass.']] },
-      { id: 'brandt', l: 'The cannery. Sergeant Brandt signs me in.', if: { know: 'brandt' }, skill: 'deceit', d: 2, m: .15, fact: { to: 'work', job: 'cannery' }, say: [['Elias', 'The cannery. Sergeant Brandt signs me in, and he writes the time down himself.']], ok: [['Officer', 'Brandt. God help you. Run, if I were you.']], no: [['Officer', 'Everybody knows Brandt\'s name this week.']] },
-      { id: 'air', l: 'Nowhere. I couldn\'t sleep.', skill: 'nerve', d: 6, fact: { to: 'walk' }, say: [['Elias', 'Nowhere. I couldn\'t sleep. Do you sleep?']], ok: [['Officer', 'No. Not since the autumn.']], no: [['Officer', 'I ask the questions. You answer them.']] } ] },
-  { id: 'burnt', stage: 'stop', if: { burnt: 1 }, ask: [
-      [['Officer', 'What\'s that smell? Something\'s burnt.'], ['Officer', 'It\'s you. It\'s your sleeve.']],
-      [['Officer', 'You smell like a chemist\'s fire. Why is that?']] ],
+      { id: 'home', l: 'Home.', skill: 'deceit', d: 3, fact: { to: 'home' }, say: [['Elias', 'Home. It\'s two streets from here.']], ok: [['Officer', 'All right. Good night.']], no: [['Officer', 'Which street?']] },
+      { id: 'friend', l: 'To see a friend.', skill: 'charisma', d: 4, fact: { to: 'friend' }, say: [['Elias', 'I\'m seeing a friend.']], ok: [['Officer', 'Okay. Remember the curfew.']], no: [['Officer', 'What\'s your friend\'s name?']] },
+      { id: 'doctor', l: 'To the clinic.', skill: 'charisma', d: 4, fact: { to: 'clinic' }, say: [['Elias', 'The clinic. My stomach\'s been bad all week.']], ok: [['Officer', 'Go on, then. Hope it gets better.']], no: [['Officer', 'The clinic is the other way.']] },
+      { id: 'why', l: 'Is something wrong?', skill: 'nerve', d: 5, say: [['Elias', 'Is something wrong?']], ok: [['Officer', 'No. Routine check. You can go.']], no: [['Officer', 'I asked you a question.']] } ] },
+  { id: 'looking', stage: 'stop', ask: [[['Officer', 'Stop there, please. We\'re looking for somebody.'], ['Officer', 'You look a bit like him.']], [['Officer', 'Stay where you are. We had a call about a man in a coat like that.']]],
     a: [
-      { id: 'stove', l: 'The stove. I leaned over it, that\'s all.', skill: 'deceit', d: 5, fact: { burn: 'stove' }, say: [['Elias', 'The stove. I leaned over it. It\'s the only coat I\'ve got.']], ok: [['Officer', 'My mother\'s house smells like that. Get it mended.']], no: [['Officer', 'Coal doesn\'t eat holes with clean edges.']] },
-      { id: 'solvent', l: 'Solvent, from work. It\'s on my form.', if: { know: 'form' }, skill: 'deceit', d: 2, m: .12, fact: { burn: 'solvent', hands: 'solvent' }, say: [['Elias', 'Solvent. A drum split on Tuesday. It\'s on my Form Twelve, burns and gloves both.']], ok: [['Officer', 'Form Twelve. Another one. They should burn that place down.']], no: [['Officer', 'Then you\'ll have the form on you.']] },
-      { id: 'joke', l: 'You should smell the other coat.', skill: 'charisma', d: 6, say: [['Elias', 'You should smell the other coat.']], ok: [['Officer', 'All right. All right, I\'ve worn this one since Sunday.']], no: [['Officer', 'I wasn\'t laughing. Were you laughing?']] },
-      { id: 'fire', l: 'There was a fire on our stairs.', skill: 'nerve', d: 4, fact: { burn: 'fire' }, say: [['Elias', 'There was a fire on our stairs. We carried an old woman down. You can write that in your book.']], ok: [['Officer', 'Is she all right?'], ['Elias', 'She\'s cold. Like everyone.']], no: [['Officer', 'No fire was called in today. I\'d have had to stand outside it.']] } ] },
-  { id: 'blood', stage: 'stop', if: { blood: 1 }, ask: [
-      [['Officer', 'There\'s blood on you.'], ['Officer', 'Don\'t look at it. Look at me. Whose is it?']] ],
+      { id: 'lots', l: 'Everybody has a coat like this.', skill: 'nerve', d: 4, say: [['Elias', 'Everybody has a coat like this.']], ok: [['Officer', 'That\'s what I told them. Go on.']], no: [['Officer', 'Not everybody was seen there.']] },
+      { id: 'who', l: 'I haven\'t seen anyone.', skill: 'deceit', d: 4, say: [['Elias', 'I haven\'t seen anyone. I just came round the corner.']], ok: [['Officer', 'If you do, call us.']], no: [['Officer', 'You just came round the corner. From where?']] },
+      { id: 'saw', l: 'He ran the other way.', skill: 'deceit', d: 5, fact: { saw: 'man' }, say: [['Elias', 'Somebody ran past me. That way.']], ok: [['Officer', 'That way? Thanks. Come on, move!']], no: [['Officer', 'Nobody came past us.']] },
+      { id: 'wait', l: 'Check me, if you want.', skill: 'nerve', d: 5, say: [['Elias', 'Check me if you want. I\'ve got time.']], ok: [['Officer', 'No, it\'s fine. Off you go.']], no: [['Officer', 'I think I will.']] } ] },
+  { id: 'night', stage: 'stop', if: { night: 1 }, ask: [[['Officer', 'Bit late to be out, isn\'t it?']], [['Officer', 'It\'s after curfew. Why are you outside?']]],
     a: [
-      { id: 'mine', l: 'Mine. I went over on the ice.', skill: 'nerve', d: 5, fact: { blood: 'mine' }, say: [['Elias', 'Mine. I went over on the ice by the steps. The nose bleeds more than it hurts.']], ok: [['Officer', 'Third one today. Put snow on it.']], no: [['Officer', 'Your nose is dry.']] },
-      { id: 'pig', l: 'A pig\'s. I carry for the butcher.', skill: 'deceit', d: 5, fact: { blood: 'work', job: 'butcher' }, say: [['Elias', 'A pig\'s. I carry for the butcher on market days. It never comes out.']], ok: [['Officer', 'He still gets pigs? Tell him I asked.']], no: [['Officer', 'There hasn\'t been a pig in this city since October.']] },
-      { id: 'man', l: 'A man fell in front of the tram. I held him.', skill: 'charisma', d: 5, fact: { blood: 'other' }, say: [['Elias', 'A man went down in front of the tram. I held him until they came. I don\'t know if he lived.']], ok: [['Officer', 'Sit down somewhere. You\'re shaking.']], no: [['Officer', 'Which tram? Which stop? Who came?']] },
+      { id: 'shift', l: 'I\'m on nights.', skill: 'deceit', d: 4, fact: { hour: 'work' }, say: [['Elias', 'I\'m on nights this week.']], ok: [['Officer', 'Okay. Watch the ice.']], no: [['Officer', 'Got anything that says so?']] },
+      { id: 'sick', l: 'My neighbour is ill.', skill: 'charisma', d: 4, fact: { to: 'clinic' }, say: [['Elias', 'My neighbour is ill. I\'m getting her medicine.']], ok: [['Officer', 'Be quick, then. Go.']], no: [['Officer', 'The pharmacy closed hours ago.']] },
+      { id: 'sorry', l: 'Sorry. I lost track of time.', skill: 'charisma', d: 5, say: [['Elias', 'Sorry. I lost track of time.']], ok: [['Officer', 'Straight home. Next time it\'s a fine.']], no: [['Officer', 'That\'s what everybody says.']] },
+      { id: 'car', l: 'My car broke down.', skill: 'deceit', d: 4, fact: { way: 'walk' }, say: [['Elias', 'My car won\'t start. I\'m walking home.']], ok: [['Officer', 'Bad night for it. Go on.']], no: [['Officer', 'Where\'s the car?']] } ] },
+  { id: 'burnt', stage: 'stop', if: { burnt: 1 }, ask: [[['Officer', 'What\'s that smell? Is that you?']], [['Officer', 'Something\'s burning. Is that your sleeve?']]],
+    a: [
+      { id: 'battery', l: 'Battery acid. I fix cars.', skill: 'deceit', d: 4, fact: { burn: 'cigarette', job: 'garage' }, say: [['Elias', 'Battery acid. I was fixing a car.']], ok: [['Officer', 'Wash that off before it eats your skin.']], no: [['Officer', 'Which garage?']] },
+      { id: 'stove', l: 'I burned my sleeve on the stove.', skill: 'charisma', d: 4, fact: { burn: 'cigarette' }, say: [['Elias', 'I burned my sleeve on the stove. I know, it stinks.']], ok: [['Officer', 'It does. Go home and change.']], no: [['Officer', 'That doesn\'t smell like cloth.']] },
+      { id: 'bleach', l: 'It\'s bleach. I\'m a cleaner.', skill: 'deceit', d: 5, fact: { burn: 'cigarette', job: 'cleaner' }, say: [['Elias', 'It\'s bleach. I clean offices.']], ok: [['Officer', 'My eyes are watering. Go on, go.']], no: [['Officer', 'Bleach doesn\'t smoke.']] },
       { id: 'run', l: '(Run)', end: 'run' } ] },
-
-  // ---------------- things that have happened since ----------------
-  { id: 'crates', stage: 'papers', ask: [
-      [['Officer', 'Port authority, it says. Stock clerk.'], ['Officer', 'And what does a stock clerk do on my street?']] ],
+  { id: 'blood', stage: 'stop', if: { blood: 1 }, ask: [[['Officer', 'Stop. Is that blood?']], [['Officer', 'Hey. You\'ve got blood on you. What happened?']]],
     a: [
-      { id: 'crates', l: 'I count crates. Badly, it seems.', skill: 'charisma', d: 3, fact: { job: 'clerk' }, plus: { out: 'dock' }, say: [['Elias', 'I count crates. This morning there was one too few. So now I\'m walking, in case it\'s gone out for bread.']], ok: [['Officer', 'It\'ll be in our canteen. Don\'t tell them I said so.']], no: [['Officer', 'Very good. Now say it again without the joke.']] },
-      { id: 'nils', l: 'Ask Nils Oren. He signs my hours.', if: { done: 'm02' }, skill: 'deceit', d: 2, m: .12, fact: { job: 'clerk' }, say: [['Elias', 'Ask Nils Oren, pier two. He signs my hours, and he takes one off for walking about.']], ok: [['Officer', 'Oren. He once threw a sergeant in the harbour. Did you know that? By accident.']], no: [['Officer', 'Oren would sign for his cat.']] },
-      { id: 'boring', l: 'Tell him about stocktaking. All of it.', skill: 'nerve', d: 4, fact: { job: 'clerk' }, say: [['Elias', 'It\'s the second-quarter carry-over. If the opening count is wrong, then the closing count is also wrong, but by a different amount, and then there\'s a form.']], ok: [['Officer', 'Stop. Stop. Go away.']], no: [['Officer', 'My wife does stocktaking. It\'s the first quarter that\'s carried.']] } ] },
-  { id: 'brother', stage: 'stop', if: { done: 'm25' }, ask: [
-      [['Officer', 'They\'ve got the Kessel man. Did you see? My brother was on that bridge.'], ['Officer', 'What would you do with him?']] ],
-    a: [
-      { id: 'ask', l: 'I\'d ask him who told him to.', skill: 'nerve', d: 4, say: [['Elias', 'I\'d ask him who told him to.']], ok: [['Officer', '...Nobody\'s asked that. I haven\'t heard one person ask that.'], ['Officer', 'Go home.']], no: [['Officer', 'I don\'t care who told him to.']] },
-      { id: 'name', l: 'What was your brother\'s name?', skill: 'charisma', d: 3, say: [['Elias', 'What was his name? Your brother.']], ok: [['Officer', 'Henrik. He was going to do my gutters. ...All right. Off you go.']], no: [['Officer', 'You don\'t get to have his name.']] },
-      { id: 'hang', l: 'What everybody would.', skill: 'deceit', d: 3, say: [['Elias', 'What everybody would.']], ok: [['Officer', 'Yes. Well. It won\'t mend the gutters.']], no: [['Officer', 'You said that very quietly.']] } ] },
-  { id: 'poster', stage: 'face', if: { done: 'm31' }, ask: [
-      [['Officer', 'Stand next to that. The poster. Now turn your head, like he does.'], ['Officer', 'Hm.']] ],
-    a: [
-      { id: 'ugly', l: 'He\'s got better hair.', skill: 'charisma', d: 4, say: [['Elias', 'He\'s got better hair. I\'d be flattered, only my wife laughed.']], ok: [['Officer', 'He has, too. Everybody looks like that man if you\'re cold enough.']], no: [['Officer', 'Hair grows. Chin up.']] },
-      { id: 'reward', l: 'If it was me I\'d want the reward.', skill: 'nerve', d: 4, say: [['Elias', 'A thousand crowns, it says. For that I\'d hand myself in.']], ok: [['Officer', 'It\'s before tax. Go on.']], no: [['Officer', 'I could do with twenty thousand.']] },
-      { id: 'vik', l: 'I\'m the button man. Ask anyone.', if: { done: 's17' }, skill: 'deceit', d: 2, m: .12, fact: { job: 'buttons' }, say: [['Elias', 'I\'m Vik. I sell buttons. Your lot put my hands on a stove. Do you want to see them?']], ok: [['Officer', 'No. No, I heard about that. Sorry. Go on.']], no: [['Officer', 'Vik left town. I read it this morning.']] },
+      { id: 'nose', l: 'I slipped. My nose bled.', skill: 'charisma', d: 4, fact: { blood: 'mine' }, say: [['Elias', 'I slipped on the ice. My nose bled everywhere.']], ok: [['Officer', 'Ouch. Get it looked at. Go on.']], no: [['Officer', 'Your nose looks fine.']] },
+      { id: 'help', l: 'I helped someone who was hurt.', skill: 'charisma', d: 4, fact: { blood: 'other' }, say: [['Elias', 'Somebody got hit by a car. I held his head until the ambulance came.']], ok: [['Officer', 'You did well. Go home and wash.']], no: [['Officer', 'We didn\'t hear about any accident.']] },
+      { id: 'butcher', l: 'I work at the fish market.', skill: 'deceit', d: 4, fact: { blood: 'fish', job: 'dock' }, say: [['Elias', 'I work at the fish market. It\'s fish.']], ok: [['Officer', 'Yeah, I can smell it. Go.']], no: [['Officer', 'That\'s a lot of blood for a fish.']] },
       { id: 'hit', l: '(Hit him)', end: 'attack' } ] },
-  { id: 'stove', stage: 'gloves', ask: [
-      [['Officer', 'We\'ve got a stove in the guardroom.'], ['Officer', 'You put your hands on it. If you scream, you can go home. That\'s how they want it done now.']] ],
+  { id: 'papers', stage: 'papers', ask: [[['Officer', 'Can I see your papers?']], [['Officer', 'Papers, please.']], [['Officer', 'Your card, please.']]],
     a: [
-      { id: 'who', l: 'How many has it found?', skill: 'nerve', d: 4, say: [['Elias', 'How many has it found? Your stove.']], ok: [['Officer', 'None. It\'s... none. Fourteen people and none.'], ['Officer', 'Keep them on. I didn\'t see you.']], no: [['Officer', 'You could be the first.']] },
-      { id: 'you', l: 'Does it have to be you who does it?', skill: 'charisma', d: 4, say: [['Elias', 'Does it have to be you who does it?']], ok: [['Officer', 'I drew it. We draw matches.'], ['Officer', 'I\'ll say I couldn\'t find anybody. Go on. Before I change my mind.']], no: [['Officer', 'It\'s me today and it\'s you today. Gloves.']] },
-      { id: 'burnt', l: 'Mine are burnt already. From last week.', skill: 'deceit', d: 5, fact: { hands: 'burn' }, say: [['Elias', 'I\'ve done it. Last week, Foundry district. They told me I\'d only have to do it once.']], ok: [['Officer', 'You should have a slip for that. Never mind. I\'m not doing it twice to anybody.']], no: [['Officer', 'Then there\'s a slip. Everybody gets a slip.']] },
-      { id: 'show', l: '(Take the gloves off)', end: 'show' } ] },
-  { id: 'water', stage: 'stop', if: { done: 'm17' }, ask: [
-      [['Officer', 'What have you got in the bottle?'], ['Officer', 'We\'re to ask everyone with a bottle.']] ],
+      { id: 'here', l: 'Here.', skill: 'nerve', d: 3, say: [['Elias', 'Here you go.']], ok: [['Officer', 'Thanks. That\'s all. Have a good evening.']], no: [['Officer', 'This photo is old. Is this you?']] },
+      { id: 'cold', l: 'Sure. My hands are frozen, one second.', skill: 'charisma', d: 3, say: [['Elias', 'Sure. One second, my hands are frozen.']], ok: [['Officer', 'Take your time. Looks fine. Go on.']], no: [['Officer', 'Any time today.']] },
+      { id: 'again', l: 'I showed them ten minutes ago.', skill: 'nerve', d: 5, say: [['Elias', 'Your colleague looked at them ten minutes ago.']], ok: [['Officer', 'All right, then. Go.']], no: [['Officer', 'And now I\'m looking at them.']] },
+      { id: 'bribe', l: 'Maybe we can sort this out here.', skill: 'charisma', d: 3, cost: 120, w: 1.6, say: [['Elias', 'Maybe we can sort this out right here.']], ok: [['Officer', 'I never saw you. Go.']], no: [['Officer', 'Put that away. Now.']] } ] },
+  { id: 'name', stage: 'papers', ask: [[['Officer', 'What\'s your name?']], [['Officer', 'Name and address, please.']]],
     a: [
-      { id: 'boil', l: 'Water. Boiled. Are you boiling yours?', skill: 'charisma', d: 3, say: [['Elias', 'Water. I boil it first. Aren\'t you boiling yours?']], ok: [['Officer', 'They said we didn\'t have to. ...Should I?'], ['Elias', 'I would.']], no: [['Officer', 'It\'s an offence to say the water\'s bad.']] },
-      { id: 'drink', l: '(Drink some, and offer him the rest)', skill: 'nerve', d: 3, say: [['Elias', 'Here. Have some. It\'s only cold.']], ok: [['Officer', 'No. Thanks. No. I believe you.']], no: [['Officer', 'Pour it out. Let me see it run.']] },
-      { id: 'gran', l: 'It\'s for my neighbour. She can\'t do the stairs.', skill: 'deceit', d: 3, fact: { street: 'tallow' }, say: [['Elias', 'It\'s for my neighbour. She can\'t do the stairs, and the pipe\'s frozen.']], ok: [['Officer', 'Mind you don\'t slip with it, then.']], no: [['Officer', 'Which neighbour? What floor?']] } ] },
-
-  // ---------------- papers ----------------
-  { id: 'stamp', stage: 'papers', ask: [
-      [['Officer', 'Papers.'], ['Officer', 'This stamp is from October. They changed it in November.']],
-      [['Officer', 'Papers, please.'], ['Officer', 'Hm. This is the old stamp. Why have you got the old stamp?']] ],
+      { id: 'calm', l: 'It\'s on the card. Vall.', skill: 'nerve', d: 4, say: [['Elias', 'Vall. Henrik Vall. It\'s on the card.']], ok: [['Officer', 'Henrik Vall. Okay. Thanks.']], no: [['Officer', 'I know what\'s on the card. I asked you.']] },
+      { id: 'street', l: 'Vall. Tallow Street.', skill: 'deceit', d: 4, fact: { street: 'tallow' }, say: [['Elias', 'Vall. I live on Tallow Street.']], ok: [['Officer', 'Tallow Street. Fine. Go home.']], no: [['Officer', 'What number on Tallow Street?']] },
+      { id: 'slow', l: 'You first.', skill: 'nerve', d: 7, w: 1.3, say: [['Elias', 'What\'s yours?']], ok: [['Officer', 'Funny. Go on, get out of here.']], no: [['Officer', 'You think this is a joke?']] },
+      { id: 'trouble', l: 'Am I in trouble?', skill: 'charisma', d: 4, say: [['Elias', 'Vall. Am I in trouble?']], ok: [['Officer', 'No. Just checking. You can go.']], no: [['Officer', 'I don\'t know yet. Are you?']] } ] },
+  { id: 'job', stage: 'papers', ask: [[['Officer', 'What do you do for work?']], [['Officer', 'It says clerk here. Clerk where?']]],
     a: [
-      { id: 'notch', l: 'The old ones are good until New Year.', if: { know: 'stamp' }, skill: 'nerve', d: 1, m: .15, say: [['Elias', 'The notch is for new cards. The old ones are good until New Year. It\'s on the wall at your own station.']], ok: [['Officer', 'So it is. They tell us nothing, you know.']], no: [['Officer', 'Don\'t tell me what\'s on my wall.']] },
-      { id: 'queue', l: 'I queued two mornings. They ran out of ink.', skill: 'charisma', d: 4, say: [['Elias', 'I queued two mornings for the new one. On the second they ran out of ink.']], ok: [['Officer', 'Ink. Last week it was chairs.']], no: [['Officer', 'There\'s ink. I had mine done on Friday.']] },
-      { id: 'look', l: 'It\'s the same man in the photograph.', skill: 'nerve', d: 5, say: [['Elias', 'It\'s the same man in the photograph. Isn\'t that what the photograph is for?']], ok: [['Officer', 'It is. More or less.']], no: [['Officer', 'You\'re very calm about a wrong stamp.']] },
-      { id: 'bribe', l: 'Perhaps there\'s a fee for the old stamp.', cost: 120, skill: 'charisma', d: 3, w: 1.6, say: [['Elias', 'Perhaps there\'s a fee. For the old stamp. I\'d rather pay it here than stand in that queue.']], ok: [['Officer', 'There is a fee. As it happens.']], no: [['Officer', 'Put that away. My sergeant is standing right there.']] } ] },
-  { id: 'number', stage: 'papers', ask: [
-      [['Officer', 'Give me the card. Now tell me what it says.'], ['Officer', 'The number. Don\'t look at the card. Look at me.']] ],
+      { id: 'port', l: 'I count crates at the port.', skill: 'deceit', d: 3, fact: { job: 'dock' }, say: [['Elias', 'At the port. I count crates.']], ok: [['Officer', 'Somebody has to. All right, thanks.']], no: [['Officer', 'Who\'s your boss there?']] },
+      { id: 'office', l: 'Office work. It\'s boring.', skill: 'charisma', d: 4, fact: { job: 'clerk' }, say: [['Elias', 'Office work. Honestly, it\'s boring.']], ok: [['Officer', 'I believe you. Go on.']], no: [['Officer', 'Which office?']] },
+      { id: 'none', l: 'Nothing right now.', skill: 'charisma', d: 4, fact: { job: 'none' }, say: [['Elias', 'Nothing right now. They let us go in autumn.']], ok: [['Officer', 'Sorry to hear that. Good luck.']], no: [['Officer', 'So what are you living on?']] },
+      { id: 'brandt', l: 'The cannery. Ask Brandt.', skill: 'deceit', d: 2, if: { know: 'brandt' }, m: .12, fact: { job: 'cannery' }, say: [['Elias', 'The cannery. Ask Brandt, he signs the sheets.']], ok: [['Officer', 'I know Brandt. That\'s fine. Go on.']], no: [['Officer', 'I\'ll do that. Wait here.']] } ] },
+  { id: 'far', stage: 'papers', ask: [[['Officer', 'You live on the other side of the river. What are you doing here?']]],
     a: [
-      { id: 'recite', l: 'Give the number, evenly.', skill: 'nerve', d: 4, say: [['Elias', 'Seven, seven, one. Four, oh, two. Six. I\'ve had to say it often enough.']], ok: [['Officer', 'Six. Good.']], no: [['Officer', 'You slowed down at the end. Why did you slow down?']] },
-      { id: 'wrong', l: 'Who knows their own number?', skill: 'charisma', d: 5, say: [['Elias', 'Do you know yours? Without looking?']], ok: [['Officer', 'Four, four, something. No. Fair enough.']], no: [['Officer', 'Yes. Nine, one, one, eight, three, oh, two. Your turn.']] },
-      { id: 'birth', l: 'Give the date of birth instead, and the street.', skill: 'deceit', d: 4, fact: { street: 'tallow' }, say: [['Elias', 'I know the birthday and I know the street. Second of March, Tallow Street. The number I\'d have to read.']], ok: [['Officer', 'Tallow Street. My aunt was on Tallow Street.']], no: [['Officer', 'I didn\'t ask for a birthday.']] },
-      { id: 'temper', l: 'Three times this week. Write it down for once.', skill: 'nerve', d: 6, w: 1.3, say: [['Elias', 'Three times this week. Three. Write it down for once and tell the next man.']], ok: [['Officer', 'Keep your voice down. Here. Take it.']], no: [['Officer', 'Now I\'m interested in you.']] } ] },
-  { id: 'job', stage: 'papers', ask: [
-      [['Officer', 'It says clerk here. You don\'t look like a clerk.'], ['Officer', 'What do you do?']],
-      [['Officer', 'Occupation. In your own words, please.']] ],
+      { id: 'walk', l: 'I walked. The tram isn\'t running.', skill: 'deceit', d: 1, if: { know: 'tram' }, m: .12, fact: { way: 'walk' }, say: [['Elias', 'I was at work and the number six isn\'t running. I\'m walking home.']], ok: [['Officer', 'Right, it broke down at noon. Long walk. Go on.']], no: [['Officer', 'You could have taken the bus.']] },
+      { id: 'sister', l: 'Visiting my sister.', skill: 'charisma', d: 4, fact: { to: 'friend' }, say: [['Elias', 'I was visiting my sister.']], ok: [['Officer', 'Okay. Check the time, the bridge closes.']], no: [['Officer', 'Where does she live?']] },
+      { id: 'work', l: 'I work over here.', skill: 'deceit', d: 4, fact: { hour: 'work' }, say: [['Elias', 'I work over here.']], ok: [['Officer', 'Then you know the way home. Go on.']], no: [['Officer', 'It doesn\'t say that on your card.']] },
+      { id: 'shop', l: 'Shopping. It\'s cheaper here.', skill: 'charisma', d: 4, fact: { hour: 'queue' }, say: [['Elias', 'Shopping. It\'s cheaper on this side.']], ok: [['Officer', 'True. All right, go.']], no: [['Officer', 'So where\'s your shopping?']] } ] },
+  { id: 'face', stage: 'face', ask: [[['Officer', 'Look at me, please.'], ['Officer', 'What happened to your face?']]],
     a: [
-      { id: 'dock', l: 'I load ships. The card is years old.', skill: 'deceit', d: 4, fact: { job: 'dock' }, m: 0, plus: { out: 'dock' }, say: [['Elias', 'I load ships. The card\'s from when I had a chair to sit on.']], ok: [['Officer', 'We\'ve all come down in the world.']], no: [['Officer', 'Dockers have hands like shovels. Let\'s see yours.']] },
-      { id: 'clerk', l: 'I am a clerk. Water board, second floor.', skill: 'deceit', d: 4, fact: { job: 'clerk' }, plus: { out: 'official' }, say: [['Elias', 'I am a clerk. Water board, second floor. If your pipes freeze, you\'ll get a letter from me.']], ok: [['Officer', 'I did get a letter from you. Go on.']], no: [['Officer', 'The water board\'s been shut since the flood.']] },
-      { id: 'none', l: 'Nothing, since the autumn.', skill: 'charisma', d: 3, fact: { job: 'none' }, say: [['Elias', 'Nothing, since the autumn. If you hear of something, I\'m strong and I\'m on time.']], ok: [['Officer', 'They\'re taking men at the salt sheds. Say I sent you.']], no: [['Officer', 'Nothing. And yet you eat.']] },
-      { id: 'cannery', l: 'Cannery, nights. Ask Brandt.', if: { know: 'brandt' }, skill: 'deceit', d: 2, m: .15, fact: { job: 'cannery' }, say: [['Elias', 'Cannery, nights. Ask Brandt. He\'ll say something rude, and then he\'ll say yes.']], ok: [['Officer', 'He would, too. Here\'s your card.']], no: [['Officer', 'I will ask him. Stand there while I do.']] } ] },
-  { id: 'far', stage: 'papers', ask: [
-      [['Officer', 'This address is across the river. How did you get here?']] ],
-    a: [
-      { id: 'walk', l: 'I walked. The six isn\'t running.', if: { know: 'tram' }, skill: 'deceit', d: 1, m: .15, fact: { way: 'walk' }, say: [['Elias', 'I walked. The six hasn\'t run since noon, or hadn\'t you heard?']], ok: [['Officer', 'I\'ve heard. I\'ve had to walk it too.']], no: [['Officer', 'That\'s a long walk in thin gloves.']] },
-      { id: 'six', l: 'I took the six.', skill: 'deceit', d: 5, m: -.1, fact: { way: 'tram' }, say: [['Elias', 'I took the six. It was full, as ever.']], ok: [['Officer', 'As ever.']], no: [['Officer', 'The six has been standing in the depot all day.']] },
-      { id: 'lift', l: 'A friend with a van dropped me.', skill: 'charisma', d: 4, fact: { way: 'van' }, say: [['Elias', 'A friend with a bread van dropped me at the corner. He\'d have waited, but he\'s got bread.']], ok: [['Officer', 'If he\'s got bread, introduce us.']], no: [['Officer', 'What\'s his name? This friend with the van.']] },
-      { id: 'tomas', l: 'Tomas from the garage. Ring him.', if: { ally: 'tomas' }, skill: 'charisma', d: 2, m: .15, fact: { way: 'van' }, say: [['Elias', 'Tomas, from the garage under the viaduct. He does your sergeant\'s brakes. Ring him.']], ok: [['Officer', 'That Tomas. He owes me a tyre. Go on.']], no: [['Officer', 'I\'ll do that. When I\'m finished with you.']] } ] },
-
-  // ---------------- the face at one metre ----------------
-  { id: 'jaw', stage: 'face', ask: [
-      [['Officer', 'Chin up. Turn to the light.'], ['Officer', 'There\'s a line under your jaw. What is that?']] ],
-    a: [
-      { id: 'scar', l: 'Shrapnel. The clinic did what it could.', skill: 'deceit', d: 5, fact: { face: 'scar' }, say: [['Elias', 'Shrapnel. The clinic did what it could with it. Children stare as well.']], ok: [['Officer', 'Sorry. I have to ask.']], no: [['Officer', 'That isn\'t a scar. Scars don\'t lift.']] },
-      { id: 'hold', l: 'Hold his eyes and say nothing.', skill: 'nerve', d: 5, say: [['Elias', 'Have a good look.']], ok: [['Officer', 'No. It\'s all right. It\'s the light here.']], no: [['Officer', 'Your eyes move. Nothing round them does.']] },
-      { id: 'shave', l: 'A blunt razor and cold water.', skill: 'charisma', d: 5, m: .04, fact: { face: 'razor' }, say: [['Elias', 'A blunt razor and cold water. If you know where to buy blades, I\'ll kiss you.']], ok: [['Officer', 'Please don\'t. Try the barber on Alder Street.']], no: [['Officer', 'Then it would bleed. It isn\'t bleeding.']] },
-      { id: 'hit', l: '(Hit him before he touches it)', end: 'attack' } ] },
-  { id: 'sweat', stage: 'face', ask: [
-      [['Officer', 'Your neck\'s wet. Your forehead\'s dry as paper.'], ['Officer', 'Explain that to me.']] ],
-    a: [
-      { id: 'fever', l: 'Fever. I wouldn\'t stand that close.', skill: 'charisma', d: 4, fact: { face: 'fever' }, say: [['Elias', 'Fever. Half our staircase has it. I wouldn\'t stand that close.']], ok: [['Officer', 'God. Then go home. Go home and stay there.']], no: [['Officer', 'Fever makes the face shine. Yours doesn\'t.']] },
-      { id: 'cream', l: 'Frost cream. The doctor hands it out.', skill: 'deceit', d: 4, fact: { face: 'cream' }, say: [['Elias', 'Frost cream. The doctor hands it out by the tin. It\'s like wearing a plate.']], ok: [['Officer', 'Does it work? My ears are gone.']], no: [['Officer', 'Wipe it off, then.']] },
-      { id: 'hanna', l: 'Dr Weiss treats me. She\'s at the laboratory.', if: { ally: 'hanna' }, skill: 'deceit', d: 2, m: .12, fact: { face: 'cream' }, say: [['Elias', 'Dr Weiss treats me for it. Research district, Annex Two. She\'ll be pleased to be rung at this hour.']], ok: [['Officer', 'Annex Two. No, no. I don\'t want to ring Annex Two.']], no: [['Officer', 'Anyone can read a name off a door.']] },
-      { id: 'still', l: 'I\'m frightened. You\'ve got a rifle.', skill: 'nerve', d: 5, say: [['Elias', 'I\'m frightened. You\'ve got a rifle, and you\'re looking at my neck.']], ok: [['Officer', 'It isn\'t loaded. Don\'t tell anyone that.']], no: [['Officer', 'You don\'t sound frightened. That\'s what bothers me.']] } ] },
-  { id: 'mouth', stage: 'face', ask: [
-      [['Officer', 'Say something.'], ['Elias', 'What do you want me to say?'], ['Officer', 'Your mouth is late. It moves after the words.']] ],
-    a: [
-      { id: 'cold', l: 'It\'s fourteen below. So is my face.', skill: 'charisma', d: 4, fact: { face: 'cold' }, say: [['Elias', 'It\'s fourteen below. My face stopped an hour ago.']], ok: [['Officer', 'Mine too. Look, I can\'t whistle.']], no: [['Officer', 'We\'re both cold. Only one of us looks like that.']] },
-      { id: 'tooth', l: 'A tooth out this morning. I can\'t feel it.', skill: 'deceit', d: 4, fact: { face: 'tooth' }, say: [['Elias', 'I had a tooth out this morning. I can\'t feel anything from here to here.']], ok: [['Officer', 'Which dentist? No, don\'t tell me. They\'re all butchers.']], no: [['Officer', 'Open, then. Let me see the hole.']] },
-      { id: 'burn', l: 'I was in a fire. This is what they gave me.', skill: 'nerve', d: 5, m: .05, fact: { face: 'scar' }, say: [['Elias', 'I was in a fire. This is what they gave me back. Do you want to see where it stops?']], ok: [['Officer', 'No. No, I\'m sorry. Go on.']], no: [['Officer', 'Yes. I do.']] },
+      { id: 'burn', l: 'I was in a fire.', skill: 'nerve', d: 4, fact: { face: 'scar' }, say: [['Elias', 'I was in a fire.']], ok: [['Officer', 'I\'m sorry. That\'s all, you can go.']], no: [['Officer', 'When was that?']] },
+      { id: 'skin', l: 'It\'s a skin condition.', skill: 'charisma', d: 4, fact: { face: 'cream' }, say: [['Elias', 'It\'s a skin condition. It gets worse in the cold.']], ok: [['Officer', 'Okay. Sorry I asked. Go on.']], no: [['Officer', 'What\'s it called?']] },
+      { id: 'cold', l: 'It\'s the cold.', skill: 'deceit', d: 5, fact: { face: 'cold' }, say: [['Elias', 'It\'s minus fourteen. I can\'t feel my face.']], ok: [['Officer', 'Me neither. Go inside somewhere.']], no: [['Officer', 'I\'m cold too. I don\'t look like that.']] },
       { id: 'run', l: '(Run)', end: 'run' } ] },
-  { id: 'wound', stage: 'face', if: { torn: 1 }, ask: [
-      [['Officer', 'You\'re torn. There, by the ear.'], ['Officer', 'Why isn\'t it bleeding?']] ],
+  { id: 'sweat', stage: 'face', ask: [[['Officer', 'Are you all right? You\'re sweating.']], [['Officer', 'You look nervous. Why are you nervous?']]],
     a: [
-      { id: 'dressing', l: 'It\'s the dressing you can see, not me.', skill: 'deceit', d: 5, fact: { face: 'scar' }, say: [['Elias', 'That\'s the dressing you can see, not me. It comes loose in the cold.']], ok: [['Officer', 'Get it changed. It\'s turning my stomach.']], no: [['Officer', 'Dressings don\'t have pores.']] },
-      { id: 'cold', l: 'It bled. It froze.', skill: 'nerve', d: 5, say: [['Elias', 'It bled. It froze. Give it a warm room and you\'ll see.']], ok: [['Officer', 'I\'ll take your word for it.']], no: [['Officer', 'We\'ve got a warm room. Come along.']] },
-      { id: 'pay', l: 'Two hundred, and you never saw my ear.', cost: 200, skill: 'charisma', d: 4, w: 1.5, say: [['Elias', 'Two hundred, and you never saw my ear.']], ok: [['Officer', 'What ear?']], no: [['Officer', 'Two hundred. What\'s under there that\'s worth two hundred?']] },
+      { id: 'fever', l: 'I have a fever.', skill: 'charisma', d: 4, fact: { face: 'fever' }, say: [['Elias', 'I have a fever. I should be in bed.']], ok: [['Officer', 'Then go to bed. Don\'t come any closer.']], no: [['Officer', 'Let me see your forehead.']] },
+      { id: 'gun', l: 'You have a rifle.', skill: 'nerve', d: 4, say: [['Elias', 'You have a rifle.']], ok: [['Officer', 'Fair enough. Go on.']], no: [['Officer', 'And that worries you?']] },
+      { id: 'ran', l: 'I ran for the tram.', skill: 'deceit', d: 4, fact: { way: 'tram' }, say: [['Elias', 'I ran for the tram. I missed it.']], ok: [['Officer', 'Bad luck. Next one\'s in ten minutes.']], no: [['Officer', 'There hasn\'t been a tram.']] },
       { id: 'hit', l: '(Hit him)', end: 'attack' } ] },
-
-  // ---------------- gloves off ----------------
-  { id: 'off', stage: 'gloves', ask: [
-      [['Officer', 'Gloves off.']],
-      [['Officer', 'Now the gloves. Both of them.']] ],
+  { id: 'mouth', stage: 'face', ask: [[['Officer', 'Can you say that again?'], ['Officer', 'Your mouth moves strangely.']]],
     a: [
-      { id: 'form', l: 'Form Twelve. Solvent burns. Look it up.', if: { know: 'form' }, skill: 'nerve', d: 2, m: .12, fact: { hands: 'solvent' }, say: [['Elias', 'Form Twelve. Solvent burns. They come off in a clinic, or the skin comes with them.']], ok: [['Officer', 'Form Twelve. Keep them on. Please keep them on.']], no: [['Officer', 'Everyone\'s got a Form Twelve and nobody\'s got it with him.']] },
-      { id: 'frost', l: 'Frostbite. Two fingers are gone already.', skill: 'deceit', d: 5, fact: { hands: 'frost' }, say: [['Elias', 'Frostbite. Two fingers are gone already. If I take the glove off, a third comes with it.']], ok: [['Officer', 'My cousin lost four. All right. Leave them.']], no: [['Officer', 'I count ten. You\'re moving all of them.']] },
-      { id: 'rash', l: 'It\'s catching. The doctor wrote it down.', skill: 'charisma', d: 5, fact: { hands: 'rash' }, say: [['Elias', 'It\'s catching. The doctor wrote it down, and then he washed his hands for a long time.']], ok: [['Officer', 'Step back. No, further. Go.']], no: [['Officer', 'I\'ve had my needle. Off.']] },
+      { id: 'tooth', l: 'I was at the dentist. It\'s numb.', skill: 'deceit', d: 4, fact: { face: 'tooth' }, say: [['Elias', 'I was at the dentist. This side is numb.']], ok: [['Officer', 'Ah. Hate that. Go on.']], no: [['Officer', 'Which dentist?']] },
+      { id: 'stroke', l: 'I had a stroke last year.', skill: 'charisma', d: 4, fact: { face: 'scar' }, say: [['Elias', 'I had a stroke last year.']], ok: [['Officer', 'I\'m sorry. Take care of yourself. You can go.']], no: [['Officer', 'You\'re young for that.']] },
+      { id: 'cold', l: 'I can\'t feel my lips.', skill: 'nerve', d: 5, fact: { face: 'cold' }, say: [['Elias', 'I can\'t feel my lips. Can I go in somewhere?']], ok: [['Officer', 'Yes. Go and warm up.']], no: [['Officer', 'In a minute. Say it again.']] },
+      { id: 'run', l: '(Run)', end: 'run' } ] },
+  { id: 'wound', stage: 'face', if: { torn: 1 }, ask: [[['Officer', 'Your face is torn. There, by the ear.'], ['Officer', 'Why isn\'t it bleeding?']]],
+    a: [
+      { id: 'bandage', l: 'That\'s a dressing. It came loose.', skill: 'deceit', d: 5, fact: { face: 'scar' }, say: [['Elias', 'That\'s a dressing. It came loose.']], ok: [['Officer', 'Get it changed. It looks bad. Go.']], no: [['Officer', 'Take it off, then.']] },
+      { id: 'frozen', l: 'It froze.', skill: 'nerve', d: 5, say: [['Elias', 'It bled. It\'s frozen now.']], ok: [['Officer', 'God. Go to the clinic. Now.']], no: [['Officer', 'Come over to the light.']] },
+      { id: 'pay', l: 'I\'ll pay you to forget it.', skill: 'charisma', d: 4, cost: 200, w: 1.5, say: [['Elias', 'Two hundred, and you didn\'t see it.']], ok: [['Officer', 'See what?']], no: [['Officer', 'What are you hiding?']] },
+      { id: 'hit', l: '(Hit him)', end: 'attack' } ] },
+  { id: 'gloves', stage: 'gloves', ask: [[['Officer', 'Take your gloves off, please.']], [['Officer', 'Gloves off. I need to see your hands.']]],
+    a: [
+      { id: 'form', l: 'I have a Form Twelve.', skill: 'nerve', d: 2, if: { know: 'form' }, m: .12, fact: { hands: 'solvent' }, say: [['Elias', 'I have a Form Twelve. Solvent burns. I have to keep them on.']], ok: [['Officer', 'Form Twelve. Okay, keep them on. You can go.']], no: [['Officer', 'Where\'s the form?']] },
+      { id: 'frost', l: 'I have frostbite.', skill: 'deceit', d: 5, fact: { hands: 'frost' }, say: [['Elias', 'I have frostbite. The skin comes off with them.']], ok: [['Officer', 'All right, all right. Leave them on. Go.']], no: [['Officer', 'Let me see it anyway.']] },
+      { id: 'rash', l: 'I have a rash. It\'s contagious.', skill: 'charisma', d: 5, fact: { hands: 'rash' }, say: [['Elias', 'I have a rash. It\'s contagious.']], ok: [['Officer', 'Then don\'t touch anything. Go.']], no: [['Officer', 'I\'ve got gloves too. Off.']] },
       { id: 'show', l: '(Take the gloves off)', end: 'show' } ] },
-  { id: 'reason', stage: 'gloves', ask: [
-      [['Officer', 'Every man who won\'t take his gloves off has a reason.'], ['Officer', 'I\'d like yours.']] ],
+  { id: 'gloves2', stage: 'gloves', ask: [[['Officer', 'Why don\'t you want to take them off?']], [['Officer', 'Is there a problem with your hands?']]],
     a: [
-      { id: 'cold', l: 'It\'s winter.', skill: 'nerve', d: 6, say: [['Elias', 'It\'s winter.']], ok: [['Officer', 'It is. God help me, it is.']], no: [['Officer', 'That\'s not a reason. That\'s a season.']] },
-      { id: 'shame', l: 'My hands aren\'t nice to look at.', skill: 'charisma', d: 4, fact: { hands: 'burn' }, say: [['Elias', 'They aren\'t nice to look at. My wife used to hold them, and then she stopped.']], ok: [['Officer', 'All right. You don\'t have to. All right.']], no: [['Officer', 'I\'ve seen worse. Show me.']] },
-      { id: 'oil', l: 'Engine oil. You\'ll have it on your book.', skill: 'deceit', d: 4, fact: { hands: 'oil', job: 'garage' }, say: [['Elias', 'Engine oil, to the elbow. Touch my hand and you\'ll have it all over your nice book.']], ok: [['Officer', 'Keep it off my book.']], no: [['Officer', 'It\'s a cheap book. Go on.']] },
-      { id: 'bribe', l: 'A hundred and fifty, and they stay on.', cost: 150, skill: 'charisma', d: 4, w: 1.5, say: [['Elias', 'A hundred and fifty, and they stay on. We\'d both be home sooner.']], ok: [['Officer', 'Put it in the book. In the book, not in my hand.']], no: [['Officer', 'You\'d pay that not to take off a glove?']] } ] },
-  { id: 'quota', stage: 'gloves', ask: [
-      [['Officer', 'I\'ve two more to bring in before I can go home.'], ['Officer', 'So take them off, or be one of the two.']] ],
+      { id: 'burn', l: 'They\'re burned. It isn\'t nice to look at.', skill: 'charisma', d: 4, fact: { hands: 'burn' }, say: [['Elias', 'They\'re burned. It isn\'t nice to look at.']], ok: [['Officer', 'Okay. You don\'t have to. Go on.']], no: [['Officer', 'I\'ve seen burns before.']] },
+      { id: 'cold', l: 'It\'s fourteen below.', skill: 'nerve', d: 6, say: [['Elias', 'It\'s fourteen below.']], ok: [['Officer', 'Yeah. Never mind. Go on.']], no: [['Officer', 'It\'ll take five seconds.']] },
+      { id: 'pay', l: 'Can I pay a fine instead?', skill: 'charisma', d: 4, cost: 150, w: 1.5, say: [['Elias', 'Can\'t I just pay a fine?']], ok: [['Officer', 'A hundred and fifty. Go.']], no: [['Officer', 'You want to pay to keep your gloves on?']] },
+      { id: 'show', l: '(Take the gloves off)', end: 'show' } ] },
+  { id: 'strip', stage: 'swab', ask: [[['Officer', 'Hold out your hand. This is a test strip.'], ['Officer', 'If it turns green, you stay here.']]],
     a: [
-      { id: 'other', l: 'You want a real one. The bar by the canal.', if: { know: 'quota' }, skill: 'deceit', d: 3, m: .1, say: [['Elias', 'Then you want somebody who counts. There are two men selling stamps in the bar by the canal. They won\'t run, they\'re drunk.']], ok: [['Officer', 'The bar by the canal. If you\'re lying, I\'ll know your coat.']], no: [['Officer', 'Or I take the one I\'ve got.']] },
-      { id: 'halvors', l: 'Halvors would let me go. How\'s his boy?', if: { know: 'halvors' }, skill: 'charisma', d: 2, m: .12, say: [['Elias', 'Halvors would let me go. How\'s his boy? Is he breathing any better?']], ok: [['Officer', 'You know Halvors? A bit better. They got him a mask. Go on.']], no: [['Officer', 'Halvors isn\'t here, is he.']] },
-      { id: 'paper', l: 'Bring me in and you\'ll write till midnight.', skill: 'nerve', d: 5, say: [['Elias', 'Bring me in and it\'s four forms and a doctor. You\'ll be writing until midnight. I\'ve nowhere to be.']], ok: [['Officer', 'Five forms. They added one. Get lost.']], no: [['Officer', 'I like writing.']] },
-      { id: 'beg', l: 'Please. I have children upstairs.', skill: 'charisma', d: 4, fact: { home: 'children' }, say: [['Elias', 'Please. There are two children upstairs, and the stove\'s lit.']], ok: [['Officer', 'Christ. Go. Go on, before he looks round.']], no: [['Officer', 'Everybody has children. Gloves.']] } ] },
-
-  // ---------------- the strip ----------------
-  { id: 'strip', stage: 'swab', ask: [
-      [['Officer', 'Hold out your palm. It\'s a strip of paper. It doesn\'t hurt.'], ['Officer', 'Unless it goes green.']] ],
+      { id: 'bleach', l: 'It\'ll turn. I work with bleach.', skill: 'nerve', d: 3, if: { know: 'strip' }, m: .1, fact: { hands: 'bleach', job: 'cleaner' }, say: [['Elias', 'It\'ll turn. I work with bleach all day.']], ok: [['Officer', 'They warned us about that. Forget it. Go.']], no: [['Officer', 'Then we\'ll wash your hand first.']] },
+      { id: 'wrist', l: 'Use the wrist. My palm is burned.', skill: 'deceit', d: 5, fact: { hands: 'burn' }, say: [['Elias', 'Use the wrist, please. My palm is burned.']], ok: [['Officer', 'Fine. Nothing. You can go.']], no: [['Officer', 'It has to be the palm.']] },
+      { id: 'used', l: 'You used that one already.', skill: 'charisma', d: 6, say: [['Elias', 'You used that one on the last man.']], ok: [['Officer', 'Did I? That was my last one. Go on.']], no: [['Officer', 'It\'s new. Hand, please.']] },
+      { id: 'hit', l: '(Hit him)', end: 'attack' } ] },
+  { id: 'arm', stage: 'swab', ask: [[['Officer', 'Give me your hand, or my colleague holds your arm.']]],
     a: [
-      { id: 'bleach', l: 'It\'ll turn. I scrub floors with bleach.', if: { know: 'strip' }, skill: 'nerve', d: 3, m: .1, fact: { hands: 'bleach', job: 'cleaner' }, say: [['Elias', 'It\'ll turn. I\'ve scrubbed floors with bleach since four this morning. Then you\'ll shoot a cleaner, and they\'ll ask you why.']], ok: [['Officer', 'Bleach. They warned us about bleach. Put the glove back on.']], no: [['Officer', 'Then we\'ll wash it and wait.']] },
-      { id: 'wrist', l: 'Do the wrist. The palm is an open burn.', skill: 'deceit', d: 5, fact: { hands: 'burn' }, say: [['Elias', 'Do the wrist. The palm\'s an open burn, you\'d only get blood on it.']], ok: [['Officer', 'Wrist, then. Hold still. Nothing. There you are.']], no: [['Officer', 'The palm. It says the palm.']] },
-      { id: 'clean', l: 'Is that strip clean? You used it on him.', skill: 'charisma', d: 6, say: [['Elias', 'Is that one clean? You had it in your pocket. I saw you use it on the last man.']], ok: [['Officer', 'It\'s the last one I\'ve got. Damn it. Go on, go.']], no: [['Officer', 'Open your hand.']] },
-      { id: 'hit', l: '(Take his wrist instead)', end: 'attack' } ] },
-  { id: 'count', stage: 'swab', ask: [
-      [['Officer', 'I\'m going to count to three, and then he\'s going to hold your arm.'], ['Officer', 'One.']] ],
-    a: [
-      { id: 'calm', l: 'You won\'t need three. Here.', skill: 'nerve', d: 6, w: 1.3, say: [['Elias', 'You won\'t need three. Here. Take it.']], ok: [['Officer', 'No. If it was you, you\'d have run by now.']], no: [['Officer', 'Two. Hold his arm.']] },
-      { id: 'dead', l: 'What happens to you if it turns?', skill: 'charisma', d: 6, w: 1.3, say: [['Elias', 'Think about it. If it turns, you\'re the one holding my hand.']], ok: [['Officer', 'We\'ll say it was clear. It was clear. Go away.']], no: [['Officer', 'That\'s why he\'s holding the rifle.']] },
-      { id: 'name', l: 'Ring Captain Reyes first. He knows my file.', if: { done: 'm15' }, skill: 'deceit', d: 4, m: .05, say: [['Elias', 'Ring Captain Reyes first. He\'ll want to know who spoiled three weeks of work.']], ok: [['Officer', 'You\'re one of his? You might have said. Go.']], no: [['Officer', 'Reyes works alone. Everybody knows that.']] },
+      { id: 'calm', l: 'No need. Here.', skill: 'nerve', d: 6, w: 1.3, say: [['Elias', 'No need for that. Here.']], ok: [['Officer', 'It\'s fine. You\'re not him. Go.']], no: [['Officer', 'Palm up.']] },
+      { id: 'lawyer', l: 'I want your name first.', skill: 'charisma', d: 6, w: 1.3, say: [['Elias', 'I want your name and number first.']], ok: [['Officer', 'You know what, forget it. Go home.']], no: [['Officer', 'Hold his arm.']] },
+      { id: 'reyes', l: 'Call Captain Reyes.', skill: 'deceit', d: 4, if: { done: 'm15' }, m: .05, say: [['Elias', 'Call Captain Reyes. He knows who I am.']], ok: [['Officer', 'Reyes? You could have said so. Go.']], no: [['Officer', 'I\'ve never heard him mention you.']] },
       { id: 'run', l: '(Run)', end: 'run' } ] },
-
-  // ---------------- somebody points ----------------
-  { id: 'hand', stage: 'witness', ask: [
-      [['Citizen', 'That\'s him. I saw his hand. It was smoking.'], ['Officer', 'Is that right? Show the lady some respect and answer her.']] ],
+  { id: 'pointed', stage: 'witness', ask: [[['Citizen', 'That\'s him. I\'m sure that\'s him.'], ['Officer', 'Is that right? Was that you?']]],
     a: [
-      { id: 'cig', l: 'It was a cigarette.', skill: 'charisma', d: 4, fact: { burn: 'cigarette' }, say: [['Elias', 'It was a cigarette. I\'m sorry if the smoke got in your eyes.']], ok: [['Citizen', 'It was. It might have been. It was dark.']], no: [['Citizen', 'I know what a cigarette looks like. I bury my husband on Friday, I\'m not stupid.']] },
-      { id: 'pity', l: 'You\'re tired. We all see them now.', skill: 'charisma', d: 5, say: [['Elias', 'You\'re frightened. So am I. We all see them everywhere now.']], ok: [['Citizen', 'I haven\'t slept. I haven\'t slept since they took next door.'], ['Officer', 'Go home, madam.']], no: [['Citizen', 'Don\'t you talk to me softly. Look at his hands!']] },
-      { id: 'turn', l: 'She sells coal without a licence. Ask her.', skill: 'deceit', d: 4, w: 1.2, say: [['Elias', 'Ask her about the coal in her pram. I said I\'d report it, and now I\'m green.']], ok: [['Officer', 'What coal?'], ['Citizen', 'What? There\'s no. I never.']], no: [['Officer', 'There\'s no coal in there. There\'s a baby in there.']] },
-      { id: 'hold', l: 'Say nothing. Let the officer decide.', skill: 'nerve', d: 5, say: [['Elias', 'I\'ve nothing to say to that.']], ok: [['Officer', 'That\'s the eleventh this week. Everyone\'s green to someone.']], no: [['Officer', 'I\'d have something to say to it.']] } ] },
-  { id: 'coat', stage: 'witness', ask: [
-      [['Citizen', 'That coat. That\'s the coat. He came out of the yard, and there was a man on the ground.'], ['Officer', 'You heard. What about it?']] ],
-    a: [
-      { id: 'issue', l: 'Half the city was given this coat.', skill: 'nerve', d: 4, say: [['Elias', 'Half the city was given this coat. They handed them out at the station in November.']], ok: [['Officer', 'My father\'s got one. She\'s right about the coat and it\'s no use to anyone.']], no: [['Officer', 'Half the city wasn\'t in that yard.']] },
-      { id: 'other', l: 'I saw him too. He went the other way.', skill: 'deceit', d: 5, fact: { saw: 'man' }, say: [['Elias', 'I saw him too. Taller. He went down towards the water, and he was running.']], ok: [['Officer', 'Towards the water. You, come with me. You two, stay here.']], no: [['Citizen', 'He\'s lying. There was nobody else.']] },
-      { id: 'where', l: 'Where was I an hour ago? I told you.', skill: 'nerve', d: 3, if: { fact: 'hour' }, m: .1, say: [['Elias', 'Your colleague asked me where I was, and I told him. It hasn\'t changed.']], ok: [['Officer', 'So it says. All right. Thank you, sir, we\'ll take it from here.']], no: [['Officer', 'It says that. It says that very neatly.']] },
+      { id: 'no', l: 'No. I just got here.', skill: 'nerve', d: 4, say: [['Elias', 'No. I just got here.']], ok: [['Officer', 'All right. Sorry about that. Go on.']], no: [['Officer', 'She seems pretty sure.']] },
+      { id: 'mistake', l: 'You\'ve got the wrong person.', skill: 'charisma', d: 4, say: [['Elias', 'I think you\'ve got the wrong person.']], ok: [['Citizen', 'Maybe. It was dark. I don\'t know.'], ['Officer', 'Okay. You can go.']], no: [['Citizen', 'No. It was him.']] },
+      { id: 'other', l: 'He ran that way.', skill: 'deceit', d: 5, fact: { saw: 'man' }, say: [['Elias', 'The man you want ran that way.']], ok: [['Officer', 'That way? You two, come with me. Go!']], no: [['Citizen', 'He\'s lying. Nobody else was there.']] },
       { id: 'run', l: '(Run)', end: 'run' } ] },
-  { id: 'vouch', stage: 'witness', ask: [
-      [['Citizen', 'I don\'t know this man. He\'s been on our stairs. Nobody knows him.'], ['Officer', 'Does anybody here know him?']] ],
+  { id: 'coat', stage: 'witness', ask: [[['Citizen', 'It was that coat. I remember the coat.'], ['Officer', 'You heard that. What do you say?']]],
     a: [
-      { id: 'friend', l: 'She does. (Look at the woman by the door)', if: { sympathetic: 1 }, skill: 'charisma', d: 2, m: .1, say: [['Elias', 'She does.']], ok: [['Citizen', 'He\'s my cousin. He\'s staying with me. I told the caretaker.'], ['Officer', 'Then keep him off the stairs.']], no: [['Citizen', 'I\'ve never seen him before. I\'m sorry.']] },
-      { id: 'agnes', l: 'Ask Agnes at the launderette.', if: { done: 's01' }, skill: 'charisma', d: 2, m: .1, say: [['Elias', 'Ask Agnes at the launderette. She\'s seventy-four, and she does your shirts.']], ok: [['Officer', 'Agnes. She does. All right, that\'s that.']], no: [['Officer', 'Agnes would say she knew the devil.']] },
-      { id: 'hedda', l: 'I carry water up for Hedda, on the roof.', if: { done: 's18' }, skill: 'charisma', d: 2, m: .1, fact: { street: 'hedda' }, say: [['Elias', 'I carry water up for Hedda, on the top floor. The old lady with the tomatoes. Go up and ask. She\'ll make you wipe your feet.']], ok: [['Officer', 'Tomatoes. In February. On your way.']], no: [['Officer', 'She\'s eighty-one. She\'d say yes to the coal man.']] },
-      { id: 'oskar', l: 'Oskar Vik. I sell buttons.', if: { done: 's17' }, skill: 'deceit', d: 2, m: .1, fact: { job: 'buttons' }, say: [['Elias', 'Oskar Vik. I sell buttons, on the market. You\'ve had me in three times already. My jaw still clicks.']], ok: [['Officer', 'Oh, for... It\'s him again. Let him go, it\'s the button man.']], no: [['Officer', 'Then you\'ll know the way to the car.']] },
-      { id: 'new', l: 'I\'m new. I moved in when the last man was taken.', skill: 'nerve', d: 4, fact: { home: 'new' }, say: [['Elias', 'I\'m new. I got the room when the last man was taken out of it. Nobody talks to me, and I don\'t blame them.']], ok: [['Citizen', 'The attic. Yes. He did, he got the attic.'], ['Officer', 'So you do know him.']], no: [['Officer', 'That room was sealed. I sealed it.']] },
-      { id: 'mean', l: 'She wants my room. That\'s all this is.', skill: 'deceit', d: 4, fact: { home: 'new' }, say: [['Elias', 'She wants my room for her son. That\'s all this is. Ask her how often she\'s written to you.']], ok: [['Officer', 'Eleven letters. Go back upstairs, madam.']], no: [['Citizen', 'My son is dead. He knows my son is dead.']] } ] },
+      { id: 'common', l: 'Half the city has this coat.', skill: 'nerve', d: 4, say: [['Elias', 'Half the city has this coat.']], ok: [['Officer', 'She\'s seen three of them today. Go on.']], no: [['Officer', 'Half the city wasn\'t there.']] },
+      { id: 'told', l: 'I already told your colleague where I was.', skill: 'nerve', d: 3, if: { fact: 'hour' }, m: .1, say: [['Elias', 'I already told your colleague where I was.']], ok: [['Officer', 'So you did. All right, you can go.']], no: [['Officer', 'Tell me again.']] },
+      { id: 'bought', l: 'I bought it this week.', skill: 'deceit', d: 5, say: [['Elias', 'I bought it this week. Secondhand.']], ok: [['Officer', 'Okay. Then it isn\'t you. Go on.']], no: [['Officer', 'Where?']] },
+      { id: 'run', l: '(Run)', end: 'run' } ] }
 ];
 
 // answers that fit almost anywhere, used when a thread has fewer than four that apply
 export const COMMON = [
-  { id: 'c_bribe', l: 'Offer him something for his trouble.', cost: 100, skill: 'charisma', d: 4, w: 1.5, not: 'witness', say: [['Elias', 'You\'ve been standing out here a long time. Buy yourself something warm.']], ok: [['Officer', 'I never saw you. Go round by the back.']], no: [['Officer', 'Is that what you think I cost?']] },
-  { id: 'c_beg', l: 'I just want to go home.', skill: 'charisma', d: 5, say: [['Elias', 'I just want to go home. That\'s all. I want to sit down and take my boots off.']], ok: [['Officer', 'So do I. Go on.']], no: [['Officer', 'Then help me finish.']] },
+  { id: 'c_bribe', l: 'Offer him something for his trouble.', cost: 100, skill: 'charisma', d: 4, w: 1.5, not: 'witness', say: [['Elias', 'Here. Buy yourself something warm.']], ok: [['Officer', 'All right. Go on.']], no: [['Officer', 'Are you trying to bribe me?']] },
+  { id: 'c_beg', l: 'I just want to go home.', skill: 'charisma', d: 5, say: [['Elias', 'I just want to go home.']], ok: [['Officer', 'So do I. Go on.']], no: [['Officer', 'Then answer the question.']] },
   { id: 'c_run', l: '(Run)', end: 'run' },
 ];
 
 // nothing said in time
 export const SILENCE = [
-  [['Officer', 'I asked you something.']],
-  [['Officer', 'Cat got your tongue? Answer me.']],
-  [['Officer', 'You\'re thinking about it. Why do you have to think about it?']],
+  [['Officer', 'Hello? I asked you something.']],
+  [['Officer', 'Did you hear me?']],
+  [['Officer', 'Why aren\'t you answering?']],
 ];
 // told two different stories
 export const CONTRA = {
-  hour: [['Officer', 'That isn\'t where you were when we asked you before.']],
-  to: [['Officer', 'You were going somewhere else a minute ago.']],
-  job: [['Officer', 'You had a different job last time. I\'ve got it written down.']],
-  hands: [['Officer', 'It was something else that was wrong with your hands before.']],
-  face: [['Officer', 'That\'s a new story about your face. I liked the old one better.']],
-  burn: [['Officer', 'You told us something different about that smell.']],
-  blood: [['Officer', 'It was someone else\'s blood last time.']],
-  way: [['Officer', 'You came another way the first time you told it.']],
-  street: [['Officer', 'You lived on another street an hour ago.']],
+  hour: [['Officer', 'That\'s not what you said before.']],
+  to: [['Officer', 'You said you were going somewhere else.']],
+  job: [['Officer', 'You told us you had a different job.']],
+  hands: [['Officer', 'Before, it was something else with your hands.']],
+  face: [['Officer', 'That\'s not what you said about your face.']],
+  burn: [['Officer', 'You gave us another reason for that smell.']],
+  blood: [['Officer', 'Before, you said it was someone else\'s blood.']],
+  way: [['Officer', 'You said you came another way.']],
+  street: [['Officer', 'You said you lived somewhere else.']],
   home: [['Officer', 'That\'s not what you said about home.']],
-  any: [['Officer', 'That isn\'t what you said before.']],
+  any: [['Officer', 'That\'s not what you said before.']],
 };
 // how it ends
 export const VERDICT = {
-  pass: [ [['Officer', 'All right. On your way.']], [['Officer', 'Go home. Don\'t stand about.']], [['Officer', 'Fine. Next time, have it ready.']], [['Officer', 'Move along. And mind the ice.']] ],
-  doubt: [ [['Officer', 'I don\'t like it. Stay where you are.']], [['Officer', 'We\'re not finished, you and I.']], [['Officer', 'Hm. No. One more thing.']] ],
-  caught: [ [['Officer', 'That\'s enough. Turn round. Hands behind you.']], [['Officer', 'You\'re coming with us.']], [['Officer', 'No. No, I don\'t think so. Take him.']] ],
+  pass: [ [['Officer', 'All right. You can go.']], [['Officer', 'Okay, thank you. Go home.']], [['Officer', 'That\'s all. Watch the ice.']], [['Officer', 'Fine. Off you go.']] ],
+  doubt: [ [['Officer', 'Hm. Wait a moment.']], [['Officer', 'I\'m not sure about you. Stay there.']], [['Officer', 'One more thing.']] ],
+  caught: [ [['Officer', 'Okay, that\'s enough. Turn around. Hands behind your back.']], [['Officer', 'You\'re coming with us.']], [['Officer', 'Hands where I can see them. Now.']] ],
   run: [ [['Officer', 'Hey! Stop! Stop there!']], [['Officer', 'He\'s running! Stop him!']] ],
   attack: [ [['Officer', 'Get your hands off!']], [['Officer', 'What are you.']] ],
   comply: [ [['Elias', 'All right. I\'m taking them off.']], [['Elias', 'If you insist.']] ],
@@ -256,32 +183,32 @@ export const VERDICT = {
 // Openers by what they think (side) and where. Options: ask (rumour), way (where the patrols are), job, leave.
 export const STREET = {
   greet: {
-    neutral: [ [['Citizen', 'Yes? I\'m in a hurry.']], [['Citizen', 'If it\'s about the queue, I was here first.']], [['Citizen', 'Do I know you?']], [['Citizen', 'You\'ll have to speak up. My hat\'s on.']] ],
-    sympathetic: [ [['Citizen', 'Don\'t stop walking. All right, stop, but look at the shop.']], [['Citizen', 'I know what you are. Not so close. ...What do you want?']], [['Citizen', 'Quickly. They watch that corner.']] ],
-    loyal: [ [['Citizen', 'What do you want?']], [['Citizen', 'I don\'t talk to people in the street.']], [['Citizen', 'Have you got your card on you? You should have your card on you.']] ],
+    neutral: [ [['Citizen', "Yes?"]], [['Citizen', "Hi. Can I help you?"]], [['Citizen', "Sorry, do I know you?"]], [['Citizen', "I'm in a bit of a hurry. What is it?"]] ],
+    sympathetic: [ [['Citizen', "Hey. Not so loud. What do you need?"]], [['Citizen', "Oh, it's you. Quick, before somebody sees us."]], [['Citizen', "Hi. Keep walking with me. What is it?"]] ],
+    loyal: [ [['Citizen', "What do you want?"]], [['Citizen', "I don't talk to strangers."]], [['Citizen', "Shouldn't you be at work?"]] ],
   },
-  ask: { l: 'What have you heard?', skill: 'charisma', d: 3, say: [ [['Elias', 'What are people saying?']], [['Elias', 'You hear things. What have you heard?']] ] },
-  way: { l: 'Where are the patrols?', say: [ [['Elias', 'Which way are they?']] ] },
-  tip: { l: 'Give them something for the stove.', cost: 40, say: [ [['Elias', 'Here. For the stove. No, take it.']] ], ok: [ [['Citizen', 'Why would you do that? Nobody does that.']], [['Citizen', 'I\'ll light a candle for you. I haven\'t got a candle. I\'ll buy one.']] ] },
-  leave: { l: 'Never mind.', say: [ [['Elias', 'Never mind. Keep warm.']] ] },
-  no: [ [['Citizen', 'Nothing. I\'ve heard nothing, and I didn\'t say it.']], [['Citizen', 'Ask someone with less to lose.']], [['Citizen', 'Why do you want to know?']] ],
-  loyalno: [ [['Citizen', 'I think you should ask that at the station. Shall I take you?']] ],
+  ask: { l: 'What have you heard?', skill: 'charisma', d: 3, say: [ [['Elias', "Have you heard anything?"]], [['Elias', "What's going on around here?"]] ] },
+  way: { l: 'Where are the patrols?', say: [ [['Elias', "Have you seen any patrols?"]] ] },
+  tip: { l: 'Give them some money.', cost: 40, say: [ [['Elias', "Here. Take it."]] ], ok: [ [['Citizen', "Really? Thank you."]], [['Citizen', "Are you sure? Thanks. That helps a lot."]] ] },
+  leave: { l: 'Never mind.', say: [ [['Elias', "Never mind. Take care."]] ] },
+  no: [ [['Citizen', "No. Nothing."]], [['Citizen', "I don't know anything. Sorry."]], [['Citizen', "Why are you asking me?"]] ],
+  loyalno: [ [['Citizen', "Why do you want to know that? Maybe I should call someone."]] ],
   // each one teaches something that can be used when he is stopped
   rumour: [
-    { know: 'brandt', t: [['Citizen', 'My girl packs fish at the cannery. Sergeant Brandt signs the night sheet himself, every name, and spells them all wrong.']] },
-    { know: 'stamp', t: [['Citizen', 'They\'ve cut a notch in the new stamp. The old cards are good until New Year, but half the patrols don\'t know it.']] },
-    { know: 'tram', t: [['Citizen', 'Don\'t wait for the six. It\'s been in the depot since noon. Something on the line, they say. Something.']] },
-    { know: 'form', t: [['Citizen', 'My husband\'s on solvents. They gave him a Form Twelve so he can keep his gloves on. The skin comes off like paper.']] },
-    { know: 'halvors', t: [['Citizen', 'If you\'re stopped, hope it\'s Halvors. His boy\'s at School 14 with bad lungs. He looks at the ground a lot.']] },
-    { know: 'shift', t: [['Citizen', 'The foundry changes over at two and at ten. That\'s when to walk, if you don\'t want to be the only one walking.']] },
-    { know: 'strip', t: [['Citizen', 'They swabbed my sister, and it went green. She cleans at the baths. It was the bleach. Two days she sat there.']] },
-    { know: 'quota', t: [['Citizen', 'They have to bring in three a day. By evening they\'ll take anybody. In the morning they\'re almost polite.']] },
+    { know: 'brandt', t: [['Citizen', "Sergeant Brandt signs everybody in at the cannery. The police never check his people."]] },
+    { know: 'stamp', t: [['Citizen', "There's a new stamp on the papers. The old ones are still good until New Year."]] },
+    { know: 'tram', t: [['Citizen', "The number six isn't running. It broke down at noon."]] },
+    { know: 'form', t: [['Citizen', "My husband works with solvents. He got a Form Twelve, so he can keep his gloves on."]] },
+    { know: 'halvors', t: [['Citizen', "If they stop you, hope it's Halvors. His son is ill. He doesn't make trouble for people."]] },
+    { know: 'shift', t: [['Citizen', "The foundry changes shift at two and at ten. The streets are full then. Nobody gets checked."]] },
+    { know: 'strip', t: [['Citizen', "They tested my sister and it went green. It was only bleach. She's a cleaner."]] },
+    { know: 'quota', t: [['Citizen', "They have to bring in three people a day. Stay away from them in the evening."]] },
   ],
-  small: [ [['Citizen', 'They made my lodger put his hands on the stove. He screamed, so they let him go. They wrote down that he screamed.']], [['Citizen', 'My neighbour rang about a man with gloves on. It was her own doctor.']], [['Citizen', 'They took a lad out of the bread queue for sneezing into his sleeve.']], [['Citizen', 'J.A.Y. had my cousin last week, over a glove. And I thought, well, if it had been one. I did think that.']], [['Citizen', 'There was one two floors under us, all last winter. You could smell it on the stairs in the thaw. Like a battery.']], [['Citizen', 'We had one buried behind the allotments. Nineteen sixty-two. You can still see the shape of it from the train.']], [['Citizen', 'My sister washed a cup after one, and then she threw the cup away. I\'d have done the same. It was a nice cup.']], [['Citizen', 'You\'re the first person today who hasn\'t asked me for something.']], [['Citizen', 'More snow by Friday. That\'s all anyone says to me.']], [['Citizen', 'They\'ve closed the pharmacy. They closed it with the pharmacist in it.']], [['Citizen', 'You could rent the flat over mine. The door\'s still open.']], [['Citizen', 'Somebody\'s been scrubbing green off the wall by the gate. All night, they scrubbed.']] ],
+  small: [ [['Citizen', "They searched our building last night. All of it."]], [['Citizen', "They found a Bheem two streets from here. The whole cellar has to be cleaned."]], [['Citizen', "My neighbour reported her own doctor because he wore gloves."]], [['Citizen', "Did you see the queue at the bakery? It goes round the corner."]], [['Citizen', "They closed our well again. The water tastes of metal."]], [['Citizen', "I heard shooting by the harbour last night. Did you hear it?"]], [['Citizen', "My brother lost his job at the port. They only take people with new papers now."]], [['Citizen', "It's supposed to get even colder this weekend."]], [['Citizen', "I don't like J.A.Y. But I don't want one of those things living upstairs either."]], [['Citizen', "The power was out all morning. Nobody tells you anything."]] ],
   dir: {
-    n: [['Citizen', 'North of here. Two of them, stamping their feet.']], s: [['Citizen', 'South. I walked past them. I held my breath, I don\'t know why.']],
-    e: [['Citizen', 'East side. They\'ve got the lamp on.']], w: [['Citizen', 'West. By the corner, looking at shoes.']],
-    close: [['Citizen', 'Close. Don\'t turn round.']], none: [['Citizen', 'None that I\'ve seen. That\'s worse, isn\'t it?']],
+    n: [['Citizen', "Yes, two of them, north of here."]], s: [['Citizen', "Yes. South. I just walked past them."]],
+    e: [['Citizen', "There's a patrol on the east side."]], w: [['Citizen', "West. They're standing on the corner."]],
+    close: [['Citizen', "Right behind you. Don't turn around."]], none: [['Citizen', "No, I haven't seen any."]],
   },
 };
 

@@ -5,6 +5,7 @@ import {G} from '../core/game.js';import {clamp,rand,pick,wrapPi} from '../core/
 import {GR} from '../core/physics.js';import {doorSpot} from '../vehicles/crew.js';import {W} from './state.js';import {E,sees,note,blank,merge,match,greenClear,armed,blade,blood,ppos,pspeed,sig,words} from './look.js';
 import {crime,radio,report,raise,level,confirm,compass,CR} from './report.js';import {gest,speak,shout} from './act.js';import {JOBS,site,call} from './squad.js';
 const V=p=>new THREE.Vector3(p.x,p.y||0,p.z),di=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
+const face1=s=>s.split('|',2).join('|');// face and coat, whether on foot or in a car
 export const off=[]; // officers alive in the street, refreshed each frame by law.js
 const busyWith=n=>n.law?.k==='chal'||W.q?.n===n;
 export const free=n=>{n.law=null;gest(n,null);n.duck=false;n.back=false;if(n.state==='law')n.state=n.heatUnit?'life':n.o.state||'life';if(n.state==='life'&&n.heatUnit&&!n.life)n.life={k:'beat'};n.path=null};
@@ -22,7 +23,7 @@ export function sense(n,dt){n.sdt=(n.sdt??rand(0,.15))+dt;if(n.sdt<.15)return;co
   if(!k){if(n.state!=='combat')n.alert=Math.max(0,n.alert-h*(H.lvl?.05:.1));if(n.alert<.2)n.told=0;return}
   // already dealing with him
   if(n.life?.k==='tocar'&&p.vehicle)return;if(H.lvl>0&&n.rec===now||n.state==='combat'&&G.time-(n.lastT||-9)<3){contact(n,h);if(n.state!=='combat'&&!W.ch&&n.law?.k!=='watch')notice(n,'desc');return}
-  if(W.cleared===now&&G.time-W.clearT<120&&!armed()&&!(greenClear(n)>.25))return;
+  if(W.cleared===face1(now)&&G.time-W.clearT<600&&!armed()&&!(greenClear(n)>.25))return;
   const d=n.sight.d,near=clamp(1-d/E.range,0,1),C=p.outfit,jay=p.outfit==='jay';let g=0,why='';
   const gr=greenClear(n);if(gr>.25){g=gr*2.6;why='bheem'}
   if(armed()&&!jay&&d<45){const a=1.1+near*2+(p.aiming?1.5:0);if(a>g){g=a;why='weapon'}}else if(blade()&&!jay&&d<13&&.5>g){g=.5;why='weapon'}
@@ -117,11 +118,11 @@ const wait=s=>new Promise(r=>{const t=G.time+s;const f=()=>{if(G.time>=t||G.play
 // used until the conversation scenes are there, and whenever they fail
 async function plain(n,o){shout(n,'q_'+o.stage);await wait(3);const s=k=>G.stats?.get?.(k)||4,p=G.player;if(armed())return'attack';if(pspeed()>2.5)return'run';if(o.stage==='gloves'||o.stage==='swab'){const c=.12+s('nerve')*.03;return Math.random()<c?'doubt':'caught'}const m=o.stage==='face'?G.mask?.value(1)??.8:.8,c=clamp(m*.75+s('deceit')*.035-(o.match>.5?.3:0)-blood()*.3,.05,.95);return Math.random()<c?'pass':'doubt'}
 export async function ask(n,C){if(W.q)return;const Q=W.q={n,stage:'stop',kind:C.kind,t:G.time},p=G.player,sus0=W.sus;gest(n,null);drawn(n,false);n.path=null;const id=++W.askN||(W.askN=1);
-  const alive=()=>W.q===Q&&!n.dead&&!n.gone&&!p.dead;const one=async stage=>{Q.stage=stage;G.bus.emit('idcheck',{npc:n,stage});gest(n,stage==='papers'?'papers_take':stage==='face'?'inspect_face':stage==='swab'?'swab':null);const o={stage,desc:W.desc,match:Q.m,kind:C.kind,words:words(W.desc)},t0=G.time;let r=null;try{if(G.talk?.question)r=await G.talk.question(n,o)}catch(e){G.oops?.(e)}if(!r)r=await plain(n,o);/* not a word out of him */Q.mum=r==='doubt'&&G.time-t0>14?(Q.mum||0)+1:0;return r};
+  const alive=()=>W.q===Q&&!n.dead&&!n.gone&&!p.dead;const one=async stage=>{Q.stage=stage;G.bus.emit('idcheck',{npc:n,stage});gest(n,stage==='papers'?'papers_take':stage==='face'?'inspect_face':stage==='swab'?'swab':null);const o={stage,desc:W.desc,match:Q.m,kind:C.kind,words:words(W.desc)},t0=G.time;let r=null;try{if(G.talk?.question)r=await G.talk.question(n,o)}catch(e){G.oops?.(e)}Q.said=!!r;if(!r)r=await plain(n,o);/* not a word out of him */Q.mum=r==='doubt'&&G.time-t0>14?(Q.mum||0)+1:0;return r};
   Q.m=G.heat.lvl>0?match(W.desc,n):W.film?filmed(n):0;if(C.kind==='crime')Q.m=Math.max(Q.m,.7);let r='pass',green=C.kind==='bheem'||W.bheem,bad=0;const end=k=>{r=k};
   try{if(green){if(p.gloved&&!W.bheem){r=await one('gloves');if(r==='pass')green=false}else r='caught';if(r==='doubt'){r=await one('swab');green=r!=='pass'}}
     else{for(const st of['stop','papers','face','gloves','swab']){if(!alive())break;if(st==='stop'&&C.kind!=='stop'&&C.kind!=='crime'&&C.kind!=='blood')continue;if(st==='face'&&!bad&&W.sus<.25&&(G.mask?.value(1)??1)>.72&&W.desc.bheem<.3)continue;if(st==='gloves'&&bad<2&&W.sus<.55&&W.desc.bheem<.5)break;if(st==='swab'&&r==='pass')break;
-        r=await one(st);if(r==='run'||r==='attack'||Q.mum>1)break;if(r==='doubt')bad++;if(r==='caught'){if(st==='stop'||st==='papers'){bad+=2;Q.m=Math.max(Q.m,.6)}else{green=true;break}}if(r==='pass'&&st==='face')W.sus*=.5}
+        r=await one(st);/* let go is let go: a good answer ends the whole check, there is no next question */if(r==='pass'||r==='run'||r==='attack'||Q.mum>1)break;if(r==='doubt')bad++;if(r==='caught'){if(st==='stop'||st==='papers'){bad+=2;Q.m=Math.max(Q.m,.6)}else{green=true;break}}}
       if(r!=='run'&&r!=='attack'&&!green&&r==='doubt'&&bad>2)green=G.player.gloved?W.sus>.7:true}}catch(e){G.oops?.(e)}
   if(W.q!==Q)return;G.talk?.close?.();W.q=null;gest(n,null);if(n.state==='hold')n.state='law';if(n.dead||n.gone||p.dead){settle();return}if(n.dead||p.dead){settle();return}
   if(r==='run'){raise('flee');force(W.violent||green?2:1);n.stagT=.6;contact(n);setTimeout(()=>{for(const m of new Set([n,...off]))if(m===n||m.law?.k==='cover')engage(m)},700);return}
@@ -130,11 +131,11 @@ export async function ask(n,C){if(W.q)return;const Q=W.q={n,stage:'stop',kind:C.
   // two questions and no answer: he is taken along, somebody else can ask
   if(Q.mum>1){shout(n,'mum');return arrest(n,false)}
   // an ordinary person: does he fit, and what for?
-  const H=G.heat,guilty=H.lvl>0&&(Q.m>.45||C.kind==='crime')&&!(r==='pass'&&bad===0&&Q.m<.62);
+  const H=G.heat,guilty=H.lvl>0&&(Q.m>.45||C.kind==='crime')&&r!=='pass';
   if(guilty){if(H.v<2&&!W.violent){const f=Math.round((80+H.v*60+bad*30)/10)*10,cash=G.state.cash||0;if(cash>=f){G.state.cash-=f;shout(n,'fine');G.ui?.toast(`Fined ${f} kr`);G.bus.emit('inventory');pass(true);return}}return arrest(n,false)}
-  if(bad>1&&C.kind==='zone')return arrest(n,false);if(G.heat.zone)n.zok=G.heat.zone[0];shout(n,C.kind==='zone'?'zonepass':'pass');pass(false)}
+  if(bad>1&&C.kind==='zone'&&r!=='pass')return arrest(n,false);if(G.heat.zone)n.zok=G.heat.zone[0];if(r!=='pass'||!Q.said)shout(n,C.kind==='zone'?'zonepass':'pass');pass(false)}
 // they are satisfied: this face and coat is left alone for a while
-function pass(closed){W.cleared=sig();W.clearT=G.time;W.sus*=.4;for(const m of G.npcs){if(!m.jay||m.dead||m.keep||!m.law&&!m.alert)continue;m.alert=0;m.rec=null;m.told=0;if(m.law?.k==='chal'||m.law?.k==='cover'||m.law?.k==='watch')free(m)}if(closed)G.heat.clear();else if(G.heat.lvl>0&&!W.search)G.heat.lost=Math.max(G.heat.lost,8)}
+function pass(closed){W.cleared=face1(sig());W.clearT=G.time;W.sus*=.4;for(const m of G.npcs){if(!m.jay||m.dead||m.keep||!m.law&&!m.alert)continue;m.alert=0;m.rec=null;m.told=0;if(m.law?.k==='chal'||m.law?.k==='cover'||m.law?.k==='watch')free(m)}if(closed)G.heat.clear();else if(G.heat.lvl>0&&!W.search)G.heat.lost=Math.max(G.heat.lost,8)}
 const settle=()=>{for(const m of off)if(m.law?.k==='cover'||m.law?.k==='chal'){if(G.heat.lvl>0)duty(m,'search',{});else free(m)}};
 export async function arrest(n,bheem){const Q=W.q={n,stage:'arrest',t:G.time},p=G.player,hard=bheem||W.violent;G.bus.emit('arrest',{bheem,npc:n});if(p.cur)p.equip?.('hands');
   if(n.state!=='law'||n.law?.k!=='chal'){n.state='x';duty(n,'chal')}p.poseLock=true;p.surrender=1;for(const m of off)if(m!==n&&!m.vehicle&&!m.hop&&m.law?.k!=='cover'&&di(m.ch.pos,p.ch.pos)<24&&Math.abs(m.ch.pos.y-p.ch.pos.y)<3){m.state='x';duty(m,'cover',{hot:hard})}
@@ -149,7 +150,7 @@ const id=bheem?'press':'booked',t0=performance.now();let ran=false;
   try{const pr=G.scenes?.play?.(id,{officer:n});up();await pr;ran=performance.now()-t0>400}catch(e){G.oops?.(e)}
   if(!ran&&G.runner?.m&&G.runner.fail){p.cuffed=false;W.q=null;G.heat.clear();G.runner.fail(bheem?'They know what you are':'You were arrested');return}
   if(!ran){await G.ui?.fade?.(1);G.weather.time((G.weather.hour+(bheem?9:5))%24);const k=bheem?.25:.1,c=Math.min(bheem?900:400,Math.floor((G.state.cash||0)*k));G.state.cash-=c;for(const m of[...G.npcs])if(m.heatUnit)m.remove();const q=L.POI.police_hq,w=q&&L.nearestWalk(q.x+34,q.z+34);if(p.vehicle)p.exit?.(true);if(w)p.teleport(w[0],L.groundAt(...w)+.05,w[1],0);if(bheem)p.hp=Math.max(20,p.maxHp*.35);G.heat.clear();G.spawner?.fill?.(p.ch.pos);await G.ui?.fade?.(0);G.ui?.toast(bheem?'Somebody left a door open for you':'Released in the morning. They kept '+c+' kr')}
-  p.cuffed=false;W.q=null;G.heat.clear();W.cleared=sig();W.clearT=G.time;for(const m of off){m.rec=null;m.alert=0;if(m.state==='law')free(m)}}
+  p.cuffed=false;W.q=null;G.heat.clear();W.cleared=face1(sig());W.clearT=G.time;for(const m of off){m.rec=null;m.alert=0;if(m.state==='law')free(m)}}
 // ---------- looking for somebody ----------
 const S0=()=>W.search??={c:V(W.place),t:0,dir:W.dir,list:[],dur:[30,45,70,100,130,170,200][G.heat.lvl]||60};
 function nextPoint(n,c,r0,r1){let b=null,bs=-1e9;for(let i=0;i<7;i++){let q=G.life?.spot?.(c,r0,r1);if(!q){const a=rand(0,6.28),r=rand(r0,r1),w=L.nearestWalk(c.x+Math.sin(a)*r,c.z+Math.cos(a)*r);q={x:w[0],z:w[1]}}

@@ -3,7 +3,7 @@
 // wearFace(ch,id,on): which human face is pulled on (anders, emil, viktor, josip). The player's follows G.mask by itself.
 // vary(ch,seed): hair colour, so two people from one model do not match.
 import * as THREE from 'three';
-import {G} from '../core/game.js';import {A,model,inst} from '../core/assets.js';import {clamp,damp} from '../core/util.js';
+import {G} from '../core/game.js';import {NAMED} from './character.js';import {A,model,inst} from '../core/assets.js';import {clamp,damp} from '../core/util.js';
 const N=['blink','jaw','smile','frown','brow_up','brow_down','wide','narrow','ee','oh','look_l','look_r','look_u','look_d','fear','sneer'],I=Object.fromEntries(N.map((n,i)=>[n,i])),K=N.length;
 const row=o=>{const a=new Float32Array(K);for(const k in o)a[I[k]]=o[k];return a};
 const MOOD={calm:row({}),angry:row({brow_down:.80,frown:.22,sneer:.28,blink:.06}),afraid:row({fear:.85,brow_up:.25,jaw:.10}),pain:row({brow_down:.80,sneer:.50,blink:.48,ee:.55,jaw:.15}),disgust:row({sneer:.75,frown:.3,blink:.1}),sad:row({brow_up:.60,frown:.50,blink:.16}),tired:row({blink:.24,frown:.12}),smile:row({smile:.70,blink:.06}),dead:row({blink:.46,jaw:.30,brow_up:.05})};MOOD.hurt=MOOD.pain;MOOD.fear=MOOD.afraid;MOOD.sneer=MOOD.disgust;
@@ -30,7 +30,7 @@ class Face{
   look(v){this.tg=v?(this.tv??=new THREE.Vector3()).copy(v):null;this.ch.lookAt?.(v||null);return this}
   mood(m,k=1){this.own=MOOD[m]?m:null;this.mk=k;return this}
   // how far the mouth is open right now: the recorded voice when there is one, otherwise invented syllables
-  level(dt){const V=G.voice;this.mo=null;if(this.fn){const l=this.fn();if(this.t>this.until)this.fn=null;return l}const who=this.n||(this.ch===G.player?.ch?'Elias':null);this.mo=who?V?.mouth?.(who)||null:null;if(who&&V?.busy?.(who)){const l=V.level(who);if(l>.004)this.heard=this.t;if(this.t-(this.heard??-9)<1)return l}
+  level(dt){const V=G.voice;this.mo=null;if(this.fn){const l=this.fn();if(this.t>this.until)this.fn=null;return l}const who=(this.spkT>this.t?this.spk:null)||this.n||(this.ch===G.player?.ch?'Elias':null);this.mo=who?V?.mouth?.(who)||null:null;if(who&&V?.busy?.(who)){const l=V.level(who);if(l>.004)this.heard=this.t;if(this.t-(this.heard??-9)<1)return l}
     if(this.t>=this.until&&!(this.n?.mute>G.time))return 0;if((this.yT+=dt)>this.yD){this.yT=0;this.yD=rnd(.09,.2);this.yP=Math.random()<.14?0:rnd(.35,.95)}return this.yP*Math.sin(Math.PI*this.yT/this.yD)}
   // what the situation does to a face: wounds hurt, people who run or crouch are afraid, soldiers in a fight are grim
   read(n){if(!n){const p=G.player;return p?.ch===this.ch?(p.hp<p.maxHp*.35?'pain':p.fireT>0?'angry':'calm'):'calm'}
@@ -40,7 +40,7 @@ class Face{
     const l=dead?0:this.level(dt);this.lv=damp(this.lv,l,26,dt);if((this.vT-=dt)<0){this.vT=rnd(.08,.16);const j=Math.random()*6|0;this.v=VIS[j];this.vj=VJ[j];this.va=j===1?rnd(.3,.5):rnd(.6,1)}
     // a face at rest is never quite still
     const q=this.t*.37+this.no,c1=Math.sin(q)*Math.sin(q*.41+1),c2=Math.sin(q*.63+2)*Math.sin(q*.29),still=dead?0:1,R=this.r,rk=dead?0:auto==='calm'?1:auto==='tired'?.5:0;
-    for(let i=1;i<K;i=i===9?14:i+1){let g=M[i]*k+still*(i===4?Math.max(0,c1)*.08:i===5?Math.max(0,-c1)*.07:i===2?Math.max(0,c2)*.05:i===7?Math.max(0,c1*c2)*.08:0)+R[i]*rk;if(this.mo){const o=this.mo;g+=i===1?o.open*(.40-.12*o.round-.10*o.teeth):i===8?o.wide*.62+o.teeth*.18:i===9?o.round*.80:i===15?o.teeth*.10:i===4?o.open*.07:0}else if(i===1)g+=this.lv*.33*this.vj;else if(i===this.v)g+=Math.min(1,this.lv*1.8)*this.va;else if(this.lv>.05&&(i===4||i===5))g+=this.lv*.12;w[i]=damp(w[i],g,i===1?24:i>5&&i<10?(this.mo?22:15):7,dt)}
+    for(let i=1;i<K;i=i===9?14:i+1){let g=M[i]*k+still*(i===4?Math.max(0,c1)*.08:i===5?Math.max(0,-c1)*.07:i===2?Math.max(0,c2)*.05:i===7?Math.max(0,c1*c2)*.08:0)+R[i]*rk;if(this.mo){const o=this.mo;g+=i===1?o.open*(.56-.16*o.round-.14*o.teeth):i===8?o.wide*.62+o.teeth*.18:i===9?o.round*.80:i===15?o.teeth*.10:i===4?o.open*.07:0}else if(i===1)g+=this.lv*.46*this.vj;else if(i===this.v)g+=Math.min(1,this.lv*1.8)*this.va;else if(this.lv>.05&&(i===4||i===5))g+=this.lv*.12;w[i]=damp(w[i],g,i===1?24:i>5&&i<10?(this.mo?22:15):7,dt)}
     // gaze
     if(!dead){let tx=0,ty=0;const b=ch.b.Head;let T=this.tg;if(!T&&near&&b){const p=G.player;if(p&&p.ch!==ch&&!G.talk?.on){if((this.mT=(this.mT||0)-dt)<0){this.mT=rnd(1.2,4);this.meet=Math.random()<(n&&n.jay?.8:.55)}if(this.meet&&p.pos.distanceToSquared(ch.pos)<20){T=P.copy(p.pos);T.y+=1.62}}}
       if(T&&b){const m=b.matrixWorld;F.copy(this.f).transformDirection(m);U.copy(this.u).transformDirection(m);L.copy(this.l).transformDirection(m);D.setFromMatrixPosition(m);D.y+=.1;D.subVectors(T,D).normalize();const fz=D.dot(F);if(fz>.25){tx=clamp(Math.atan2(D.dot(L),fz)/.42,-.8,.8);ty=clamp(Math.asin(clamp(D.dot(U),-1,1))/.30,-.8,.8)}}
@@ -55,6 +55,12 @@ class Face{
   rest(){this.w.fill(0);this.put();this.live=false}
 }
 export const faceOf=ch=>{if(!ch?.body)return null;let f=map.get(ch);if(!f){f=new Face(ch);map.set(ch,f);list.push(f)}return f};
+// Somebody says a line of the story: whose mouth is it? chs: the bodies in a film; without it the people standing near. sec: how long it lasts, with or without a recording
+const UNI=/^(officer|policeman|police|guard|trooper|sergeant|soldier|inspector|captain)/i;
+G.speaks=(who,sec,chs)=>{if(!who||!(sec>0))return null;let ch=null;const lo=who.toLowerCase(),fst=lo.split(' ')[0];if(who==='Elias')ch=chs?.find(c=>c.id==='player')||(chs?null:G.player?.ch);
+  else if(chs){const o=chs.filter(c=>c.id!=='player');ch=o.find(c=>c.who===who)||o.find(c=>c.id===fst||c.id.split('_')[0]===fst)||(UNI.test(who)?o.find(c=>/officer|police|trooper|heavy/.test(c.id)):null)||(o.length===1?o[0]:null)}
+  else{let b=20;const W=G.runner?.with;for(const n of G.npcs){if(n.dead||n.gone||!n.ch?.root.visible)continue;const nm=(n.nm||n.name||(W?.n===n?W.who:'')||'').toLowerCase();if(!nm||nm!==lo&&nm.split(' ')[0]!==fst)continue;const d=n.ch.pos.distanceTo(G.player.ch.pos);if(d<b){b=d;ch=n.ch}}}
+  if(!ch)return null;const f=faceOf(ch);if(!f)return null;f.spk=who;f.spkT=f.t+sec+.35;f.say(sec);return ch};
 // ---- masks ----
 const NODE={anders:'mask',emil:'face_emil',viktor:'face_viktor',josip:'face_josip'},GR=new THREE.Color('#6a5a4a');
 export function wearFace(ch,id,on){if(ch?.pk?.parts){const g=on?(id==='player'?'anders':id):null;if(ch.maskId===g)return;ch.maskId=g;const f=faceOf(ch);if(ch.maskM){ch.detach(ch.maskM);ch.maskM=null}ch.gone??={};for(const n of['head','hair','hairlow','beard'])ch.gone[n]=!!g&&ch.pk.parts.includes(n);ch.skinMul=null;ch.bits();if(f.hm)f.showHi(!!f.isHi);f.list();if(!g)return;
@@ -71,7 +77,7 @@ let pc=null,pk='';
 function player(){const p=G.player;if(!p?.ch||p.jayGear)return;const id=G.mask?.face||'anders',on=!!p.masked,c=(G.mask?.cond??1)*20|0;if(pc===p.ch&&pk===id&&on===pc.fOn&&c===pc.fC&&(pc.pk||p.ch.hidden?.mask===!(on&&id==='anders')))return;pc=p.ch;pk=id;pc.fOn=on;pc.fC=c;wearFace(pc,id,on);if(on&&!pc.pk)grime(pc,id,c/20)}
 // ---- people from one model ----
 const HAIR=[0xffffff,0xffffff,0xd8c0a0,0xb89a80,0x9a8a80,0xe8d8c8,0x8a8078,0xc8a890];
-export function vary(ch,seed=Math.random()*997|0){if(ch.pk)return ch;const c=HAIR[seed%HAIR.length];for(const o of ch.meshes)for(const m of[].concat(o.material))if(m.name==='hair'){m.userData.h0??=m.color.clone();m.color.copy(m.userData.h0).multiply(GR2.set(c))}return ch}
+export function vary(ch,seed=Math.random()*997|0){if(ch.pk||NAMED.has(ch.id))return ch;const c=HAIR[seed%HAIR.length];for(const o of ch.meshes)for(const m of[].concat(o.material))if(m.name==='hair'){m.userData.h0??=m.color.clone();m.color.copy(m.userData.h0).multiply(GR2.set(c))}return ch}
 const GR2=new THREE.Color();
 // ---- every frame: only faces somebody can read are worked on ----
 let scan=0,first=true,fr=0,hiT=0;

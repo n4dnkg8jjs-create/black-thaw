@@ -2,7 +2,7 @@
 // Rooms are drawn by roomplans.js / hideout.js, shown by interior.js; this file is the game around them. Free roam only: missions use their own interiors.
 import * as THREE from 'three';
 import {G} from '../core/game.js';import {GR} from '../core/physics.js';import {rng,clamp,lerp,rand,pick,damp} from '../core/util.js';
-import {inst} from '../core/assets.js';import {LABEL} from '../core/input.js';import * as L from './layout.js';import {DOORS} from './buildings.js';import {BUILDERS,Y0,enterInterior,leaveInterior,markerPos} from './interior.js';import {Kit,ROOMU} from './roomkit.js';import {PLANS} from './roomplans.js';import {hideout,SPOTS} from './hideout.js';import './roomvenues.js';import './roomhomes.js';import {ROOM_AS} from './roomsites.js';
+import {inst} from '../core/assets.js';import {LABEL} from '../core/input.js';import * as L from './layout.js';import {DOORS} from './buildings.js';import {BUILDERS,Y0,enterInterior,leaveInterior,markerPos} from './interior.js';import {Kit,ROOMU} from './roomkit.js';import {PLANS} from './roomplans.js';import {hideout,SPOTS,WALL,hangs} from './hideout.js';import './roomvenues.js';import './roomhomes.js';import {ROOM_AS} from './roomsites.js';
 import {SITES,BACK,SHUT,SIGN_ROOM,POI_ROOM,ROOM_SHOPS,NOTES,RADIO,ANTON,LINES} from '../../data/rooms.js';import {NEWS} from '../../data/story.js';import {WEAPONS} from '../../data/weapons.js';import {SHOPS} from '../ui/ui.js';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),PI=Math.PI,hyp=Math.hypot;
 const H0=hideout.size,hw=(x,z,y=0)=>({x:x-H0[0]/2,y:Y0+y,z:z-H0[1]/2});
@@ -39,10 +39,10 @@ function assign(){const near=(p,r,ok=()=>true)=>{let b=null,bd=r;for(const d of 
   for(const d of DOORS){if(d.used)continue;const b=d.b,R=rng(1+((Math.round(d.x)*31+Math.round(d.z)*17)&0xffffff)),r=R(),q=R(),k=R(),s=b.style,D=L.district(d.x,d.z);R();
     if(b.special&&!/^(panel|office|shed)$/.test(s)||s==='jay')continue;
     const nx=Math.sin(d.yaw),nz=Math.cos(d.yaw);if(inB(d.x+nx*1.3,d.z+nz*1.3,.1,b))continue;
-    if(d.shop&&SIGN_ROOM[b.sign]&&!b.special){const[t,o,n]=SIGN_ROOM[b.sign],own=BAR.test(t)||EAT.test(t);if(r>.86&&!own)continue;add(d,t,o,n,{hours:t==='grill24'?null:OFFICE.test(t)?[9,16]:BAR.test(t)?[14,3]:EAT.test(t)&&t!=='stella'?[11,24]:[7,20],lock:0});continue}
+    if(d.shop&&SIGN_ROOM[b.sign]&&!b.special){const[t,o,n]=SIGN_ROOM[b.sign],own=BAR.test(t)||EAT.test(t);add(d,t,o,n,{hours:t==='grill24'?null:OFFICE.test(t)?[9,16]:BAR.test(t)?[14,3]:EAT.test(t)&&t!=='stella'?[11,24]:[7,20],lock:0});continue}
     if(d.alley){const[n,h,l]=ALLEY[d.alley]||ALLEY.store;add(d,PLANS['alley_'+d.alley]?'alley_'+d.alley:'alley_store',{},n,{hours:h,lock:k<l?1:0});continue}
-    if(s==='house'){add(d,PLANS['house_'+b.houseKind]?'house_'+b.houseKind:'house_wood',{},'House',{lock:k<.6?1:0});continue}
-    if(r>.74)continue;let t,o={},n,lock=k<.42?1:0,hours=null;
+    if(s==='house'){add(d,PLANS['house_'+b.houseKind]?'house_'+b.houseKind:'house_wood',{},'House',{lock:k<.34?1:0});continue}
+    let t,o={},n,lock=k<.22?1:0,hours=null;
     const flat=(rich,poor)=>{if(q<rich){t='flat_rich';n='Apartment'}else if(q<poor){t='flat_poor';n='Flat';o.bheem=R()<.14;if(o.bheem)lock=1}else{t='flat_empty';n='Empty flat';o.squat=R()<.5;lock=k<.15?1:0}};
     if(/^(ind|shed|garage)$/.test(s)){t=q<.62?'warehouse':'garage';n=t==='garage'?'Garage':'Warehouse';hours=[6,18]}
     else if(/^(office|glass|civic|lab)$/.test(s)){if(D==='Centre'&&q>.8){t='flat_rich';n='Apartment'}else{t='office';n=D==='Research'?'Research offices':'Offices';hours=[7,19]}}
@@ -81,11 +81,11 @@ const proxy={vehicle:null,dead:false,ch:{pos:V(),vel:V()}};
 function cars(inn){for(const v of G.vehicles){const d=v.driver;if(!d)continue;if(inn&&d.chase===G.player)d.chase=proxy;else if(!inn&&d.chase===proxy)d.chase=G.player}}
 async function enter(D0){const D=D0.main||D0;if(busy||G.inside)return;const p=G.player;if(p.vehicle||p.dead)return;if((D.own||D.safe)&&(seenBy()||G.heat.lvl>1&&G.heat.lost<3)){say('Not while they can see you');return}
   busy=true;p.busy=.6;G.audio.play(D.tpl==='warehouse'||D.police?'door_metal':'door_open',{pos:p.ch.pos,vol:.7});await G.ui.fade(1);
-  if(p.dead||p.vehicle||G.runner.m){busy=false;await G.ui.fade(0);return}
+  if(p.dead||p.vehicle||!G.runner.free(28)){busy=false;await G.ui.fade(0);return}
   try{cur=D;const from=p.ch.pos.clone(),keep=new Set(),mates=G.npcs.filter(n=>n.ally&&n.o.follow&&!n.dead&&!n.vehicle&&n.ch.pos.distanceTo(from)<26),after=[];
     if(!D.own&&!D.safe)for(const n of G.npcs){if(!n.jay||n.dead||n.vehicle||n.state!=='combat'||n.keep)continue;const d=n.ch.pos.distanceTo(from);if(d<46&&G.time-(n.lastT||0)<5)after.push([d/4.2+2.6,n])}
     after.sort((a,b)=>a[0]-b[0]);after.length=Math.min(after.length,4);mates.forEach(n=>keep.add(n));
-    proxy.ch.pos.copy(from);D.from={x:from.x,y:from.y,z:from.z};const S=enterInterior(D.id);if(!S){cur=null;return}cars(true);park(keep);G.phys.w.step();const s=D0.main&&S.kit.exits.find(e=>e.kind===(D0.ex||'back'))||S.kit.spots.in;p.teleport(s.x,Y0+.03,s.z,s.yaw);p.weaponOut&&0;
+    proxy.ch.pos.copy(from);D.from={x:from.x,y:from.y,z:from.z};const S=enterInterior(D.id);if(!S){cur=null;return}S.visit=!!G.runner.m;cars(true);park(keep);G.phys.w.step();const s=D0.main&&S.kit.exits.find(e=>e.kind===(D0.ex||'back'))||S.kit.spots.in;p.teleport(s.x,Y0+.03,s.z,s.yaw);p.weaponOut&&0;
     mates.forEach((n,i)=>{n.ch.pos.set(s.x+(i%2?.8:-.8),Y0,s.z-.7-(i>>1)*.8);n.path=null});
     S.t=0;S.known=after.length>0;S.lvl0=G.heat.lvl;S.waves=0;S.waveT=15;after.forEach(([t,n],i)=>pending.push({n,t:Math.max(2.8+i*.7,t)}));if(S.known)G.heat.last.copy(p.ch.pos);
     furnish(S,D);G.focus=p.ch.pos}catch(e){console.error(e)}finally{busy=false}
@@ -136,7 +136,10 @@ function home(S,D,at){const s=HIDEOUT.spots,U=G.ui,p=G.player,hid=()=>!S.slide.o
   // the starter weapon lies in plain sight on the map table until it is taken
   if(!flag().rm_gun&&!p.guns.pistol&&!p.guns.pistol_s){const q=hw(SPOTS.gun[0],SPOTS.gun[1]),g=new THREE.Group(),lay=(o,x,z,y,a)=>{o.traverse(m=>{if(m.isMesh){m.castShadow=m.receiveShadow=true}});const t=new THREE.Group();o.rotation.z=Math.PI/2;t.add(o);t.rotation.y=a;t.position.set(x,y,z);g.add(t)};lay(inst('wpn_pistol'),0,0,.822,1.05);const mag=inst('wpn_pistol').getObjectByName('mag');if(mag){const m=mag.clone(),b=new THREE.Box3().setFromObject(m);m.position.sub(b.getCenter(new THREE.Vector3()));lay(m,.27,.06,.815,.5)}g.position.set(q.x,Y0-.02,q.z);S.group.add(g);
     at(s.map,'Take the pistol',me=>{me.dead=true;flag().rm_gun=true;g.visible=false;p.ch.play('PickUp_Table',{rate:1.5});p.give('pistol',WEAPONS.pistol.mag*3);p.equip?.('pistol');G.audio.play('mech_reload_mag',{vol:.6});say('Service 9. Hold right mouse to aim, left mouse to fire, '+LABEL('reload')+' to reload');G.bus.emit('inventory')},{r:1.5,pri:.5})}
-  at(s.weapons,'Take from the wall',()=>{const F=flag();let got=0;if(!F.rm_wall){F.rm_wall=true;for(const k of['pistol','knife'])if(!p.guns[k]){p.give(k,k==='pistol'?WEAPONS.pistol.mag*3:0);got=1}p.give('smoke',2);got=1;say('Pistol, knife and two smoke canisters')}for(const k in p.guns){const g=p.guns[k],n=g.def.reserve||0;if(g.def.mag&&g.res<n){g.res=n;got=2}}if(got===2)say('Every magazine filled');if(!got)say('You have all you can carry');G.audio.play('mech_reload_mag',{vol:.6});G.bus.emit('inventory')},{r:1.4,off:hid});
+  // one thing after the other off the wall, then his magazines are filled there
+  const NAMES={shotgun:'shotgun',pistol:'pistol',knife:'knife'},next=()=>WALL.find(hangs),short=()=>Object.values(p.guns).some(g=>g.def.mag&&g.res<(g.def.reserve||0));
+  at(s.weapons,()=>{const w=next();return w?'Take the '+NAMES[w]:short()?'Fill your magazines':'Nothing more to take'},()=>{const w=next(),F=flag();if(w){F['rm_wall_'+w]=true;p.give(w,w==='shotgun'?18:w==='pistol'?WEAPONS.pistol.mag*3:0);if(!F.rm_smoke){F.rm_smoke=true;p.give('smoke',2)}p.ch.play('PickUp_Table',{rate:1.5});p.equip?.(w);say(w==='shotgun'?'Doorman 12, eighteen shells. It is loud':w==='pistol'?'Service 9 and three magazines':'A knife. Nobody hears it')}
+    else if(short()){for(const k in p.guns){const g=p.guns[k],n=g.def.reserve||0;if(g.def.mag&&g.res<n)g.res=n}say('Every magazine filled')}else{say('You have all you can carry');return}G.audio.play('mech_reload_mag',{vol:.6});G.bus.emit('inventory')},{r:1.6,off:hid});
   at(s.wash,'Wash off the toxin',()=>{p.busy=1.6;p.ch.play('Interact',{loop:true,rate:.8});setTimeout(()=>{p.ch.stop();G.toxin.reset();if(p.hp<p.maxHp)p.heal(100);G.residue.clean(D.x,D.z,40);say('Clean hands, clean coat. The step outside is clean too')},1500)},{r:1.1});
   for(const q of[s.panel,s.inside])at(q,()=>S.slide.open?'Close the brick panel':'Slide the bricks aside',()=>S.slide.toggle(),{r:1.0,pri:-.1})
 }
@@ -231,7 +234,7 @@ function live(S,dt){const D=S.door,p=G.player,pp=p.ch.pos;S.t+=dt;if(S.zone)G.he
   if(S.search){const a=S.search.filter(n=>!n.dead&&!n.gone);if(!a.length)S.saved=true,S.search=null;else if(a.every(n=>n.state==='patrol')&&(S.leaveT-=dt)<0){const e=S.kit.spots.in;S.saved=true;for(const n of a){n.o.range=.2;n.home.set(e.x,Y0,e.z);n.goal(e.x,e.z,1.6);if(hyp(e.x-n.ch.pos.x,e.z-n.ch.pos.z)<1.2)n.remove()}}}}
 function phone(S,n){if(n.ringT>0||n.rang||S.known)return;n.rang=true;n.ringT=7;n.duck=false;n.cower=false;n.ch.play('Idle_TalkingPhone_Loop',{loop:true,fade:.25});n.speak(pick(LINES.resident.loyal),1)}
 // ================= at the street door =================
-const AT={x:0,z:0,yaw:0},DP={x:0,y:0,z:0,r:1.55,pri:.3,D:null,label:'Go in',hold:0,off:()=>!DP.D||!!G.inside||!!G.runner.m||busy||!!G.cine,fn:()=>door(DP.D)},LOCK={x:0,y:0,z:0,what:'lock',hp:1,time:2,r:.2,onMelt(){const D=LOCK.D;if(D){flag()[D.id+'_open']=true;say('The lock drops out of the door')}}},RP={x:0,y:0,z:0,r:3.2,label:'Go up to the lane',off:()=>!roofed||!!G.inside||busy,fn:async()=>{const{D}=roofed;busy=true;await G.ui.fade(1);const c=clearSpot(D,D.yaw);G.player.teleport(c.x,c.y,c.z,D.yaw);for(const n of G.npcs)if(n.ally&&n.o.follow){delete n.flY;n.ch.pos.set(c.x+1,c.y,c.z)}roofed=null;busy=false;await G.ui.fade(0)}};
+const AT={x:0,z:0,yaw:0},DP={x:0,y:0,z:0,r:1.55,pri:.3,D:null,label:'Go in',hold:0,off:()=>!DP.D||!!G.inside||busy||!!G.cine,fn:()=>door(DP.D)},LOCK={x:0,y:0,z:0,what:'lock',hp:1,time:2,r:.2,onMelt(){const D=LOCK.D;if(D){flag()[D.id+'_open']=true;say('The lock drops out of the door')}}},RP={x:0,y:0,z:0,r:3.2,label:'Go up to the lane',off:()=>!roofed||!!G.inside||busy,fn:async()=>{const{D}=roofed;busy=true;await G.ui.fade(1);const c=clearSpot(D,D.yaw);G.player.teleport(c.x,c.y,c.z,D.yaw);for(const n of G.npcs)if(n.ally&&n.o.follow){delete n.flY;n.ch.pos.set(c.x+1,c.y,c.z)}roofed=null;busy=false;await G.ui.fade(0)}};
 const hasBar=()=>!!G.player.guns.crowbar;
 function door(D){if(!D)return;if(D.shut){G.audio.play('door_metal',{vol:.3,rate:.8});say(D.shut);return}const F=flag();if(!locked(D))return enter(D);if(F[D.id+'_key']){F[D.id+'_open']=true;G.audio.play('door_open',{vol:.4});return enter(D)}
   if(hasBar()){F[D.id+'_open']=true;const p=G.player.ch.pos;G.audio.play('door_metal',{pos:p});for(const n of G.npcs)if(n.jay&&!n.dead&&n.ch.pos.distanceTo(p)<16)n.hear(p,16,G.player);G.heat.crime('theft',p);return enter(D)}
@@ -240,7 +243,7 @@ let lt=0,safes={};
 function street(dt){for(let i=chasers.length;i--;){const q=chasers[i];if((q.t-=dt)<=0){chasers.splice(i,1);const n=q.n;if(n.gone||n.dead)continue;show(n);n.ch.root.visible=true;n.ch.pos.set(q.x,q.y,q.z);n.path=null;n.pathT=0;n.cover=null;n.last=V(q.x,q.y,q.z);n.lastT=G.time;n.heatUnit=true;n.keep=false;if(n.ch.pos.distanceTo(G.player.ch.pos)<30)n.last.copy(G.player.ch.pos);G.npcs.push(n);G.audio.play('door_open',{pos:n.ch.pos})}}
   if(roofed){const p=G.player.ch.pos;if(p.y<roofed.y-3)roofed=null;else{RP.x=roofed.w.x;RP.y=roofed.y;RP.z=roofed.w.z}}
   if((lt-=dt)>0)return;lt=.2;const p=G.player,q=p.ch.pos;for(const x of[DP,RP])if(!G.prompts.includes(x))G.prompts.push(x);
-  let b=null,bd=2.6;if(!p.vehicle&&!p.dead&&!G.runner.m)for(const D of ROOM_DOORS){const a=Math.abs(D.x-q.x);if(a>3)continue;const d=hyp(a,D.z-q.z);if(d<bd&&Math.abs(D.y-q.y)<2){bd=d;b=D}}
+  let b=null,bd=2.6;if(!p.vehicle&&!p.dead&&!G.inside&&G.runner.free(28))for(const D of ROOM_DOORS){const a=Math.abs(D.x-q.x);if(a>3)continue;const d=hyp(a,D.z-q.z);if(d<bd&&Math.abs(D.y-q.y)<2){bd=d;b=D}}
   DP.D=b;const T=G.toxin.meltables,i=T.indexOf(LOCK);if(!b){if(i>=0)T.splice(i,1);return}DP.x=b.x;DP.y=b.y;DP.z=b.z;const lk=locked(b),F=flag();DP.hold=lk&&!F[b.id+'_key']&&hasBar()?2:lk?0:.12;const pry=DP.hold===2;DP.anim=pry?'pry':lk?'Push_Loop':'Interact';DP.tool=pry?'crowbar':null;DP.at=pry?AT:null;if(pry){AT.x=b.dx+Math.sin(b.yaw)*.5;AT.z=b.dz+Math.cos(b.yaw)*.5;AT.yaw=b.yaw+Math.PI}
   DP.label=(b.shut?'Try the door: ':lk?F[b.id+'_key']?'Unlock: ':hasBar()?'Force the door: ':'Locked: ':'Go in: ')+b.name+(b.police&&!lk?' (restricted)':'');
   if(lk){LOCK.x=b.dx;LOCK.y=b.y+1.05;LOCK.z=b.dz;if(LOCK.D!==b||LOCK.done){LOCK.D=b;LOCK.hp=1;LOCK.done=false}if(i<0)T.push(LOCK)}else if(i>=0)T.splice(i,1)}

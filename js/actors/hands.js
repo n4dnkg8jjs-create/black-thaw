@@ -10,14 +10,14 @@ const D2=Math.PI/180;
 export const SHAPES={
   ground:{f:[[-12,4,2,5],[-12,4,2,0],[-12,5,3,-5],[-11,6,3,-11]],th:[58,-12,12,12,35]},
   flat:{f:[[4,6,4,3],[3,7,4,0],[4,8,5,-3],[7,9,6,-7]],th:[55,-9,24,23,35]},
-  relax:{f:[[15,20,12,3],[20,25,15,0],[25,30,19,-2],[30,34,23,-5]],th:[22,-9,20,12,44]},
-  relax2:{f:[[11,16,9,4],[17,21,12,1],[23,28,16,-2],[30,34,22,-5]],th:[30,-10,18,10,44]},
-  relax3:{f:[[21,27,16,2],[26,31,18,0],[30,35,21,-2],[33,37,24,-4]],th:[14,-7,22,14,42]},
+  relax:{f:[[15,20,12,0],[20,26,15,0],[26,32,19,0],[32,37,23,1]],th:[-3,-2,20,14,42]},
+  relax2:{f:[[11,16,9,0],[17,22,12,0],[24,30,16,0],[32,36,22,1]],th:[-1,-3,18,12,42]},
+  relax3:{f:[[21,27,16,0],[27,33,18,0],[32,37,21,0],[36,40,24,1]],th:[-5,-2,22,15,40]},
   open:{f:[[-4,8,5,9],[-3,8,5,2],[-1,10,6,-6],[2,12,8,-14]],th:[61,-22,15,60,-9]},
   spread:{f:[[-10,14,9,13],[-9,15,9,3],[-6,17,10,-8],[-2,19,12,-19]],th:[49,-22,-6,67,-8]},
   claw:{f:[[2,46,28,8],[4,48,30,1],[7,50,32,-7],[10,50,34,-14]],th:[3,-22,30,49,26]},
   cup:{f:[[23,25,14,2],[26,28,16,0],[29,31,18,-2],[33,34,21,-3]],th:[8,-8,20,15,38]},
-  fist:{f:[[82,100,58,-2],[84,102,62,0],[86,102,62,2],[88,98,62,5]],th:[-10,0,40,59,9]},
+  fist:{f:[[78,122,86,-2],[82,122,86,0],[84,122,86,2],[86,118,84,5]],th:[-14,24,20,70,40]},
   loosefist:{f:[[56,76,40,0],[62,82,42,0],[66,84,44,1],[68,80,44,2]],th:[-14,0,27,43,13]},
   point:{f:[[6,8,5,1],[72,94,52,0],[78,96,56,2],[82,92,54,4]],th:[-14,-3,39,57,9]},
   press:{f:[[14,20,12,1],[60,78,40,0],[68,82,44,2],[72,80,44,4]],th:[-14,-4,36,55,10]},
@@ -88,6 +88,8 @@ export function looseHand(S,i,k,dt){const r=S.r,h=i?IX.hand_r:IX.hand_l,H=h*4,e=
   const fy=(r.gp[h*3+1]-r.gp[e*3+1])/(Math.hypot(r.gp[h*3]-r.gp[e*3],r.gp[h*3+1]-r.gp[e*3+1],r.gp[h*3+2]-r.gp[e*3+2])||1),hang=Math.max(0,Math.min(1,(-fy-.55)/.35)),T=S.t,sd=S.seed+i*17.3;
   for(let c=0;c<4;c++)w9[c]=l[H+c];if(hang>0){// keep the roll, take most of the bend away
     const L=rest.RT,n=Math.hypot(L[h*3],L[h*3+1],L[h*3+2])||1,ax=L[h*3]/n,ay=L[h*3+1]/n,az=L[h*3+2]/n;t[0]=-RQ[H];t[1]=-RQ[H+1];t[2]=-RQ[H+2];t[3]=RQ[H+3];qm(t,4,w9,0,t,0);if(t[7]<0)for(let c=4;c<8;c++)t[c]=-t[c];const tw=2*Math.atan2(t[4]*ax+t[5]*ay+t[6]*az,t[7]);qax(t,0,ax,ay,az,tw);qm(t,8,t,0,RQ,H);nlerp(w9,0,t,8,hang*.62*k)}
+  // a hanging hand: palm to the thigh, thumb ahead beside the index finger. Everybody turns it a little differently
+  if(hang>0&&!S.nopalm){const cy=Math.cos(S.yaw),sy=Math.sin(S.yaw),m=i?1:-1,a=.2+.17*Math.sin(sd*3.1)+.05*Math.sin(T*.19+sd),u=Math.cos(a)*m,v=-Math.sin(a);let x=r.gp[h*3]-r.gp[e*3],y=r.gp[h*3+1]-r.gp[e*3+1],z=r.gp[h*3+2]-r.gp[e*3+2];const l=1/(Math.hypot(x,y,z)||1);x=x*l+sy*.06;y=y*l-.35;z=z*l+cy*.06;handQ(t,0,i===1,x,y,z,u*cy+v*sy,0,-u*sy+v*cy);const g=e*4;t[4]=-q[g];t[5]=-q[g+1];t[6]=-q[g+2];t[7]=q[g+3];qm(t,8,t,4,t,0);nlerp(w9,0,t,8,hang*.86*k)}
   // slow drift: the hand sinks and lifts, and turns a little
   const a=(Math.sin(T*.71+sd)*.5+Math.sin(T*1.33+sd*2.1)*.3)*.075*k,b=(Math.sin(T*.53+sd*1.7)+.5*Math.sin(T*1.13+sd))*.045*k;qax(t,0,0,0,1,a);qm(t,4,w9,0,t,0);qax(t,0,0,1,0,b);qm(w9,0,t,4,t,0);
   qm(w9,4,q,e*4,w9,0); // where the hand would look now

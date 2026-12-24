@@ -72,10 +72,10 @@ const fresh=()=>{const p=G.player,f=G.mask?.face||'own';if(mem.face!==f||mem.out
 const clash=a=>{for(const k in a.fact||{})if(mem.f[k]&&mem.f[k].v!==a.fact[k])return k;return null};
 const agrees=a=>Object.keys(a.fact||{}).some(k=>mem.f[k]?.v===a.fact[k]);
 // how likely an answer is to work, from skill, looks and what has been said already
-function chance(a,x){let m=(a.m||0)+(x.heat?.05:.16)+(x.cond-.8)*.5-x.blood*.22-x.heat*.035+(a.plus&&a.plus.out===x.out?.18:0)+(mem.trust-.5)*.3;if(clash(a))m-=.45;else if(agrees(a))m+=.1;return G.stats.chance(a.skill,a.d,m)}
+function chance(a,x){let m=-(x.match||0)*.3+(a.m||0)+(x.heat?.05:.16)+(x.cond-.8)*.5-x.blood*.22-x.heat*.035+(a.plus&&a.plus.out===x.out?.18:0)+(mem.trust-.5)*.3;if(clash(a))m-=.45;else if(agrees(a))m+=.1;return G.stats.chance(a.skill,a.d,m)}
 const pose=(ch,name,fb)=>act(ch,name,{fade:.35},fb);
 async function ask(n,stage,x){ // one question and its answer: true, false, or an ending
-  const pool=THREADS.filter(t=>t.stage===stage&&fits(t.if,x,n)),rare=pool.filter(t=>t.if&&!t.if.night);let t=pick((rare.length&&!used.includes(rare[0].id)?rare:pool.filter(t=>!used.includes(t.id))).concat())||pick(pool);if(!t)return true;used.push(t.id);if(used.length>7)used.shift();
+  const pool=THREADS.filter(t=>t.stage===stage&&!t.off&&fits(t.if,x,n)),rare=pool.filter(t=>t.if&&!t.if.night);let t=pick((rare.length&&!used.includes(rare[0].id)?rare:pool.filter(t=>!used.includes(t.id))).concat())||pick(pool);if(!t)return true;used.push(t.id);if(used.length>7)used.shift();
   const c=C;if(stage==='papers'){pose(c.pair.a,'papers_give');pose(n.ch,'papers_read');c.lockPose=true}else if(stage==='face'){pose(n.ch,'hands_back');c.lockPose=true}else if(stage==='swab'){pose(n.ch,'swab');c.lockPose=true}else c.lockPose=false;
   if(!await lines(pick(t.ask)))return'gone';
   let l=t.a.filter(a=>fits(a.if,x,n));const sp=l.filter(a=>a.if),end=l.filter(a=>a.end),nor=l.filter(a=>!a.if&&!a.end);l=[...sp,...nor].slice(0,4-Math.min(1,end.length)).concat(end.slice(0,1));for(const a of COMMON)if(l.length<4&&!l.some(b=>b.cost&&a.cost||b.end&&a.end)&&a.not!==stage)l.push(a);
@@ -87,16 +87,16 @@ async function ask(n,stage,x){ // one question and its answer: true, false, or a
   if(bad&&!ok){mem.trust-=.34;G.stats.xp('deceit',1);face(n.ch)?.mood?.('angry');if(!await lines(CONTRA[bad]||CONTRA.any))return'gone';c.v.result?.({ok:false,skill:a.skill});return false}
   for(const f in a.fact||{})if(!mem.f[f])mem.f[f]={v:a.fact[f],t:G.time};
   if(ok&&a.cost)G.state.cash-=a.cost;mem.trust=clamp(mem.trust+(ok?.24:-.24)*(a.w||1),0,1);const xp=ok?4+a.d:2;G.stats.xp(a.skill,xp);face(n.ch)?.mood?.(ok?'calm':'angry');c.v.meter?.(mem.trust,'He believes you');
-  if(!await lines(ok?a.ok:a.no))return'gone';await c.v.result?.({ok,skill:a.skill,xp});return ok}
+  c.lastT=ok?a.ok.map(l=>l[1]).join(' '):'';if(!await lines(ok?a.ok:a.no))return'gone';await c.v.result?.({ok,skill:a.skill,xp});return ok}
 // stage: stop, papers, face, gloves, swab, witness. Resolves to pass, doubt, caught, run or attack.
-S.question=async(n,{stage='stop',desc=null,rounds,last=false}={})=>{const p=G.player;if(!n||n.dead||p.dead||p.vehicle)return'doubt';fresh();const x=context();
+S.question=async(n,{stage='stop',desc=null,match=0,rounds,last=false}={})=>{const p=G.player;if(!n||n.dead||p.dead||p.vehicle)return'doubt';fresh();const x=context();x.match=match;
   if(mem.trust==null||G.time-(mem.t||0)>240)mem.trust=clamp(.52+(x.cond-.8)*.4-x.blood*.15-x.heat*.04-(desc?.conf||0)*.18+(x.out==='jay'?.15:0)+(G.stats.get('charisma')-2)*.02,.12,.85);mem.t=G.time;
   const c=begin(n,{quick:true});c.tense=true;G.audio.mood?.('question');let res='doubt';try{
     const max=rounds||(stage==='papers'||stage==='witness'?2:1);let ok=false;for(let i=0;i<max;i++){const r=await ask(n,stage,x);if(r==='gone'||C!==c){res='doubt';return res}if(r==='run'||r==='attack'){res=r;lines(VERDICT[r][0]);return res}
         if(r==='show'){await lines(pick(VERDICT.comply));p.setGloves(false);pose(p.ch,'palm_show');shot('a','cu');await wait(1.1);res='caught';return res}
-        ok=r;if(ok&&mem.trust>=.6)break;if(!ok&&mem.trust<.3)break}
-    res=ok&&mem.trust>=.42?'pass':!ok&&(mem.trust<.26||stage==='swab')?'caught':'doubt';
-    /* a bad first answer or bad papers only make him look closer: he says he is not done, not that you are under arrest */await lines(pick(VERDICT[res==='caught'&&(stage==='stop'||stage==='papers')?'doubt':res]));if(res==='pass'){G.stats.xp('charisma',2);mem.trust=Math.max(mem.trust,.5)}return res}
+        ok=r;if(ok)break;if(!ok&&mem.trust<.3)break}
+    res=ok?'pass':!ok&&(mem.trust<.26||stage==='swab')?'caught':'doubt';
+    /* a bad first answer or bad papers only make him look closer: he says he is not done, not that you are under arrest */if(!(ok&&/\b(go|off you|on your way|walking|move|get lost|never mind|run|fair enough|step back|round by the back)\b/i.test(c.lastT||'')))await lines(pick(VERDICT[res==='caught'&&(stage==='stop'||stage==='papers')?'doubt':res]));if(res==='pass'){G.stats.xp('charisma',2);mem.trust=Math.max(mem.trust,.5)}return res}
   finally{mem.t=G.time;if(C===c){c.lockPose=false;res==='run'||res==='attack'?finish():release()}}};
 const wait=s=>new Promise(r=>{const t=G.time+s,f=()=>G.time>=t||!C?r():setTimeout(f,30);f()});
 // ---------- a word with somebody in the street ----------

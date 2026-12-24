@@ -81,7 +81,12 @@ export function offFloor(g,y0=0,hands=true){const p=g.gp,H=(v,l)=>{const q=Math.
     if(p[e*3+1]<y0+.006&&p[b*3+1]>y0){const v=d(b,e),u=d(f,b);tip(b,v,[u[0]+v[0]*.2,u[2]+v[2]*.2],y0+.012,END[b])}
     if(hands){const h=IX['hand_'+s],m=IX['middle_01_'+s],r=IX['lowerarm_'+s],v=d(h,m),l=Math.hypot(...v),k2=.185*g.s/l,ty=p[h*3+1]+v[1]*k2;if(ty<y0+.045&&p[h*3+1]>y0+.012){const w=d(r,h),sp=d(IX.pelvis,IX.neck_01),wl=Math.hypot(...w)||1,L=[v[0]/l+w[0]/wl*.25+sp[0]*.5,v[2]/l+w[2]/wl*.25+sp[2]*.5];tip(h,v.map(x=>x*k2),L,y0+.05,END[h])}}}
   return done}
-// the same for a whole recorded clip
-let ofR=null;export function clipOffFloor(c){ofR??=new Rig();const g=ofR;g.rq[3]=1;for(let f=0;f<c.F;f++){const o=f*NB*4;for(let j=0;j<NB;j++)for(let e=0;e<4;e++)g.lq[BX[j]*4+e]=c.b[o+j*4+e]/K;g.pp[0]=c.p[f*3];g.pp[1]=c.p[f*3+1];g.pp[2]=c.p[f*3+2];g.has.fill(0);g.fk();
-  let lo=0;for(const[n,r]of[['calf_l',.05],['calf_r',.05],['hand_l',.03],['hand_r',.03],['lowerarm_l',.04],['lowerarm_r',.04],['Head',.07],['pelvis',.09]])lo=Math.min(lo,g.gp[IX[n]*3+1]-r);if(lo<-.012){lo+=.01;c.p[f*3+1]-=lo;g.pp[1]-=lo;g.fk()}
-  if(offFloor(g))for(let j=0;j<NB;j++)for(let e=0;e<4;e++)c.b[o+j*4+e]=Math.round(g.lq[BX[j]*4+e]*K)}c.floor=1;return c}
+// the same for a whole clip, once, when it is first played: the body (with its thickness and its coat) is lifted out of the ground, slowly before and after
+// the moment it is needed; a hand that is too low is raised by its own arm
+const THICK=[['pelvis',.105],['spine_02',.11],['spine_03',.12],['Head',.085],['calf_l',.06],['calf_r',.06],['upperarm_l',.06],['upperarm_r',.06]];
+let ofR=null;export function clipOffFloor(c){if(c.floor)return c;c.floor=1;ofR??=new Rig();const g=ofR,F=c.F,P=g.gp,need=new Float32Array(F);g.rq[3]=1;
+  const load=(f,dy)=>{const o=f*NB*4;for(let j=0;j<NB;j++)for(let e=0;e<4;e++)g.lq[BX[j]*4+e]=c.b[o+j*4+e]/K;g.pp[0]=c.p[f*3];g.pp[1]=c.p[f*3+1]+dy;g.pp[2]=c.p[f*3+2];g.has.fill(0);g.fk()};let any=0;
+  for(let f=0;f<F;f++){load(f,0);let lo=0;for(const[n,r]of THICK)lo=Math.min(lo,P[IX[n]*3+1]-r);for(const s of['l','r'])lo=Math.min(lo,(P[IX['thigh_'+s]*3+1]+P[IX['calf_'+s]*3+1])/2-.085,P[IX['foot_'+s]*3+1]-(P[IX.pelvis*3+1]<.32?.098:.062));need[f]=lo<-.008?-lo:0;any=Math.max(any,need[f])}
+  const at=(a,f)=>a[c.loop?(f%F+F)%F:Math.max(0,Math.min(F-1,f))];let up=need;if(any){const m=new Float32Array(F),w=1;for(let f=0;f<F;f++)for(let k=-w;k<=w;k++)m[f]=Math.max(m[f],at(need,f+k));up=new Float32Array(F);for(let f=0;f<F;f++){let v=0;for(let k=-w;k<=w;k++)v+=at(m,f+k);up[f]=v/(2*w+1)}}
+  for(let f=0;f<F;f++){load(f,up[f]);if(up[f])c.p[f*3+1]+=up[f];let ch=false;for(const s of['l','r']){const a=IX['upperarm_'+s],b=IX['lowerarm_'+s],h=IX['hand_'+s];if(P[h*3+1]<.035){for(let e=0;e<4;e++)fa[e]=g.gq[h*4+e];const x=P[b*3]-(P[a*3]+P[h*3])/2,y=P[b*3+1]-(P[a*3+1]+P[h*3+1])/2,z=P[b*3+2]-(P[a*3+2]+P[h*3+2])/2;g.limb(a,b,h,P[h*3],.035,P[h*3+2],x,y+.05,z,1,fa,1);ch=true}}
+    if(offFloor(g)||ch){const o=f*NB*4;for(let j=0;j<NB;j++)for(let e=0;e<4;e++)c.b[o+j*4+e]=Math.round(g.lq[BX[j]*4+e]*K)}}return c}

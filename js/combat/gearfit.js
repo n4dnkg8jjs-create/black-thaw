@@ -1,0 +1,24 @@
+// Armour is drawn for one body. Here every piece is let out or taken in for the person who puts it on: measured once per body, kept, shared by everybody with that body.
+import * as THREE from 'three';
+const UP=.024,SP=[0,1.311,.007],AX=.2120; // how far the carriers sit above where they were drawn · chest joint and shoulder joint of the body they were drawn on
+const SKIP=/^(head|hair|hairlow|hat|hands|gloves|feet|shoes|mask|mid|far|hi_|arm_|carrier|vest_soft|helmet|face_|glass)/;
+const zf=y=>.1440-.90*(y-1.285)**2,zb=y=>.1780-.50*(y-1.36)**2,ss=(a,b,x)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t)};
+const q=(L,k)=>{if(L.length<13)return 0;L.sort((a,b)=>a-b);const i=(L.length-1)*k,f=i|0;return L[f]+(L[Math.min(f+1,L.length-1)]-L[f])*(i-f)};
+const FIT=new Map(),GEO=new Map(),m=new THREE.Matrix4(),v=new THREE.Vector3();
+const joint=(ch,n)=>{for(const x of ch.meshes){const k=x.skeleton,i=k?.bones.findIndex(b=>b.name===n);if(i>=0)return v.setFromMatrixPosition(m.copy(k.boneInverses[i]).invert()).clone()}return null};
+// nine numbers for a body: width, how far the clothes stand off the chest and back (above, below), at the sides, on the shoulders, at the waist, whether the coat has shoulder guards of its own
+function measure(ch){const sp=joint(ch,'spine_03'),ar=joint(ch,'upperarm_l');if(!sp||!ar)return null;const kx=Math.min(1.1,Math.max(.8,Math.abs(ar.x)/AX)),fT=[],fB=[],bT=[],bB=[],sd=[],tp=[],wa=[],pf=[],pb=[];
+  const see=(X,Y,Z)=>{const s=Math.abs(X);if(s>.23&&s<.34&&Y>1.3){pf.push(Z);pb.push(-Z)}const x=X-sp.x+SP[0],y=Y-sp.y+SP[1],z=Z-sp.z+SP[2],ax=Math.abs(x)/kx;if(y<1.05||y>1.62)return;const c=y-UP;
+    if(ax<.122){if(z>0){const e=z-(zf(c)-x*x/.70);if(e<.045){if(y>1.33&&y<1.46)fT.push(e);else if(y>1.19&&y<1.32)fB.push(e);else if(y>1.06&&y<1.16)wa.push(e)}}else if(z<-.04){const e=-z-(zb(c)-x*x/.84);if(e<.045){if(y>1.33&&y<1.46)bT.push(e);else if(y>1.19&&y<1.32)bB.push(e)}}}
+    if(y>1.17&&y<1.32&&Math.abs(z+.03)<.05&&Math.abs(x)<.27)sd.push(Math.abs(x)-.2*kx);if(ax>.108&&ax<.156&&Math.abs(z+.03)<.022)tp.push(y-(1.545-.5556*(ax-.078)))};
+  for(const x of ch.meshes){const nm=x.name.replace(/_\d+$/,''),pn=x.parent?.name||'';if(x.userData.gear||SKIP.test(nm)||SKIP.test(pn))continue;const g=x.geometry,p=g.attributes.position,ix=g.index,zo=g.attributes._zone,parts=ch.pk?.parts;if(!p)continue;const no=zo&&parts?parts.map(n=>SKIP.test(n)||!!ch.hidden[n]):null;const at=i=>{v.fromBufferAttribute(p,i);return[v.x,v.y,v.z]};
+    const n=ix?ix.count:p.count;for(let t=0;t<n;t+=3){const a=ix?ix.getX(t):t;if(no&&no[Math.round(zo.getX(a))>>3])continue;const A=at(a);if(A[1]<1||A[1]>1.75)continue;const B=at(ix?ix.getX(t+1):t+1),C=at(ix?ix.getX(t+2):t+2);see(...A);see((A[0]+B[0])/2,(A[1]+B[1])/2,(A[2]+B[2])/2);see((A[0]+B[0]+C[0])/3,(A[1]+B[1]+C[1])/3,(A[2]+B[2]+C[2])/3)}}
+  return[kx,q(fT,.985),q(fB,.985),q(bT,.985),q(bB,.985),q(sd,.97),q(tp,.97),q(wa,.985),q(pf,.97)+q(pb,.97)>.21?1:0]}
+export const fitOf=ch=>{const k=ch.id+':'+(ch.u?.uOff?.value??'')+Object.keys(ch.hidden||{}).filter(n=>ch.hidden[n]).join();if(!FIT.has(k)){let f=null;try{f=measure(ch)}catch(e){console.warn('armour fit',ch.id,e.message)}FIT.set(k,f&&{k,f})}return FIT.get(k)};
+/** the same mesh with its points moved for this body */
+export function fitGear(x,ch,id){if(!/^(vest_soft|carrier)/.test(id))return x;const F=fitOf(ch);if(!F)return x;const key=F.k+'|'+x.geometry.uuid;let g=GEO.get(key);
+  if(!g){const vest=id==='vest_soft',[kx,fT,fB,bT,bB,sd,tp,wa,own]=F.f,o=x.geometry,p=o.attributes.position,P=new Float32Array(p.count*3),c=.0015;g=new THREE.BufferGeometry();g.name=o.name;for(const n in o.attributes)g.setAttribute(n,o.attributes[n]);g.setIndex(o.index);for(const n in o.morphAttributes)g.morphAttributes[n]=o.morphAttributes[n];g.morphTargetsRelative=o.morphTargetsRelative;const J=o.attributes.skinIndex,B=o.attributes.skinWeight,ub=(x.skeleton?.bones||[]).map(b=>/^upperarm/.test(b.name)),on=i=>{let w=0;if(J&&B)for(let k=0;k<4;k++)if(ub[J.getComponent(i,k)])w+=B.getComponent(i,k);return w};for(const q of o.groups)g.addGroup(q.start,q.count,q.materialIndex);
+    for(let i=0;i<p.count;i++){const X=p.getX(i),y=p.getY(i),z=p.getZ(i),ax=Math.abs(X);if(on(i)>.5){/* sits on the arm bone; two guards on one shoulder is one too many */if(own){P[i*3]=Math.sign(X)*.2;P[i*3+1]=1.47;P[i*3+2]=-.05;continue}P[i*3]=X;P[i*3+1]=y;P[i*3+2]=z;continue}const a=Math.atan2(ax,z+.03),wf=1-ss(.95,1.45,a),wb=ss(1.75,2.25,a),ws=1-wf-wb,h=ss(1.22,1.42,y),t=ss(1.455,1.505,y);let f=fB+(fT-fB)*h;const b=bB+(bT-bB)*h;if(vest)f+=ss(1.19,1.10,y)*Math.min(.012,Math.max(0,wa-fB));const up=vest?0:UP*(1-ss(1.458,1.512,y)*ss(.050,.058,ax));
+      P[i*3]=X*kx+Math.sign(X)*ws*(sd+c)*(1-t*.6);P[i*3+1]=y+up+t*(tp+c);P[i*3+2]=z+(wf*(f+c)-wb*(b+c))*(1-t*.75)}
+    g.setAttribute('position',new THREE.BufferAttribute(P,3));GEO.set(key,g);if(GEO.size>48){const k=GEO.keys().next().value;GEO.delete(k)}}
+  x.geometry=g;return x}

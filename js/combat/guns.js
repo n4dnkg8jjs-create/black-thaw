@@ -24,8 +24,8 @@ export function cast(o,d,range,src,dmg,foam,force=3,cal='rifle'){G.glass?.blame?
   if(best){const vic=best.npc||best.pl;if(foam){vic.foamed?.(.09);vic.hurt(dmg*best.mul,best,d,src,force,vic===pl?{kind:'foam'}:undefined);return best}
     let D=dmg*best.mul*(1-.35*clamp(best.t/range,0,1)),stop=false;const p=V().set(best.x,best.y,best.z),was=vic.dead||vic.out,n=best.npc;
     // plates take the round before the body does
-    if(n?.armor&&G.armor?.soak){const a=G.armor.soak(n,best.zone,D,cal,p,d);D=a.dmg;stop=a.stopped}
-    const info={kind:cal,dist:best.t,point:p,stopped:stop,armor:stop};if(!stop&&!G.gore?.wound)BL.hitBlood?.(best,d,D,src);G.audio.play(stop?'impact_metal':'impact_flesh',{pos:p,vol:.8});
+    if(n?.armor&&G.armor?.soak){const a=G.armor.soak(n,best.zone,D,cal,p,d,best.vital);D=a.dmg;stop=a.stopped}
+    const info={kind:cal,dist:best.t,point:p,stopped:stop,armor:stop,raw:dmg,vital:best.vital};if(!stop&&!G.gore?.wound)BL.hitBlood?.(best,d,D,src);G.audio.play(stop?'impact_metal':'impact_flesh',{pos:p,vol:.8});
     if(n&&n.hitV!==3)n.hurt(D,best,d,src,force);else vic.hurt(D,best,d,src,force,info);
     if(n&&!G.gore?.wound&&!was&&n.dead&&best.zone==='head'&&(dmg>=75||cal==='shotgun'&&best.t<4.5))BL.burstHead?.(n.ch,d);
     if(n&&src===pl)G.bus.emit('hitmark',{head:best.zone==='head',kill:!was&&!!(n.dead||n.out),armor:stop});return best}

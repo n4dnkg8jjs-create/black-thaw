@@ -19,7 +19,7 @@ export function confirm(){if(W.bheem)return;W.bheem=true;W.violent=true;W.desc.b
 // ---------- something happens ----------
 const LOUD={shot:75,explosion:140,assault:9,copassault:12,murder:12,copkill:14,melt:16,toxin:9,theft:11,breakin:0,vandal:25,armed:0,bheem:0,trespass:0,flee:0};
 let last={k:'',t:-9};
-export function crime(kind,p,o={}){const C=CR[kind],pl=G.player;/* nobody rings for a thief who got a bloody nose */if(kind==='assault'&&(o.victim||o.not)?.foul)return false;if(!C||!pl||G.rules?.noHeat||G.cine||!p)return false;
+export function crime(kind,p,o={}){const C=CR[kind],pl=G.player;/* nobody rings for a thief who got a bloody nose */if(kind==='assault'&&(o.victim||o.not)?.foul)return false;if(!C||!pl||G.rules?.noHeat||G.cine||!p)return false;W.cleared=null;
   G.bus.emit('crime',kind,p,o);
   let I=W.inc;
   // breaking in and driving off are one story: whoever rang about the glass adds which car it was
