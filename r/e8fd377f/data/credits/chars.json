@@ -1,0 +1,86 @@
+[
+ {
+  "name": "MakeHuman base mesh, targets, skins, eyebrows, eyelashes, teeth and system assets",
+  "author": "MakeHuman team",
+  "url": "http://www.makehumancommunity.org/",
+  "licence": "CC0",
+  "used": "char_*.glb, head_hi_*.glb, mask_*.glb, prop_mask*.glb: every body and head is our own set of shapes on this mesh, fitted to our skeleton, repainted and simplified"
+ },
+ {
+  "name": "Universal Base Characters (skeleton and proportions)",
+  "author": "Quaternius",
+  "url": "https://quaternius.com/packs/universalbasecharacters.html",
+  "licence": "CC0",
+  "used": "skeleton of all people"
+ },
+ {
+  "name": "MakeHuman community assets: elvs grump hair, elvs hooded sweat jacket1, elvs male flat cap1, elvs male shirt tie tucked1, elvs male shirt untucked bd1, elvs scruffy beard1, elvs short daisy hair, elvs unisex chef hat 1",
+  "author": "Elvaerwyn",
+  "url": "http://www.makehumancommunity.org/clothes.html",
+  "licence": "CC-BY 4.0",
+  "used": "clothes, hair and hats of the people; reshaped, recoloured, baked into one texture per person"
+ },
+ {
+  "name": "MakeHuman community assets: toigo ankle boots male, toigo blunt bob, toigo curled under bob, toigo fisherman sweater, toigo inverted bob, toigo male double-breasted suit, toigo wool pants",
+  "author": "MRT",
+  "url": "http://www.makehumancommunity.org/clothes.html",
+  "licence": "CC0",
+  "used": "clothes, hair and hats of the people; reshaped, recoloured, baked into one texture per person"
+ },
+ {
+  "name": "MakeHuman community assets: mindfront cardigan long open front, mindfront female trousers 1, mindfront helmet kz45, mindfront knitted hat 01, mindfront knitted sweater 01, mindfront knitted sweater 02, mindfront m suit 01, mindfront male trousers 1, mindfront male trousers 2, mindfront patrol cap, mindfront shoes biker boots male, mindfront shoes oxford male, mindfront tactical vest male",
+  "author": "Mindfront (Sweden)",
+  "url": "http://www.makehumancommunity.org/clothes.html",
+  "licence": "CC-BY 4.0",
+  "used": "clothes, hair and hats of the people; reshaped, recoloured, baked into one texture per person"
+ },
+ {
+  "name": "MakeHuman community assets: mrgreaterthan m1 helmet",
+  "author": "MrGreaterThan",
+  "url": "http://www.makehumancommunity.org/clothes.html",
+  "licence": "CC0",
+  "used": "clothes, hair and hats of the people; reshaped, recoloured, baked into one texture per person"
+ },
+ {
+  "name": "MakeHuman community assets: rehmanpolanski beard viking",
+  "author": "Rehman Polanski",
+  "url": "http://www.makehumancommunity.org/clothes.html",
+  "licence": "CC0",
+  "used": "clothes, hair and hats of the people; reshaped, recoloured, baked into one texture per person"
+ },
+ {
+  "name": "MakeHuman community assets: elvs emt uniform jacket male",
+  "author": "elvaerwyn + punkduck",
+  "url": "http://www.makehumancommunity.org/clothes.html",
+  "licence": "CC-BY 4.0",
+  "used": "clothes, hair and hats of the people; reshaped, recoloured, baked into one texture per person"
+ },
+ {
+  "name": "MakeHuman community assets: punkduck riding boots, punkduck winter boots",
+  "author": "punkduck",
+  "url": "http://www.makehumancommunity.org/clothes.html",
+  "licence": "CC-BY 4.0",
+  "used": "clothes, hair and hats of the people; reshaped, recoloured, baked into one texture per person"
+ },
+ {
+  "name": "MakeHuman community assets: spamrakuen tbm glasses frames 01",
+  "author": "spamrakuen",
+  "url": "http://www.makehumancommunity.org/clothes.html",
+  "licence": "CC0",
+  "used": "clothes, hair and hats of the people; reshaped, recoloured, baked into one texture per person"
+ },
+ {
+  "name": "Universal Animation Library",
+  "author": "Quaternius",
+  "url": "https://quaternius.com/packs/universalanimationlibrary.html",
+  "licence": "CC0",
+  "used": "anims.glb"
+ },
+ {
+  "name": "Universal Animation Library 2",
+  "author": "Quaternius",
+  "url": "https://quaternius.com/packs/universalanimationlibrary2.html",
+  "licence": "CC0",
+  "used": "anims.glb"
+ }
+]

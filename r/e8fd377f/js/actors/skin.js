@@ -1,0 +1,45 @@
+// One shader for everything a person is made of. Two kinds of mesh use it:
+//   merged people (vertex attribute _zone): one mesh, one material. The low 3 bits of _zone pick the colour in uTint and what the pixel is
+//     (0 as painted, 1 coat, 2 trousers, 3 hat and scarf, 4 shirt, 5 hair, 6 skin, 7 eyes and teeth), the rest is the part number (hat, gloves, hair ...): uOff hides parts.
+//   single pieces (conversation heads, masks, old files): the material's name says what it is: skin* mask* hair* eye*, the rest is cloth.
+// Light goes a little way into skin and comes out red (olive for a Bheem). Vertex attribute _layer picks the weave (js/world/detail.js).
+import * as THREE from 'three';
+import {detail} from '../world/materials.js';
+import {woundUniforms,woundShader} from '../combat/facehit.js';
+const LIGHT=THREE.ShaderChunk.lights_physical_pars_fragment.replace('vec3 irradiance = dotNL * directLight.color;',`vec3 irradiance = dotNL * directLight.color;vec3 irrD=irradiance;
+	if(gKind>.5&&gKind<2.5){float nl=dot(geometryNormal,directLight.direction);vec3 w=uSss;vec3 k=max((vec3(nl)+w)/(1.+w),0.);irrD=k*k*(1.+w*.6)*directLight.color;}`).replace('reflectedLight.directDiffuse += irradiance * BRDF_Lambert','reflectedLight.directDiffuse += irrD * BRDF_Lambert');
+export const SSS={human:[.34,.13,.07],dark:[.26,.10,.05],bheem:[.20,.17,.07]};
+const white=()=>new THREE.Color(1,1,1);
+/** uniforms shared by all materials of one person */
+export const personUniforms=ch=>({uWet:{value:0},uBld:{value:new THREE.Vector2()},uTint:{value:[1,1,1,1,1,1,1].map(white)},uSss:{value:new THREE.Vector3(...SSS.human)},uOff:{value:0},...woundUniforms(ch)});
+const kind=n=>/^mask/.test(n)?2:/skin/.test(n)?1:/hair/.test(n)?3:/^(eye|teeth|tongue)/.test(n)?4:0;
+const NOISE=`float hh(vec3 p){return fract(sin(dot(p,vec3(12.7,78.2,37.7)))*43758.5);}float nn(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(hh(i),hh(i+vec3(1,0,0)),f.x),mix(hh(i+vec3(0,1,0)),hh(i+vec3(1,1,0)),f.x),f.y),mix(mix(hh(i+vec3(0,0,1)),hh(i+vec3(1,0,1)),f.x),mix(hh(i+vec3(0,1,1)),hh(i+1.),f.x),f.y),f.z);}\n`;
+export function skinShader(m,u,o={}){const K=kind(m.name),zone=!!o.zone,FT=o.fit,ft=FT&&{a:{value:new THREE.Color(FT.coat)},b:{value:new THREE.Color(FT.trousers||'#23262c')},c:{value:new THREE.Color(FT.scarf||FT.coat)},d:{value:new THREE.Color(FT.band||'#000')},e:{value:new THREE.Vector3(FT.hem||0,FT.band?1:0,FT.gear?1:0)}},uk={value:K},tone={value:o.tone??0}; // tone: single pieces that follow uTint (hair 5, skin 6)
+  m.onBeforeCompile=s=>{Object.assign(s.uniforms,u);s.uniforms.uKind=uk;s.uniforms.uTone=tone;if(ft){m.side=THREE.DoubleSide;for(const k in ft)s.uniforms['uF'+k]=ft[k]}
+    s.vertexShader=s.vertexShader.replace('#include <common>',`#include <common>\nvarying vec3 vRest;${zone?'attribute float _zone;varying float vZone;uniform int uOff;':''}`).replace('#include <skinning_vertex>',`#include <skinning_vertex>\n vRest=position;${zone?'int zz=int(_zone+.5);vZone=float(zz&7);':''}`);
+    if(zone)s.vertexShader=s.vertexShader.replace('#include <fog_vertex>',`#include <fog_vertex>\n if(((uOff>>(zz>>3))&1)==1)gl_Position=vec4(0.,0.,-2.,1.);`);
+    s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>\nvarying vec3 vRest;uniform float uKind,uWet;uniform int uTone;uniform vec2 uBld;uniform vec3 uSss,uTint[7];float gKind;${zone?'varying float vZone;':''}\n${NOISE}`)
+      .replace('#include <lights_physical_pars_fragment>',LIGHT)
+      .replace('#include <map_fragment>',`#include <map_fragment>\n${zone?'{int z=int(vZone+.5);gKind=z==5?3.:z==6?1.:z==7?4.:0.;if(z>0)diffuseColor.rgb*=uTint[z-1];}':'gKind=uKind;if(uTone>0)diffuseColor.rgb*=uTint[uTone-1];'}`)
+      .replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
+  if(gKind>3.5){roughnessFactor=min(roughnessFactor,.14);diffuseColor.rgb*=.70;}
+  if(uWet>0.){float w=clamp(uWet*1.5-nn(vRest*7.)*.5,0.,1.);diffuseColor.rgb*=1.-(gKind<.5?.42:.12)*w;roughnessFactor=mix(roughnessFactor,.2,w*.8);}
+  if(uBld.x>0.){float hgt=smoothstep(.55,1.,vRest.y)*smoothstep(1.85,1.45,vRest.y)*smoothstep(-.12,.1,vRest.z+uBld.y);float big=nn(vRest*11.+3.),sm=nn(vRest*48.);float k=smoothstep(1.02-uBld.x*.62,1.1-uBld.x*.55,big*.72+hgt*.42)*step(.02,hgt)+smoothstep(.9-uBld.x*.2,.94,sm)*hgt*uBld.x;k=clamp(k,0.,1.);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.05,.006,.005),k*.9);roughnessFactor=mix(roughnessFactor,.34,k*.7);}`)
+      // people with the low sun behind them stay readable: more light from the sky and a soft cool edge on what faces up
+      .replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
+  reflectedLight.indirectDiffuse*=1.28;
+  #if NUM_HEMI_LIGHTS>0
+  {float rm=pow(1.-max(dot(normal,geometryViewDir),0.),3.);reflectedLight.indirectDiffuse+=hemisphereLights[0].skyColor*rm*(.45+.55*dot(normal,hemisphereLights[0].direction))*(gKind<.5?.10:.06);}
+  #endif
+  if(gKind>2.5&&gKind<3.5)reflectedLight.directSpecular*=.55;`);
+    // another coat on the same body: its colour, its length, bands that throw the light back. The painted folds stay
+    if(ft)s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform vec3 uFa,uFb,uFc,uFd,uFe;').replace('#include <map_fragment>',`#include <map_fragment>
+  {float y=vRest.y,ax=abs(vRest.x);bool arm=y>1.3&&ax>.24;if(uFe.x>0.&&uFe.z<.5&&y<uFe.x&&!arm)discard;float l=clamp(dot(diffuseColor.rgb,vec3(.3,.6,.1))/.040,.45,1.8);
+   if(uFe.z>.5){if(y<.97&&l<3.)diffuseColor.rgb=uFb*l;}else{bool neck=y>1.475&&ax<.13;diffuseColor.rgb=(neck?uFc:uFa)*l;if(uFe.x>0.&&y<uFe.x+.022&&!arm)diffuseColor.rgb*=.7;
+    if(uFe.y>.5){float b=arm?step(.40,ax)*step(ax,.455):step(1.075,y)*step(y,1.13);float g=arm?step(.418,ax)*step(ax,.437):step(1.094,y)*step(y,1.111);if(b>.5){diffuseColor.rgb=mix(uFd*l,vec3(.62,.64,.66),g);}}}}`);
+    woundShader(s,{skin:K===1});if(zone){delete s.uniforms.uGK;s.fragmentShader=s.fragmentShader.replace('uniform float uGK;','float uGK;').replace('gKind=z==5?','uGK=z==6?1.:0.;gKind=z==5?')}
+    if(m.defines?.GW_REST)s.vertexShader=s.vertexShader.replace('vRest=position;','vRest=aRest;')};
+  const base='person'+(zone?'z':'')+(ft?'f':'');m.customProgramCacheKey=()=>base+(m.defines?.GW_REST?'g':'');
+  // a piece of this person that came off (gore): the same look with its own bind-pose attribute
+  m.piece=v=>{const c=m.clone();c.defines={...c.defines,GW_REST:1};return skinShader(c,v||u,{...o,layer:false})};
+  if(o.layer)detail(m,{layer:'attr',k:o.k??.9});return m}

@@ -1,0 +1,38 @@
+// The defenders of a place: posts, an alarm box, falling back room by room, and a column that comes to relieve them.
+// G.siege.start({men,posts,lines,alarm,relief,place}) · G.siege.relief(place,{n,from,units}) · clear(). Bus 'siege'(kind,info): contact, alarm, fallback, relief, reliefIn, cleared.
+import * as THREE from 'three';
+import {G} from '../core/game.js';import {rand,pick} from '../core/util.js';import {navFor} from '../world/nav.js';import * as L from '../world/layout.js';import {Vehicle} from '../vehicles/vehicle.js';import {Driver} from '../vehicles/driver.js';
+import {BARKS} from '../../data/story.js';import {MORE} from './lines.js';
+const di=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),V=p=>new THREE.Vector3(p.x,p.y||0,p.z);const up=n=>n&&!n.dead&&!n.gone&&!n.out&&!n.wnd;
+let S=null,t0=0,col=[];
+const shout=(n,k)=>{if(!n)return;const l=MORE.siege?.[k]||BARKS.trooper?.[k]||BARKS.police?.[k];if(l?.length){n.mute=0;n.speak(pick(l))}};
+const near=(x,z)=>{const g=navFor();if(!g?.blocked(x,z))return[x,z];for(let r=1;r<4;r++)for(let i=0;i<8;i++){const a=i*.785,X=x+Math.sin(a)*r,Z=z+Math.cos(a)*r;if(!g.blocked(X,Z))return[X,Z]}return[x,z]};
+const station=(n,q,leash)=>{const[x,z]=near(q.x,q.z);n.home.set(x,n.gy(x,z),z);n.o.leash=leash;n.cover=null;n.ct=0;n.post=q};
+export function start(o){clear(true);const men=(o.men||[]).slice(0,14);S={o,men,n0:men.length,line:0,lines:o.lines||[],alarmed:false,cleared:false,contact:false,t:0,at:0,run:null,relT:null};
+  men.forEach((n,i)=>{const q=o.posts?.[i%o.posts.length]||{x:n.ch.pos.x,z:n.ch.pos.z};n.keep=true;n.siege={line:0,fall:0};station(n,q,8);if(o.posts){n.state=n.o.state='hold';n.o.yaw=q.yaw;if(di(n.ch.pos,n.home)>1.5&&n.state==='hold')n.goal(n.home.x,n.home.z,1.6);if(q.yaw!==undefined)n.look={x:n.home.x+Math.sin(q.yaw)*8,y:n.home.y,z:n.home.z+Math.cos(q.yaw)*8}}});S.at0=lineSize();return api}
+const lineSize=()=>S?.men.filter(up).length||0;
+const alert=p=>{for(const n of S.men)if(up(n)&&n.state!=='combat'){n.alert=1;n.heard=V(p);n.last??=V(p);n.lastT=G.time-1;n.state='combat';n.react=rand(.5,1.4)}};
+export function alarm(by){if(!S||S.alarmed)return;S.alarmed=true;S.run=null;const p=S.o.alarm||S.o.place||S.men[0]?.ch.pos;if(p)S.bell=G.audio.play('alarm_loop',{pos:V(p),loop:true,vol:.7});shout(by,'alarm');alert(G.player.ch.pos);if(S.o.relief)S.relT=G.time+(S.o.relief.after||120);G.bus.emit('siege','alarm',{by,relief:S.relT})}
+const quiet=()=>{try{S?.bell?.stop?.(1.5)}catch{}};
+// one frame for one defender: true when he is busy with something that comes before shooting
+export function step(n,dt){const J=n.siege;if(!S||!J)return false;if(S.run===n){const a=S.o.alarm,d=di(n.ch.pos,a);n.duck=n.back=false;if(d>1.3){n.goal(a.x,a.z,5.2);return true}n.path=null;n.face=a;if(!J.press){J.press=G.time+1.4;n.ch.pose?.('Interact')||n.ch.play?.('Interact',{fade:.15})}else if(G.time>J.press)alarm(n);return true}
+  if(J.fall>G.time){const d=di(n.ch.pos,n.home);if(d<1.4){J.fall=0;return false}n.duck=n.back=false;n.goal(n.home.x,n.home.z,5);return true}return false}
+function fallBack(){const q=S.lines[S.line];if(!q?.length)return;S.line++;const l=S.men.filter(up);S.at0=l.length;l.forEach((n,i)=>{const p=q[i%q.length];station(n,{x:p.x+(i>=q.length?rand(-1.2,1.2):0),z:p.z+(i>=q.length?rand(-1.2,1.2):0)},S.line>=S.lines.length?5:7);
+    // half of them run, the other half keep shooting until the first are through
+    n.siege.fall=i%2?0:G.time+7;n.siege.next=i%2?G.time+2.6:0});shout(l[0],'fallback');G.bus.emit('siege','fallback',{line:S.line,left:l.length})}
+export function update(dt){for(const c of[...col])column(c,dt);if(!S)return;S.t+=dt;if((t0-=dt)>0)return;t0=.3;const l=S.men.filter(up),pl=G.player.ch.pos;for(const n of l)if(n.siege.next&&G.time>n.siege.next){n.siege.next=0;n.siege.fall=G.time+7}
+  // they watch for the men as well as for him: one pair of eyes at a time
+  const TM=G.team?.members||[];if(TM.length&&l.length){const n=l[S.eye=((S.eye||0)+1)%l.length];if(n.state!=='combat'){const y=n.ch.yaw,p=n.ch.pos;for(const m of TM){if(m.dead||m.wnd)continue;const q=m.ch.pos,dx=q.x-p.x,dz=q.z-p.z,d=Math.hypot(dx,dz),f=d<3||(dx*Math.sin(y)+dz*Math.cos(y))/d>.25;if(f&&d<(m.duck||G.team.mode==='quiet'?15:30)*(.55+.45*G.weather.day)&&n.canSee(q,32,false)){n.sw=(n.sw||0)+(d<9?1:.4);if(n.sw>=1){n.last=V(q);n.lastT=G.time;n.alert=1;n.state='combat';n.react=rand(.3,.9);S.eye--}break}}}}
+  if(!S.contact&&(l.some(n=>n.state==='combat')||l.length<S.n0)&&l.length){const c=l.find(n=>n.state==='combat')||null;if(c||G.time-(G.react?.loud??-99)<3){S.contact=true;S.at=G.time+rand(1,2);alert(pl);shout(c||l[0],'contact');G.bus.emit('siege','contact',{by:c})}}
+  if(S.contact&&!S.alarmed&&S.o.alarm){if(S.run&&!up(S.run)){S.run=null;S.at=G.time+3.5}if(!S.run&&G.time>S.at&&l.length)S.run=l.reduce((a,b)=>di(b.ch.pos,S.o.alarm)<di(a.ch.pos,S.o.alarm)?b:a)}
+  if(S.contact&&S.line<S.lines.length){const at=l.length?l.reduce((a,n)=>a+(di(n.ch.pos,pl)<6||(G.team?.members||[]).some(m=>!m.dead&&!m.wnd&&di(m.ch.pos,n.ch.pos)<5)?1:0),0):0;if(l.length&&(l.length<=S.at0*.55||at>=2&&l.length<=S.at0*.8))fallBack()}
+  if(S.relT&&G.time>S.relT){S.relT=null;relief(S.o.place||pl,S.o.relief)}
+  if(!l.length&&!S.cleared&&S.n0){S.cleared=true;quiet();G.bus.emit('siege','cleared',{t:S.t,alarmed:S.alarmed})}}
+// ---------- the relief column: cars that really drive there ----------
+export function relief(place,o={}){const n=Math.min(o.n||6,10),per=o.units?.[0]==='apc'?4:o.units?.[0]==='van'?4:2,c={p:V(place),cars:[],left:n,per,o,t:0,next:0,men:[]};col.push(c);G.bus.emit('siege','relief',{n,place});return c}
+function column(c,dt){c.t+=dt;if(c.left>0&&c.t>c.next){const T=G.traffic,q=c.cars.length===0&&c.o.from?{x:c.o.from.x,z:c.o.from.z}:T.spot(c.o.from?.x??c.p.x,c.o.from?.z??c.p.z,c.o.from?4:110,c.o.from?60:260,T.hidden),s=q&&(q.yaw===undefined?T.spot(q.x,q.z,0,45,T.hidden)||null:q);if(!s){c.next=c.t+3;if(c.t>60)c.left=0}else{const id=c.o.units?.[c.cars.length%c.o.units.length]||(c.per>2?'van':'patrol'),v=new Vehicle(id,s.x,s.z,s.yaw,id==='van'?{tint:0x2b3034}:{}),k=Math.min(c.per,c.left);v.keep=true;v.siren=true;v.men=[];for(let i=0;i<k;i++){const m=G.spawner.make(c.cars.length%2||i>1?'trooper':'police',v.pos,{state:'life'});m.keep=true;m.o.leash=26;m.home.copy(c.p);v.put(m,i);v.men.push(m);c.men.push(m)}new Driver(v,{speed:15,reckless:true}).go(c.p.x,c.p.z);c.cars.push(v);c.left-=k;c.next=c.t+rand(3,6)}}
+  for(const v of c.cars){if(v.off_)continue;if(v.dead||v.gone){v.off_=1;continue}v.age=(v.age||0)+dt;const d=di(v.pos,c.p);if(d<30||v.driver?.done&&d<60||v.age>75&&d<70){v.driver.off=true;v.in.t=0;v.in.b=1;if(Math.abs(v.spd)<1.4){v.off_=1;v.siren=false;for(const m of v.men)if(m.vehicle===v)v.leave(m,{hurry:true,then:q=>{q.last=V(c.p);q.lastT=G.time;q.heard=V(c.p);q.alert=1;q.state='combat';q.react=.6}});if(!c.in){c.in=1;shout(v.men[0],'reliefin');G.bus.emit('siege','reliefIn',{place:c.p})}}}else if(v.age>120){for(const m of v.men)m.remove();v.remove();v.off_=1}}
+  if(c.left<=0&&c.cars.every(v=>v.off_)&&(c.t>240||c.men.every(m=>!up(m)))){for(const m of c.men)if(!m.gone)m.keep=false;for(const v of c.cars)v.keep=false;col.splice(col.indexOf(c),1)}}
+export function clear(keepCol){if(S){quiet();for(const n of S.men)n.siege=null}S=null;if(!keepCol){for(const c of col){for(const m of c.men)m.keep=false;for(const v of c.cars)v.keep=false}col=[]}}
+const api={start,alarm,relief,clear,step,update,get on(){return!!S},get contact(){return!!S?.contact},get alarmed(){return!!S?.alarmed},get cleared(){return!!S?.cleared},get left(){return lineSize()},get line(){return S?.line||0},get reliefIn(){return S?.relT?Math.max(0,S.relT-G.time):null},get columns(){return col}};
+export const initSiege=()=>G.siege??=api;

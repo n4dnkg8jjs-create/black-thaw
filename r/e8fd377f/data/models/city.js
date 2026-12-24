@@ -1,0 +1,2 @@
+// CITY lane: prop_<id>; full file names (without .glb) in `files`
+export default {now:['streetlight','trafficlight','bench','bin','container','crate','barrel','pallet','dumpster','barrier','fence_panel','hydrant','bollard','roadblock','pine','pine_snow','tree_bare','press','desk','chair','locker','shelf','server','monitor','cell_door','generator','console','bed','camera','floodlight','sign_jay','flag_jay','phonebox','crane','mask','mask_stand','stumps','searchlight'],later:[],files:[]};

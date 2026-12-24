@@ -17,7 +17,7 @@ const flip=q=>{if(q.attributes.normal.getY(q.attributes.normal.count>>1)<0){cons
 // look: morning (thin cold sun low in the south-east) or night (before dawn, light only from what falls)
 export const LOOK={
   morning:{top:0x3d4d5c,mid:0x8d979c,low:0xd9b48a,cl:.85,fog:0x8d9596,fogD:.0088,amb:.42,sun:{c:0xffd3a2,i:330},dir:[.80,.17,.58],k:.62,flakes:350},
-  night:{top:0x0a111b,mid:0x18232e,low:0x26313a,cl:.8,fog:0x141d26,fogD:.0075,amb:.055,sun:{c:0x7fa0c8,i:22},dir:[-.6,.5,.4],k:1,flakes:500}};
+  night:{top:0x101c2c,mid:0x25364a,low:0x44545f,cl:.8,fog:0x212d39,fogD:.0075,amb:.075,sun:{c:0x86a8d0,i:32},dir:[-.6,.5,.4],k:1,flakes:500}};
 export function steppe(F,look='morning'){const o=LOOK[look],g=new THREE.Group(),own=[],keep=m=>{own.push(m);g.add(m);return m};
   const U={t:{value:0},wind:{value:1},pods:{value:PODS.map(p=>new THREE.Vector4(p.x,p.z,p.r*1.5,1))},feet:{value:Array.from({length:8},()=>new THREE.Vector4(0,-999,0,0))},glow:{value:new THREE.Color(0)},dead:{value:0},front:{value:-6},hz:{value:.75}};
   // ---- sky: streets of low cloud, a pale break over the horizon where the sun is

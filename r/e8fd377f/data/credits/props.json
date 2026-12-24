@@ -1,0 +1,261 @@
+[
+ {
+  "name": "Asphalt031",
+  "author": "ambientCG (Lennart Demes)",
+  "url": "https://ambientcg.com/a/Asphalt031",
+  "licence": "CC0 1.0",
+  "used": "asphalt, asphalt_snow (simplified and regraded)"
+ },
+ {
+  "name": "Snow006",
+  "author": "ambientCG (Lennart Demes)",
+  "url": "https://ambientcg.com/a/Snow006",
+  "licence": "CC0 1.0",
+  "used": "snow, asphalt_snow (simplified and regraded)"
+ },
+ {
+  "name": "Snow009C",
+  "author": "ambientCG (Lennart Demes)",
+  "url": "https://ambientcg.com/a/Snow009C",
+  "licence": "CC0 1.0",
+  "used": "snow_trodden (simplified and regraded)"
+ },
+ {
+  "name": "Concrete031",
+  "author": "ambientCG (Lennart Demes)",
+  "url": "https://ambientcg.com/a/Concrete031",
+  "licence": "CC0 1.0",
+  "used": "concrete_panel (simplified and regraded)"
+ },
+ {
+  "name": "Plaster003",
+  "author": "ambientCG (Lennart Demes)",
+  "url": "https://ambientcg.com/a/Plaster003",
+  "licence": "CC0 1.0",
+  "used": "plaster (simplified and regraded)"
+ },
+ {
+  "name": "PaintedPlaster015",
+  "author": "ambientCG (Lennart Demes)",
+  "url": "https://ambientcg.com/a/PaintedPlaster015",
+  "licence": "CC0 1.0",
+  "used": "plaster2 (simplified and regraded)"
+ },
+ {
+  "name": "Metal027",
+  "author": "ambientCG (Lennart Demes)",
+  "url": "https://ambientcg.com/a/Metal027",
+  "licence": "CC0 1.0",
+  "used": "metal (simplified and regraded)"
+ },
+ {
+  "name": "Rock030",
+  "author": "ambientCG (Lennart Demes)",
+  "url": "https://ambientcg.com/a/Rock030",
+  "licence": "CC0 1.0",
+  "used": "rock (simplified and regraded)"
+ },
+ {
+  "name": "Marble012",
+  "author": "ambientCG (Lennart Demes)",
+  "url": "https://ambientcg.com/a/Marble012",
+  "licence": "CC0 1.0",
+  "used": "marble (simplified and regraded)"
+ },
+ {
+  "name": "Tiles107",
+  "author": "ambientCG (Lennart Demes)",
+  "url": "https://ambientcg.com/a/Tiles107",
+  "licence": "CC0 1.0",
+  "used": "tiles (simplified and regraded)"
+ },
+ {
+  "name": "Terrazzo005",
+  "author": "ambientCG (Lennart Demes)",
+  "url": "https://ambientcg.com/a/Terrazzo005",
+  "licence": "CC0 1.0",
+  "used": "floor_lino (simplified and regraded)"
+ },
+ {
+  "name": "WoodFloor051",
+  "author": "ambientCG (Lennart Demes)",
+  "url": "https://ambientcg.com/a/WoodFloor051",
+  "licence": "CC0 1.0",
+  "used": "floor_wood (simplified and regraded)"
+ },
+ {
+  "name": "Carpet012",
+  "author": "ambientCG (Lennart Demes)",
+  "url": "https://ambientcg.com/a/Carpet012",
+  "licence": "CC0 1.0",
+  "used": "carpet (simplified and regraded)"
+ },
+ {
+  "name": "MetalPlates013",
+  "author": "ambientCG (Lennart Demes)",
+  "url": "https://ambientcg.com/a/MetalPlates013",
+  "licence": "CC0 1.0",
+  "used": "rust (simplified and regraded)"
+ },
+ {
+  "name": "Facade018A",
+  "author": "ambientCG (Lennart Demes)",
+  "url": "https://ambientcg.com/a/Facade018A",
+  "licence": "CC0 1.0",
+  "used": "facade1 (simplified and regraded)"
+ },
+ {
+  "name": "Facade018B",
+  "author": "ambientCG (Lennart Demes)",
+  "url": "https://ambientcg.com/a/Facade018B",
+  "licence": "CC0 1.0",
+  "used": "facade1 (simplified and regraded)"
+ },
+ {
+  "name": "Facade019A",
+  "author": "ambientCG (Lennart Demes)",
+  "url": "https://ambientcg.com/a/Facade019A",
+  "licence": "CC0 1.0",
+  "used": "facade2 (simplified and regraded)"
+ },
+ {
+  "name": "Facade019B",
+  "author": "ambientCG (Lennart Demes)",
+  "url": "https://ambientcg.com/a/Facade019B",
+  "licence": "CC0 1.0",
+  "used": "facade2 (simplified and regraded)"
+ },
+ {
+  "name": "Facade020A",
+  "author": "ambientCG (Lennart Demes)",
+  "url": "https://ambientcg.com/a/Facade020A",
+  "licence": "CC0 1.0",
+  "used": "facade3 (simplified and regraded)"
+ },
+ {
+  "name": "Facade020B",
+  "author": "ambientCG (Lennart Demes)",
+  "url": "https://ambientcg.com/a/Facade020B",
+  "licence": "CC0 1.0",
+  "used": "facade3 (simplified and regraded)"
+ },
+ {
+  "name": "Facade022A",
+  "author": "ambientCG (Lennart Demes)",
+  "url": "https://ambientcg.com/a/Facade022A",
+  "licence": "CC0 1.0",
+  "used": "facade4 (simplified and regraded)"
+ },
+ {
+  "name": "Facade022B",
+  "author": "ambientCG (Lennart Demes)",
+  "url": "https://ambientcg.com/a/Facade022B",
+  "licence": "CC0 1.0",
+  "used": "facade4 (simplified and regraded)"
+ },
+ {
+  "name": "Facade023A",
+  "author": "ambientCG (Lennart Demes)",
+  "url": "https://ambientcg.com/a/Facade023A",
+  "licence": "CC0 1.0",
+  "used": "facade5 (simplified and regraded)"
+ },
+ {
+  "name": "Facade023C",
+  "author": "ambientCG (Lennart Demes)",
+  "url": "https://ambientcg.com/a/Facade023C",
+  "licence": "CC0 1.0",
+  "used": "facade5 (simplified and regraded)"
+ },
+ {
+  "name": "Facade025A",
+  "author": "ambientCG (Lennart Demes)",
+  "url": "https://ambientcg.com/a/Facade025A",
+  "licence": "CC0 1.0",
+  "used": "facade6 (simplified and regraded)"
+ },
+ {
+  "name": "Facade025B",
+  "author": "ambientCG (Lennart Demes)",
+  "url": "https://ambientcg.com/a/Facade025B",
+  "licence": "CC0 1.0",
+  "used": "facade6 (simplified and regraded)"
+ },
+ {
+  "name": "concrete_pavement",
+  "author": "Poly Haven",
+  "url": "https://polyhaven.com/a/concrete_pavement",
+  "licence": "CC0 1.0",
+  "used": "sidewalk (simplified and regraded)"
+ },
+ {
+  "name": "red_brick_03",
+  "author": "Poly Haven",
+  "url": "https://polyhaven.com/a/red_brick_03",
+  "licence": "CC0 1.0",
+  "used": "brick (simplified and regraded)"
+ },
+ {
+  "name": "brick_wall_10",
+  "author": "Poly Haven",
+  "url": "https://polyhaven.com/a/brick_wall_10",
+  "licence": "CC0 1.0",
+  "used": "brick2 (simplified and regraded)"
+ },
+ {
+  "name": "concrete_wall_008",
+  "author": "Poly Haven",
+  "url": "https://polyhaven.com/a/concrete_wall_008",
+  "licence": "CC0 1.0",
+  "used": "concrete (simplified and regraded)"
+ },
+ {
+  "name": "worn_corrugated_iron",
+  "author": "Poly Haven",
+  "url": "https://polyhaven.com/a/worn_corrugated_iron",
+  "licence": "CC0 1.0",
+  "used": "corrugated (simplified and regraded)"
+ },
+ {
+  "name": "painted_plaster_wall",
+  "author": "Poly Haven",
+  "url": "https://polyhaven.com/a/painted_plaster_wall",
+  "licence": "CC0 1.0",
+  "used": "wall_paint (simplified and regraded)"
+ },
+ {
+  "name": "pine_bark",
+  "author": "Poly Haven",
+  "url": "https://polyhaven.com/a/pine_bark",
+  "licence": "CC0 1.0",
+  "used": "bark (simplified and regraded)"
+ },
+ {
+  "name": "snow_field_2",
+  "author": "Poly Haven",
+  "url": "https://polyhaven.com/a/snow_field_2",
+  "licence": "CC0 1.0",
+  "used": "env_overcast.hdr (simplified and regraded)"
+ },
+ {
+  "name": "moonless_golf",
+  "author": "Poly Haven",
+  "url": "https://polyhaven.com/a/moonless_golf",
+  "licence": "CC0 1.0",
+  "used": "env_night.hdr (simplified and regraded)"
+ },
+ {
+  "name": "Barlow Condensed",
+  "author": "Jeremy Tribby / The Barlow Project Authors",
+  "url": "https://github.com/jpt/barlow",
+  "licence": "SIL OFL 1.1",
+  "used": "lettering on models, decals and emblem"
+ },
+ {
+  "name": "Weapons, vehicles, props, decals, J.A.Y. emblem",
+  "author": "Bheem project (made in-house)",
+  "url": "",
+  "licence": "Original work",
+  "used": "all wpn_*, veh_*, prop_* models and decal textures"
+ }
+]
