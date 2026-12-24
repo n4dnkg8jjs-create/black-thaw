@@ -1,0 +1,16 @@
+[
+ {
+  "name": "Universal Base Characters (base body, hands, feet, head mesh, skeleton)",
+  "author": "Quaternius",
+  "url": "https://quaternius.com/packs/universalbasecharacters.html",
+  "licence": "CC0",
+  "used": "char_white_gunner, char_white_loader, char_white_rifle, char_white_officer, char_bheem_first_a, char_bheem_first_b: starting mesh and skeleton; faces, hide, clothes, hats and all pictures are our own work"
+ },
+ {
+  "name": "Universal Animation Library 1 and 2",
+  "author": "Quaternius",
+  "url": "https://quaternius.com/packs/universalanimationlibrary.html",
+  "licence": "CC0",
+  "used": "rest pose and joint directions of the people of 1918 (no clips are stored in their files)"
+ }
+]
