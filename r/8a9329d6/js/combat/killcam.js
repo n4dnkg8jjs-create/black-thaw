@@ -1,0 +1,34 @@
+// The one shot that ends a job. Somebody the mission is about is hit so that he will die of it: time all but stops, the lens flies beside the round,
+// stands still where it goes in, and lets go again while he falls. guns.js asks take() before the round does anything; the wound itself is the ordinary one.
+import * as THREE from 'three';
+import {G} from '../core/game.js';import {clamp,lerp,smooth} from '../core/util.js';import {open} from '../scenes/cine.js';import {GR} from '../core/physics.js';
+const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),UP=V(0,1,0),a=V(),b=V(),q=V(),S={on:false};
+let mesh=null;
+// a jacketed round, 26 mm, nose along +z, with the marks the barrel has cut into it
+function round(){if(mesh)return mesh;const g=mesh=new THREE.Group(),P=[[0,-.5],[.13,-.5],[.150,-.44],[.150,.04],[.143,.16],[.118,.30],[.080,.41],[.040,.475],[0,.5]].map(p=>new THREE.Vector2(p[0],p[1])),j=new THREE.Mesh(new THREE.LatheGeometry(P,28).rotateX(Math.PI/2),new THREE.MeshStandardMaterial({color:0xb87a45,metalness:1,roughness:.27,envMapIntensity:1.4}));g.add(j);
+  const c=new THREE.Mesh(new THREE.TorusGeometry(.151,.006,6,28),new THREE.MeshStandardMaterial({color:0x6b4526,metalness:1,roughness:.5}));c.position.z=-.10;g.add(c);for(let i=0;i<6;i++){const m=new THREE.Mesh(new THREE.BoxGeometry(.016,.010,.42),c.material);const w=i*Math.PI/3;m.position.set(Math.cos(w)*.149,Math.sin(w)*.149,-.22);m.rotation.z=w;m.rotation.y=.12;g.add(m)}
+  // the air it pushes aside: two thin cones and a wake that fades
+  const fade=(col,op)=>new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,uniforms:{c:{value:new THREE.Color(col)},o:{value:op}},vertexShader:'varying float v;varying float f;void main(){v=uv.y;vec4 p=modelViewMatrix*vec4(position,1.);vec3 n=normalize(normalMatrix*normal);f=1.-abs(dot(n,normalize(-p.xyz)));gl_Position=projectionMatrix*p;}',fragmentShader:'uniform vec3 c;uniform float o;varying float v;varying float f;void main(){gl_FragColor=vec4(c,o*pow(v,1.6)*pow(f,2.2));}'});
+  const cone=(r,l,z,op)=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(.02,r,l,30,1,true).rotateX(Math.PI/2),fade(0xbfd0dc,op));m.position.z=z-l/2;g.add(m);return m};g.userData.k=[cone(1.5,3.4,.52,.34),cone(.62,5.5,-.44,.42)];g.scale.setScalar(.0265);g.visible=false;return g}
+const lethal=(n,h,D,stop)=>!stop&&!n.dead&&!n.wnd&&!n.out&&(h.vital==='head'&&n.kind!=='heavy'||h.vital==='heart'||h.zone==='head'&&D*1.2>=n.hp||D*(h.vital==='neck'?2:h.vital==='spine'?1.7:h.vital==='lung'?1.6:1)>=n.hp);
+export function initKillcam(){G.killcam={S,
+  // o,d: where the round started and its way. h: what cast() found. go: does the damage. true = it will be done when the round gets there
+  take(o,d,h,D,stop,cal,go){const n=h.npc,P=G.player;if(S.on){if(S.n===n){S.more.push(go);return true}return false}
+    if(!n?.boss||G.cine||G.scenes?.on||G.talk?.on||P.dead||P.vehicle||n.vehicle||G.settings.killcam===false||!lethal(n,h,D,stop)||h.t<1.3)return false;
+    S.on=true;S.n=n;S.more=[go];S.d=V(d.x,d.y,d.z).normalize();S.end=V(h.x,h.y,h.z);const m=P.cur?.muzzleP?.()||V(o.x,o.y,o.z);S.from=m.distanceTo(S.end)>1.1?m:V(o.x,o.y,o.z);S.w=V().subVectors(S.end,S.from);S.len=S.w.length();S.w.divideScalar(S.len||1);S.t=0;S.ph=0;S.cal=cal;S.T=clamp(.75+S.len/48,.85,2.1);S.near=S.len<9;S.b0=S.end.clone().sub(n.ch.pos);
+    S.side=V().crossVectors(S.w,UP).normalize();const k=s=>open(S.end,q.copy(S.end).addScaledVector(S.side,s*1.25).addScaledVector(S.w,.25).setY(S.end.y+.12),[n.ch,P.ch]);S.s=k(1)>=k(-1)?1:-1;S.room=clamp(Math.max(k(1),k(-1)),.45,1);
+    S.god=P.god;P.god=true;S.fov=G.camera.fov;S.f0=G.focus;S.cam0=G.cineCam;const r=round();r.traverse(x=>{x.frustumCulled=false});G.scene.add(r);r.visible=true;G.cine=true;G.cineSlow=.045;G.cineCam=()=>step(Math.min(.05,G.rdt));G.audio.play('bullet_whiz',{vol:.75,rate:.45});G.audio.play('heartbeat',{vol:.7,rate:.8});step(0);return true},
+  stop:done};G.bus.on('playerDead',()=>S.on&&done());G.bus.on('lawReset',()=>S.on&&S.ph>0&&done())}
+function strike(){const L=S.more;S.more=[];const n=S.n;if(n.gone||n.dead){S.ph=9;return}/* he has gone on living for a few hundredths of a second: the wound sits where the round is now */n.last1=true;for(const f of L)try{f()}catch(e){G.oops(e)}n.last1=false}
+function done(){if(!S.on)return;if(S.ph===0)strike();S.on=false;G.cine=false;G.cineCam=S.cam0||null;G.cineSlow=null;if(mesh){mesh.visible=false;mesh.removeFromParent()}const P=G.player;P.god=S.god;P.snap=true;G.engine.dof=null;G.focus=S.f0||G.focus;G.camera.fov=P.fov||62;G.camera.up.set(0,1,0);G.camera.updateProjectionMatrix();S.n=null}
+const look=(p,l,f,roll=0)=>{const c=G.camera;c.position.copy(p);c.up.set(0,1,0);c.lookAt(l);if(roll)c.rotateZ(roll);if(Math.abs(c.fov-f)>.01){c.fov=f;c.updateProjectionMatrix()}c.updateMatrixWorld()};
+function step(rd){if(!S.on)return;S.t+=rd;const r=mesh,H=G.input.hit;if(S.t>.35&&S.ph<3&&(H.has('use')||H.has('jump')||H.has('pause')||H.has('skip'))){done();return}
+  if(S.ph===0){const k=clamp(S.t/S.T,0,1),/* quick out of the barrel, slow through the air, and slower still before it arrives */e=S.near?k:lerp(Math.pow(k,1.5),k,.35),s=S.len*e;r.position.copy(S.from).addScaledVector(S.w,s);r.quaternion.setFromUnitVectors(a.set(0,0,1),S.w);r.rotateZ(S.t*26);for(const m of r.userData.k)m.material.uniforms.o.value=.36*smooth(0,.12,k);
+    // beside and a little behind it, drawing level towards the end, so that he comes into the picture past the round
+    const u=smooth(0,1,k);a.copy(r.position).addScaledVector(S.w,lerp(-.24,-.10,u)).addScaledVector(S.side,S.s*lerp(.060,.115,u));a.y+=lerp(.030,.022,u);b.copy(r.position).addScaledVector(S.w,lerp(.55,.20,u));if(!S.room0){S.room0=1}look(a,b,lerp(50,38,u),S.s*.05*(1-u));G.engine.dof=null;G.focus=S.n.ch.pos;
+    if(k>=1){S.ph=1;S.t=0;r.visible=false;G.cineSlow=.05;strike();G.audio.play('impact_flesh',{vol:1,rate:.55});G.audio.play('heartbeat',{vol:.9,rate:.7})}return}
+  // where it went in: from the side, close, so that both ends of the wound are in the picture; then wider while he goes down
+  const B=S.n?.ch?.b?.spine_03,hip=B?b.setFromMatrixPosition(B.matrixWorld):b.copy(S.end);
+  if(S.ph===1){const k=clamp(S.t/1.45,0,1),u=k*k*(3-2*k);G.cineSlow=lerp(.045,.12,k*k);a.copy(S.end).addScaledVector(S.side,S.s*lerp(.80,1.06,u)*S.room).addScaledVector(S.w,lerp(.34,.42,u));a.y=S.end.y+lerp(.05,.12,u);q.copy(S.end).addScaledVector(S.w,.16);look(a,q,lerp(34,37,u));if(k>=1){S.ph=2;S.t=0;S.p0=a.clone();S.l0=q.clone()}return}
+  if(S.ph===2){const k=clamp(S.t/1.5,0,1),u=k*k*(3-2*k);G.cineSlow=lerp(.14,.42,k);a.copy(S.end).addScaledVector(S.side,S.s*1.95*S.room).addScaledVector(S.w,-.30);a.y=Math.max(S.end.y-.12,S.n?.ch?S.n.ch.pos.y+.55:S.end.y);a.lerpVectors(S.p0,a,u);q.lerpVectors(S.l0,hip,u);look(a,q,lerp(37,44,u));if(k>=1)done();return}
+  done()}

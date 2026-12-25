@@ -1,0 +1,34 @@
+// What a mission speaks of and the town does not have: a barrier with its pole, a fire basket, diesel on the ground.
+// stage:[[kind, place, {yaw, on: step from which it is there, burn: step from which it burns, r, wait}]]. It stands there from the start,
+// also after a retry, and goes when the mission is over and he is well away
+import * as THREE from 'three';
+import {G} from '../core/game.js';import {Batch} from '../core/util.js';import {M} from '../world/materials.js';import {groundAt} from '../world/layout.js';import {thing} from './things.js';
+const V=(x,y,z)=>new THREE.Vector3(x,y,z),hy=Math.hypot;
+const mesh=f=>{const b=new Batch(),g=new THREE.Group();f(b);b.build(M,g);g.traverse(m=>{if(m.isMesh)m.castShadow=m.receiveShadow=true});return g};
+const cyl=(b,k,x,y,z,r0,r1,h,rx=0,rz=0,seg=12)=>{const m=new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(rx,0,rz));m.setPosition(x,y,z);b.geo(k,new THREE.CylinderGeometry(r1,r0,h,seg),m)};
+const H=Math.PI/2;
+let OIL=null;const oilMat=()=>OIL??=new THREE.MeshStandardMaterial({color:0x0d0a06,roughness:.07,metalness:.15,transparent:true,vertexColors:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
+// a puddle with an uneven edge that lies on the real ground
+function puddle(x,z,r,sd){const N=44,R=6,p=[],c=[],ix=[],h=a=>1+.22*Math.sin(a*2+sd)+.13*Math.sin(a*3.0+sd*2.3)+.08*Math.sin(a*7+sd);for(let j=0;j<=R;j++)for(let i=0;i<N;i++){const a=i/N*6.2832,k=j/R*r*h(a),X=Math.sin(a)*k,Z=Math.cos(a)*k;p.push(X,groundAt(x+X,z+Z)-groundAt(x,z)+.012,Z);c.push(1,1,1,j===R?0:j===R-1?.7:.93)}
+  for(let j=0;j<R;j++)for(let i=0;i<N;i++){const a=j*N+i,b=j*N+(i+1)%N,d=a+N,e=b+N;ix.push(a,d,b,b,d,e)}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('color',new THREE.Float32BufferAttribute(c,4));g.setIndex(ix);g.computeVertexNormals();const m=new THREE.Mesh(g,oilMat());m.receiveShadow=true;m.renderOrder=2;return m}
+const KIND={
+  // a pole on a concrete foot with a counterweight, lamp in the middle, resting in a fork
+  boom(o){const L=o.len||5.6,g=mesh(b=>{b.box('concrete',0,.12,0,.7,.24,.7);b.box('iron',0,.62,0,.26,.78,.3);b.box('concrete',L,.1,0,.5,.2,.5);b.box('gmetal',L,.5,0,.08,.7,.08);for(const s of[-1,1])b.box('gmetal',L,.92,s*.09,.08,.22,.03);b.box('iron',-.75,.98,0,.5,.34,.24);for(let i=0;i<Math.round(L/.5)+2;i++){const x=-.45+i*.5;if(x<L+.1)cyl(b,i%2?'white':'red',x+.25,.98,0,.045,.045,.5,0,H)}cyl(b,'red',L*.5,1.10,0,.07,.07,.12);cyl(b,'yellow',L*.5,.80,0,.17,.17,.02,H)});return{g,col:[[L/2,.95,0,L/2,.12,.08],[0,.5,0,.35,.5,.35],[L,.5,0,.2,.5,.2]]}},
+  brazier(){const g=mesh(b=>{for(let q=0;q<3;q++){const a=q*2.094;cyl(b,'iron',Math.cos(a)*.27,.17,Math.sin(a)*.27,.02,.02,.36,0,0,6)}cyl(b,'rust',0,.58,0,.27,.29,.56,0,0,16);cyl(b,'dark',0,.83,0,.25,.25,.03,0,0,14);for(let q=0;q<4;q++)cyl(b,'barkP',Math.cos(q*1.7)*.05,.92,Math.sin(q*1.7)*.05,.028,.028,.36,H*.8,q*1.7,5);for(let q=0;q<9;q++){const a=q*.698;b.box('lamp',Math.cos(a)*.283,.5,Math.sin(a)*.283,.05,.1,.05,-a)}});return{g,col:[[0,.45,0,.3,.45,.3]],go(it){it.f=G.fire?.hearth?.(V(it.p.x,it.p.y+.84,it.p.z),{w:.42,d:.42,h:.42,smoke:true,reach:8,root:g})},end(it){if(it.f)G.fire.out(it.f,true)}}},
+  // diesel: runs out of the pipe, spreads, and burns when it is lit
+  oil(o,p){const g=new THREE.Group(),m=puddle(p.x,p.z,o.r||4,(p.x*.7+p.z)%6);m.scale.set(.05,1,.05);g.add(m);let jet=null;if(o.y){const c=new THREE.QuadraticBezierCurve3(V(0,o.y,-(o.back||1.2)),V(0,o.y-.05,-(o.back||1.2)+.5),V(0,.03,-(o.back||1.2)+.8));jet=new THREE.Mesh(new THREE.TubeGeometry(c,14,.05,8),new THREE.MeshStandardMaterial({color:0x1a1308,roughness:.1,transparent:true,opacity:.9}));g.add(jet)}
+    return{g,t:0,tick(it,dt,S){it.t+=dt;const k=Math.min(1,Math.max(.05,Math.sqrt(it.t/(o.time||26))));if(!it.lit)m.scale.set(k,1,k);if(jet&&it.t<90&&(it.snd=(it.snd||0)-dt)<0&&hy(G.player.ch.pos.x-p.x,G.player.ch.pos.z-p.z)<22){it.snd=1.1;G.audio.play('step_water',{pos:V(p.x,p.y,p.z),vol:.35,rate:.7+Math.random()*.2})}
+      if(o.burn!==undefined&&S?.i>=o.burn&&!it.lit&&!S.failed){it.lit=true;it.f=G.fire?.pool?.(V(p.x,p.y+.05,p.z),(o.r||4)*.8,70,{h:2.2})}},end(it){m.geometry.dispose();if(it.f)G.fire.out(it.f)}}}};
+for(const k of['barrier','crate'])KIND[k]=()=>{const t=thing(k);return{g:t.g,col:[[0,.5,0,.85,.5,.1]]}};
+// a thing he has in his right hand from one step to another: carry:{what, on, off}. It hangs level, whatever the arm does
+const HAND={case:()=>mesh(b=>{b.box('caseB',0,.155,0,.44,.30,.115);for(const y of[.012,.298])b.box('dark',0,y,0,.445,.012,.12);b.box('dark',0,.19,0,.446,.008,.121);for(const x of[-.14,.14]){b.box('brass',x,.20,.06,.045,.05,.008);b.box('brass',x,.312,0,.02,.02,.03)}for(const x of[-.075,.075])b.box('dark',x,.328,0,.016,.04,.022);cyl(b,'dark',0,.345,0,.013,.013,.166,0,H,8)})};
+let C=null;function carry(S){const c=S?.m?.carry,P=G.player,ch=P.ch,want=c&&S.i>=c.on&&S.i<c.off&&!P.vehicle&&!P.dead&&!P.swim&&!P.carrying&&!P.cuffed&&(!P.cur||P.cur==='hands')&&!ch.seated&&!G.cine;
+  if(C&&(!want||ch.held?.[1]!==C||C.ch0!==ch)){if(C.ch0.held?.[1]===C)C.ch0.unhold('r');else C.removeFromParent();C=null}
+  if(!want||C||ch.held?.[1]||ch.weapon)return;const g=new THREE.Group();g.add(HAND[c.what]());const at=V(0,.345,0);ch.hold('r',g,{at:[0,.345,0],z:[1,0,0],n:[0,1,0],r:.014});g.ch0=ch;C=g;
+  const w=V(),q=new THREE.Quaternion(),U=V(0,1,0),one=V(1,1,1);g.updateMatrixWorld=function(){if(!this.parent)return;w.copy(at).applyMatrix4(this.matrix).applyMatrix4(this.parent.matrixWorld);q.setFromAxisAngle(U,ch.yaw+H);w.y-=at.y;this.matrixWorld.compose(w,q,one);for(const k of this.children)k.updateMatrixWorld(true)}}
+let L=[],M0=null,tok=0;
+const drop=it=>{it.r.end?.(it);G.scene.remove(it.r.g);for(const c of it.cols)G.phys.drop(c)};
+export function stageTick(dt){const S=G.runner;if(!S)return;carry(S);const pl=G.player.ch.pos;
+  if(M0&&S.m!==M0){L=L.filter(it=>{const far=G.inside||hy(it.p.x-pl.x,it.p.z-pl.z)>90;if(far||S.m){drop(it);return false}it.r.tick?.(it,dt,null);return true});if(!L.length)M0=null;else if(!S.m)return}
+  const l=S.m?.stage;if(!l||G.inside)return;if(tok!==S.tok&&M0===S.m){/* tried again: what came later in the mission is gone */L=L.filter(it=>it.o.on===undefined||S.i>=it.o.on&&!it.lit||(drop(it),false))}tok=S.tok;M0=S.m;
+  l.forEach(([k,at,o={}],i)=>{let it=L.find(q=>q.i===i);if(!it){if(o.on!==undefined&&(S.i<o.on||S.failed))return;const p=S.placeOf(at);if(!p||hy(p.x-pl.x,p.z-pl.z)>170)return;const y=p.y??groundAt(p.x,p.z),q={x:p.x,y,z:p.z},r=KIND[k](o,q),a=o.yaw||0;r.g.position.set(q.x,q.y,q.z);r.g.rotation.y=a;G.scene.add(r.g);const c=Math.cos(a),s=Math.sin(a);it={i,k,o,p:q,r,cols:(r.col||[]).map(([x,Y,z,hx,h,hz])=>G.phys.box(q.x+x*c+z*s,q.y+Y,q.z-x*s+z*c,hx,h,hz,a,{mat:'metal'})),t:-(o.wait||0)};r.go?.(it);L.push(it)}it.r.tick?.(it,dt,S)})}
