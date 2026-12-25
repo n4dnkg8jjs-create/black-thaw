@@ -1,0 +1,268 @@
+[
+ {
+  "name": "Fabric030",
+  "author": "ambientCG (Lennart Demes)",
+  "url": "https://ambientcg.com/view?id=Fabric030",
+  "licence": "CC0 1.0",
+  "used": "detail/wool"
+ },
+ {
+  "name": "Fabric077",
+  "author": "ambientCG (Lennart Demes)",
+  "url": "https://ambientcg.com/view?id=Fabric077",
+  "licence": "CC0 1.0",
+  "used": "detail/tweed"
+ },
+ {
+  "name": "Fabric068",
+  "author": "ambientCG (Lennart Demes)",
+  "url": "https://ambientcg.com/view?id=Fabric068",
+  "licence": "CC0 1.0",
+  "used": "detail/knit"
+ },
+ {
+  "name": "Fabric069",
+  "author": "ambientCG (Lennart Demes)",
+  "url": "https://ambientcg.com/view?id=Fabric069",
+  "licence": "CC0 1.0",
+  "used": "detail/denim"
+ },
+ {
+  "name": "Fabric066",
+  "author": "ambientCG (Lennart Demes)",
+  "url": "https://ambientcg.com/view?id=Fabric066",
+  "licence": "CC0 1.0",
+  "used": "detail/canvas"
+ },
+ {
+  "name": "Fabric063",
+  "author": "ambientCG (Lennart Demes)",
+  "url": "https://ambientcg.com/view?id=Fabric063",
+  "licence": "CC0 1.0",
+  "used": "detail/twill"
+ },
+ {
+  "name": "Fabric036",
+  "author": "ambientCG (Lennart Demes)",
+  "url": "https://ambientcg.com/view?id=Fabric036",
+  "licence": "CC0 1.0",
+  "used": "detail/cotton"
+ },
+ {
+  "name": "Fabric074",
+  "author": "ambientCG (Lennart Demes)",
+  "url": "https://ambientcg.com/view?id=Fabric074",
+  "licence": "CC0 1.0",
+  "used": "detail/nylon"
+ },
+ {
+  "name": "Fabric049",
+  "author": "ambientCG (Lennart Demes)",
+  "url": "https://ambientcg.com/view?id=Fabric049",
+  "licence": "CC0 1.0",
+  "used": "detail/quilt"
+ },
+ {
+  "name": "Fabric032",
+  "author": "ambientCG (Lennart Demes)",
+  "url": "https://ambientcg.com/view?id=Fabric032",
+  "licence": "CC0 1.0",
+  "used": "detail/silk"
+ },
+ {
+  "name": "Fabric022",
+  "author": "ambientCG (Lennart Demes)",
+  "url": "https://ambientcg.com/view?id=Fabric022",
+  "licence": "CC0 1.0",
+  "used": "detail/velvet"
+ },
+ {
+  "name": "Fabric084",
+  "author": "ambientCG (Lennart Demes)",
+  "url": "https://ambientcg.com/view?id=Fabric084",
+  "licence": "CC0 1.0",
+  "used": "detail/fleece"
+ },
+ {
+  "name": "Fabric051",
+  "author": "ambientCG (Lennart Demes)",
+  "url": "https://ambientcg.com/view?id=Fabric051",
+  "licence": "CC0 1.0",
+  "used": "detail/plaid"
+ },
+ {
+  "name": "Leather026",
+  "author": "ambientCG (Lennart Demes)",
+  "url": "https://ambientcg.com/view?id=Leather026",
+  "licence": "CC0 1.0",
+  "used": "detail/leather"
+ },
+ {
+  "name": "Leather033A",
+  "author": "ambientCG (Lennart Demes)",
+  "url": "https://ambientcg.com/view?id=Leather033A",
+  "licence": "CC0 1.0",
+  "used": "detail/leather_old"
+ },
+ {
+  "name": "Wicker001",
+  "author": "ambientCG (Lennart Demes)",
+  "url": "https://ambientcg.com/view?id=Wicker001",
+  "licence": "CC0 1.0",
+  "used": "detail/wicker"
+ },
+ {
+  "name": "Wood049",
+  "author": "ambientCG (Lennart Demes)",
+  "url": "https://ambientcg.com/view?id=Wood049",
+  "licence": "CC0 1.0",
+  "used": "detail/wood"
+ },
+ {
+  "name": "Wood092",
+  "author": "ambientCG (Lennart Demes)",
+  "url": "https://ambientcg.com/view?id=Wood092",
+  "licence": "CC0 1.0",
+  "used": "detail/wood_fine"
+ },
+ {
+  "name": "PaintedWood009C",
+  "author": "ambientCG (Lennart Demes)",
+  "url": "https://ambientcg.com/view?id=PaintedWood009C",
+  "licence": "CC0 1.0",
+  "used": "detail/wood_paint"
+ },
+ {
+  "name": "Planks023A",
+  "author": "ambientCG (Lennart Demes)",
+  "url": "https://ambientcg.com/view?id=Planks023A",
+  "licence": "CC0 1.0",
+  "used": "detail/planks"
+ },
+ {
+  "name": "PaintedMetal012",
+  "author": "ambientCG (Lennart Demes)",
+  "url": "https://ambientcg.com/view?id=PaintedMetal012",
+  "licence": "CC0 1.0",
+  "used": "detail/metal"
+ },
+ {
+  "name": "Metal009",
+  "author": "ambientCG (Lennart Demes)",
+  "url": "https://ambientcg.com/view?id=Metal009",
+  "licence": "CC0 1.0",
+  "used": "detail/steel"
+ },
+ {
+  "name": "Metal046B",
+  "author": "ambientCG (Lennart Demes)",
+  "url": "https://ambientcg.com/view?id=Metal046B",
+  "licence": "CC0 1.0",
+  "used": "detail/iron"
+ },
+ {
+  "name": "Rust009",
+  "author": "ambientCG (Lennart Demes)",
+  "url": "https://ambientcg.com/view?id=Rust009",
+  "licence": "CC0 1.0",
+  "used": "detail/rust"
+ },
+ {
+  "name": "Plastic013A",
+  "author": "ambientCG (Lennart Demes)",
+  "url": "https://ambientcg.com/view?id=Plastic013A",
+  "licence": "CC0 1.0",
+  "used": "detail/plastic"
+ },
+ {
+  "name": "Rubber004",
+  "author": "ambientCG (Lennart Demes)",
+  "url": "https://ambientcg.com/view?id=Rubber004",
+  "licence": "CC0 1.0",
+  "used": "detail/rubber"
+ },
+ {
+  "name": "Porcelain002",
+  "author": "ambientCG (Lennart Demes)",
+  "url": "https://ambientcg.com/view?id=Porcelain002",
+  "licence": "CC0 1.0",
+  "used": "detail/ceramic"
+ },
+ {
+  "name": "Paper004",
+  "author": "ambientCG (Lennart Demes)",
+  "url": "https://ambientcg.com/view?id=Paper004",
+  "licence": "CC0 1.0",
+  "used": "detail/paper"
+ },
+ {
+  "name": "Cardboard004",
+  "author": "ambientCG (Lennart Demes)",
+  "url": "https://ambientcg.com/view?id=Cardboard004",
+  "licence": "CC0 1.0",
+  "used": "detail/cardboard"
+ },
+ {
+  "name": "Concrete034",
+  "author": "ambientCG (Lennart Demes)",
+  "url": "https://ambientcg.com/view?id=Concrete034",
+  "licence": "CC0 1.0",
+  "used": "detail/concrete"
+ },
+ {
+  "name": "Terrazzo003",
+  "author": "ambientCG (Lennart Demes)",
+  "url": "https://ambientcg.com/view?id=Terrazzo003",
+  "licence": "CC0 1.0",
+  "used": "detail/terrazzo"
+ },
+ {
+  "name": "Carpet015",
+  "author": "ambientCG (Lennart Demes)",
+  "url": "https://ambientcg.com/view?id=Carpet015",
+  "licence": "CC0 1.0",
+  "used": "detail/carpet"
+ },
+ {
+  "name": "Snow014",
+  "author": "ambientCG (Lennart Demes)",
+  "url": "https://ambientcg.com/view?id=Snow014",
+  "licence": "CC0 1.0",
+  "used": "snow"
+ },
+ {
+  "name": "Snow010A",
+  "author": "ambientCG (Lennart Demes)",
+  "url": "https://ambientcg.com/view?id=Snow010A",
+  "licence": "CC0 1.0",
+  "used": "snow_trodden"
+ },
+ {
+  "name": "Bark012",
+  "author": "ambientCG (Lennart Demes)",
+  "url": "https://ambientcg.com/view?id=Bark012",
+  "licence": "CC0 1.0",
+  "used": "leaf.webp and tree bark"
+ },
+ {
+  "name": "Bark006",
+  "author": "ambientCG (Lennart Demes)",
+  "url": "https://ambientcg.com/view?id=Bark006",
+  "licence": "CC0 1.0",
+  "used": "bark"
+ },
+ {
+  "name": "Bark014",
+  "author": "ambientCG (Lennart Demes)",
+  "url": "https://ambientcg.com/view?id=Bark014",
+  "licence": "CC0 1.0",
+  "used": "bark"
+ },
+ {
+  "name": "meshoptimizer 1.3 (simplifier)",
+  "author": "Arseny Kapoulkine",
+  "url": "https://github.com/zeux/meshoptimizer",
+  "licence": "MIT",
+  "used": "simpler shapes of street objects seen from far away"
+ }
+]
