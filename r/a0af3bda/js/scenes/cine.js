@@ -61,7 +61,7 @@ export const lookAt=(ch,p)=>{if(ch.lookAt)ch.lookAt(p);else ch.look=p?clamp(wrap
 const lf=new THREE.Vector3(),ll=new THREE.Vector3(),lq=new THREE.Quaternion(),lr=new THREE.Quaternion();
 function level(c,max){const f=faceOf(c),h=c.b.Head,n=c.b.neck_01;if(!f||!h||!n||!c.b.pelvis||h.matrixWorld.elements[13]-c.b.pelvis.matrixWorld.elements[13]<.32)return;c.root.updateMatrixWorld(true);lf.copy(f.f).transformDirection(h.matrixWorld);const p=Math.asin(clamp(-lf.y,-1,1));if(p<=max)return;ll.copy(f.l).transformDirection(h.matrixWorld);const d=Math.min(.9,p-max),put=(b,k)=>{b.getWorldQuaternion(lr);c.wset(b,lr.premultiply(lq.setFromAxisAngle(ll,-d*k)))};put(n,.45);put(h,.55)}
 export class Actor{
-  constructor(id,x,y,z,yaw=0,o={}){this.ch=new Character(id,{nolod:true,...o});this.ch.pos.set(x,y,z);this.ch.yaw=yaw;this.to=null;this.sp=1.3;this.ty=null;this.post=null;this.gy=y}
+  constructor(id,x,y,z,yaw=0,o={}){this.ch=new Character(id,{nolod:true,.../* a prisoner looks the same in the film */(id==='player'&&G.player?.bareOn?{tint:G.player.tint}:{}),...o});this.ch.pos.set(x,y,z);this.ch.yaw=yaw;this.to=null;this.sp=1.3;this.ty=null;this.post=null;this.gy=y}
   mask(on){for(const[k,v]of[['mask',on]])this.ch.setMesh(k,v);/* his own hair must not come through the hair of the mask */if(this.ch.id==='player')wearFace(this.ch,'player',!!on);return this}gloves(on){this.ch.setMesh('gloves',on);this.ch.setMesh('hands',!on);return this}
   // a new body is let fall into its pose before anybody looks at it
   settle(n=9){if(!this.fresh)return this;this.fresh=0;const to=this.to;this.to=null;for(let i=0;i<n;i++)this.update(.045);this.to=to;this.ch.root.updateMatrixWorld(true);return this}

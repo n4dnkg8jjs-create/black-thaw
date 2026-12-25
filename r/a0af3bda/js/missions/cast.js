@@ -10,7 +10,7 @@ export const CAST={
   Sandvik:['officer',null,71],Nilsen:['police',null,1105],Olle:['worker',0x4a5560,1111],Dahlin:['civ_f2',0x6b6f7a,1121],Holm:['trooper',null,1122],Nyberg:['trooper',null,1123],Lind:['trooper',null,1124],Falk:['trooper',null,1125],Bertil:['worker',0x6a5a3a,1126],Arne:['worker',0x3f4a50,1127],
   Wallin:['suit_m',0x6d7074,1128],Stina:['civ_f2',0xb9b2a4,1129],Hedin:['civ_m5',0x4a4238,1130],Ek:['trooper',null,1131],Norling:['suit_m',0x4a2f33,1132],Halla:['civ_m3',0x8d8676,1133],Emil:['trooper',null,1134],Jens:['civ_m2',0x55604a,1135],Aas:['civ_m2',0x39424a,1136],
   // act 2
-  Ekman:['suit_m',0xd8dcda,60],Weiss:['civ_f1',0x9aa0a6,707],Ask:['civ_m2',0x6b6250,2101],Ivar:['bheem_m',0xa8a294,2102],Semyon:['bheem_m',0x5a5546,2103],Lev:['bheem_m',0x474c50,2104],Artem:['bheem_m',0x64553f,2105],Karl:['worker',0x46566a,2106],Olaf:['civ_m4',0x4a443a,2107],Karin:['suit_f',0xe6eae6,2108],Halvorsen:['suit_m',0x6a6f74,2109],Moberg:['worker',0x5b6a52,2110],
+  Ekman:['suit_m',0xd8dcda,60],Weiss:['civ_f1',0x9aa0a6,707],Ask:['civ_m2',0x6b6250,2101],Ivar:['bheem_m',0xa8a294,2102],Semyon:['bheem_m',0x5a5546,2103],Lev:['bheem_m',0x474c50,2104],Artem:['bheem_m',0x64553f,2105],Karl:['worker',0x46566a,2106],Olaf:['civ_m4',0x4a443a,2107],Karin:['civ_f4',0xe6eae6,2108],Halvorsen:['suit_m',0x6a6f74,2109],Moberg:['worker',0x5b6a52,2110],
   // the northern group: men from outside the city
   Stepan:['bheem_m',0x4a4f45,1977],Oleg:['bheem_m',0x3b3f46,2214],Timur:['bheem_m',0x6b5f4a,3380],Viktor:['bheem_m',0x55606a,708]
 };

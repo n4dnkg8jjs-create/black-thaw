@@ -37,6 +37,14 @@ export const SCENE = {
     { id: 'face', see: 'He looks up into the glass, and the human face goes on.', lines: [['Elias', 'My name is Elias.'], ['Elias', 'I go where the rest of us can\'t.']] },
     { id: 'job', see: 'The table with the map. He pulls his gloves on. A finger on the substation. The camera comes to rest behind him and the player has him.', lines: [['Anton', 'The harbours north of you are frozen until April. Until then the whole coast eats out of Varnholm.'], ['Anton', 'Tonight you turn the lights off.']] },
   ] },
+  // m20. The needle room, and the one time somebody gets out of it. Runs into the next step without a pause: two soldiers and his bare hands
+  strapped20: { title: 'Count to three', shots: [
+    { id: 'wake', see: 'The lamp. He is strapped into the chair. The sergeant and Reyes stand in front of him.', lines: [['Soldier', "It's been moved forward. Two minutes."], ['Reyes', 'By whom, sergeant? Nobody has told me.']] },
+    { id: 'pulse', see: 'Dr. Weiss at his left wrist. Her hand lies over the buckle and opens it by two holes.', lines: [['Hanna', 'The law says there has to be a doctor. I have to listen to him first.'], ['Hanna', "Don't look at me. Your pulse is terrible, both of them."], ['Elias', "You shouldn't be here."], ['Hanna', "It's the wrong hole. It only looks tight. Count to three, I'm going to drop a tray."]] },
+    { id: 'clamp', see: 'The clamp takes his head. The needle comes in from the side and stops a hand\'s breadth from the temple.', lines: [['Technician', "Pressure's good. Two millimetres down."]] },
+    { id: 'count', see: 'His face, the point beside it. She counts so quietly that only he can hear it. Then the tray falls on the foot of the sergeant.', lines: [['Hanna', 'One.'], ['Hanna', 'Two.'], ['Hanna', 'Three.']] },
+    { id: 'steel', see: 'His left hand is out and closes round the needle. The steel smokes. The technician lets go of the lever. Then the strap on the right.', lines: [['Technician', "He's got hold of it! He's burning through it!"], ['Soldier', "Hey! He's loose! He's got his hands free!"]] },
+  ] },
   checkpoint: { title: 'The checkpoint', shots: [
     { id: 'line', caption: ['Varnholm', 'February 2022'], see: 'Dusk, light snow, a tram stop with a J.A.Y. checkpoint: a trestle table, a bucket of water, one lamp. Fifteen people in line, breath, collars up, nobody talks. A loudspeaker on the lamp post.', lines: [['Loudspeaker', 'Have your papers open and your face up. It only takes a moment.']] },
     { id: 'cloth', see: 'The officer takes a wet cloth out of the bucket and wipes the cheek of an ordinary man of about fifty. The paint comes off. Green under it. The cloth begins to smoke in his glove. Nobody shouts. Two men take him by the arms and lead him out of the light. His hat stays in the snow.', lines: [['Officer', 'Face up.'], ['Woman in the line', 'That\'s Arne. He carries my coal up.'], ['Officer', 'Then wash the bucket.']] },
