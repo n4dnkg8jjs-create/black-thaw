@@ -257,5 +257,12 @@
   "url": "https://ambientcg.com/view?id=Bark014",
   "licence": "CC0 1.0",
   "used": "bark"
+ },
+ {
+  "name": "meshoptimizer 1.3 (simplifier)",
+  "author": "Arseny Kapoulkine",
+  "url": "https://github.com/zeux/meshoptimizer",
+  "licence": "MIT",
+  "used": "simpler shapes of street objects seen from far away"
  }
 ]
