@@ -1,0 +1,55 @@
+// The gates: a frame on the pavement that everybody has to walk through, with a steel bottle of thin N-4 on its side. People notice nothing. A Bheem coughs.
+// How many there are and whether they are switched on follows from the story, so a loaded game is always right.
+import * as THREE from 'three';
+import {G} from '../core/game.js';import {Batch,rand} from '../core/util.js';import {M} from './materials.js';import {SPOTS} from './setpieces.js';import * as L from './layout.js';
+const PI=Math.PI,hy=Math.hypot,V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);
+// the manned crossings of street.js, in the order in which they get one: north bridge, Northgate, headquarters, the court, then the rest. [i, j, axis, side]
+const AT=[[4,4,0,-1],[3,3,1,-1],[5,3,1,1],[7,5,0,-1],[6,4,0,1],[4,7,0,1],[5,8,1,-1],[8,3,0,1]];
+export const GATES=AT.map(([i,j,ax,s],k)=>{const d=ax?[0,s]:[s,0],q=(u,v)=>[L.lineAt(i)+d[0]*u-d[1]*v,L.lineAt(j)+d[1]*u+d[0]*v],a=q(12.2,9),b=q(12.2,-9),yaw=Math.atan2(d[0],d[1]);return{k,x:a[0],z:a[1],d,yaw,y:L.groundAt(a[0],a[1]),shut:{x:b[0],z:b[1]}}});
+// and one of its own at the front door of the laboratory
+GATES.push({k:8,x:126,z:-267.2,d:[0,1],yaw:0,y:L.groundAt(126,-267.2),lone:true});
+{const g=GATES[0],r=[g.d[1],-g.d[0]];
+ // where one works on the bottle: in front of the box on the outer post
+ SPOTS.gate_bottle=[[g.x-r[0]*.86+g.d[0]*.2,g.y+.9,g.z-r[1]*.86+g.d[1]*.2,g.yaw]];
+ // the fuse box further along the wall of the house, and the place where the next in the queue stands
+ SPOTS.gate_box=[[g.x-r[0]*1.7+g.d[0]*15,g.y+1,g.z-r[1]*1.7+g.d[1]*15,Math.atan2(r[0],r[1])]]}
+const F=()=>G.state?.flags||{};
+const blown=()=>{const R=G.runner,m=R?.m;return!!F().done_m15||m?.id==='m15'&&R.i>m.steps.findIndex(s=>s.t==='blast')};
+// how many stand, and are they alive
+export const gatesOn=()=>{const f=F(),m=G.runner?.m?.id;const n=f.done_m14?8:f.done_m11?4:f.done_m10||m==='m11'?1:0;return{n,live:!(blown()&&!f.done_m18)}};
+const plate=()=>{const c=document.createElement('canvas');c.width=256;c.height=96;const x=c.getContext('2d');x.fillStyle='#d8d4c6';x.fillRect(0,0,256,96);x.fillStyle='#7c2f2a';x.fillRect(0,0,256,26);x.textAlign='center';x.fillStyle='#efe9da';x.font='700 19px sans-serif';x.fillText('ONE AT A TIME',128,20);x.fillStyle='#22262a';x.font='600 21px sans-serif';x.fillText('Say your name',128,56);x.fillText('and your street',128,82);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return new THREE.MeshStandardMaterial({map:t,roughness:.6})};
+let PL=null,ON=null,OFF=null;
+const frame=(b,g)=>{// opening .94 wide, 2.12 high; the way through runs along z
+  for(const s of[-1,1]){b.box('gmetal',s*.58,1.12,0,.16,2.24,.34);b.box('trimD',s*.58,.03,0,.34,.06,.62);b.box('steel',s*.494,1.12,0,.012,1.9,.2);for(let i=0;i<6;i++)for(const z of[-.05,.05])b.box('dark',s*.486,.62+i*.24,z,.006,.022,.022);for(const z of[-.176,.176])b.box('yellow',s*.58,1.95,z,.12,.3,.004)}
+  b.box('gmetal',0,2.31,0,1.32,.16,.34);b.box('trimD',0,2.41,0,1.4,.04,.42);
+  // cradle for the bottle on the outer post, with the pipe and a small gauge
+  b.box('gmetal',-.86,.2,0,.3,.05,.3);for(const y of[.62,1.12])b.box('trimD',-.84,y,.0,.28,.05,.3);b.box('iron',-.7,1.62,.0,.05,.05,.05);b.box('steel',-.72,1.66,0,.2,.03,.03);b.box('white',-.6,1.52,.18,.09,.09,.012);
+  // low rails that close the rest of the pavement
+  for(const s of[-1,1]){const x0=s*.74,x1=s*(s>0?2.3:1.95);for(const y of[.55,1.0])b.box('gmetal',(x0+x1)/2+(s<0?-.25:0),y,0,Math.abs(x1-x0)-(s<0?.5:0),.05,.05);for(const x of[x1,s<0?-1.25:s*1.5])b.box('gmetal',x,.52,0,.05,1.04,.05)}};
+const bottle=b=>{const c=(k,y,r0,r1,h)=>{const m=new THREE.Matrix4();m.setPosition(-.86,y,0);b.geo(k,new THREE.CylinderGeometry(r1,r0,h,18),m)};c('green',.76,.115,.115,1.04);c('green',1.33,.115,.045,.1);c('steel',1.44,.03,.03,.14);c('red',1.53,.055,.055,.025);c('white',1.02,.117,.117,.14)};
+const make=g=>{const o=new THREE.Group();let b=new Batch();frame(b,g);b.build(M,o);const bt=new THREE.Group();b=new Batch();bottle(b);b.build(M,bt);o.add(bt);PL??=plate();ON??=new THREE.MeshStandardMaterial({color:0x0a2a16,emissive:0x38d078,emissiveIntensity:2.6});OFF??=new THREE.MeshStandardMaterial({color:0x16211b,roughness:.35});const p=new THREE.Mesh(new THREE.PlaneGeometry(.94,.34),PL);for(const s of[1,-1]){const q=s>0?p:p.clone();q.position.set(0,2.62,s*.02);q.rotation.y=s>0?0:PI;o.add(q)}const lm=new THREE.Mesh(new THREE.BoxGeometry(.22,.07,.05),ON);lm.position.set(0,2.31,.19);const l2=lm.clone();l2.position.z=-.19;o.add(lm,l2);
+  o.traverse(q=>{q.matrixAutoUpdate=true;q.castShadow=!!q.isMesh});o.position.set(g.x,g.y,g.z);o.rotation.y=g.yaw;G.scene.add(o);
+  const r=[Math.cos(g.yaw),-Math.sin(g.yaw)],col=[],bx=(a,w,h,d)=>col.push(G.phys.box(g.x+r[0]*a,g.y+h/2,g.z+r[1]*a,w/2,h/2,d/2,g.yaw));bx(.6,.2,2.3,.36);bx(-.72,.5,2.3,.36);bx(1.5,1.6,1.05,.1);bx(-1.5,.9,1.05,.1);
+  // the pavement on the other side of the road is closed
+  if(g.lone)return{g,o,w:new THREE.Group(),bt,lm,l2,col,drop(){G.scene.remove(o);o.traverse(m=>m.isMesh&&m.geometry.dispose());for(const c of col)G.phys.drop(c)}};
+  const w=new THREE.Group();b=new Batch();for(const y of[.55,1])b.box('gmetal',0,y,0,4,.05,.05);for(let i=0;i<4;i++)b.box('gmetal',-1.95+i*1.3,.52,0,.05,1.04,.05);for(let i=0;i<7;i++)b.box(i%2?'white':'red',-1.7+i*.57,1,.03,.4,.12,.012);b.build(M,w);w.traverse(q=>q.matrixAutoUpdate=true);w.position.set(g.shut.x,L.groundAt(g.shut.x,g.shut.z),g.shut.z);w.rotation.y=g.yaw;G.scene.add(w);col.push(G.phys.box(g.shut.x,w.position.y+.52,g.shut.z,2,.52,.06,g.yaw));
+  return{g,o,w,bt,lm,l2,col,drop(){for(const q of[o,w]){G.scene.remove(q);q.traverse(m=>m.isMesh&&m.geometry.dispose())}for(const c of col)G.phys.drop(c)}}};
+const L_=new Map();let t=0,cool=0,puff=0,seen=false,st=0;
+/** somebody of ours has breathed it: the sound, the bend, and what the men beside it make of that */
+export const found=(n)=>{const c=n.ch.pos;G.audio.play('cough_m',{pos:c,vol:1});setTimeout(()=>G.audio.play('cough_m',{pos:c,vol:.9}),900);n.ch.hurtAnim?.('torso',V(Math.sin(n.ch.yaw),0,Math.cos(n.ch.yaw)),8)};
+// the filled bottles in the hall of the plant, on pallets, and the night shift that works among them
+const PAL=[...[20,23,26].flatMap(x=>[-13,-9.6].map(z=>[x,z])),...[-14,-9.5,-5,4,8.5,13].map(x=>[x,15.35])];
+const stock=S=>{const n=PAL.length*20,o=new THREE.Group(),m=new THREE.Matrix4(),y=S.y??-80,parts=[[new THREE.CylinderGeometry(.115,.115,1.04,12),.68,'green'],[new THREE.CylinderGeometry(.045,.115,.1,12),1.25,'green'],[new THREE.CylinderGeometry(.052,.052,.05,8),1.33,'red'],[new THREE.CylinderGeometry(.117,.117,.13,12,1,true),.94,'white']].map(([g,h,k])=>{const q=new THREE.InstancedMesh(g,M[k],n);q.castShadow=k==='green';let i=0;for(const[x,z]of PAL)for(let a=0;a<5;a++)for(let b=0;b<4;b++){m.setPosition(x-.52+a*.26,y+h,z-.39+b*.26);q.setMatrixAt(i++,m)}q.frustumCulled=false;q.matrixAutoUpdate=false;o.add(q);return q});
+  const b=new Batch();for(const[x,z]of PAL){for(const v of[-.42,0,.42])b.box('woodP',x+v,.05,z,.1,.09,1.1);for(let i=0;i<6;i++)b.box('woodP',x,.12,z-.47+i*.188,1.36,.024,.12);b.box('steel',x,.86,z-.53,1.34,.03,.006);b.box('steel',x,.86,z+.53,1.34,.03,.006)}const w=new THREE.Group();b.build(M,w);w.position.y=y;o.add(w);S.group.add(o);S.cols??=[];for(const[x,z]of PAL)S.cols.push(G.phys.box(x,y+.7,z,.69,.7,.55,0));S.stock=o};
+const shift=S=>{if(!S.stock)stock(S);const f=F();if(!/^(told|bell)$/.test(f.shift||'')||S.home)return;S.home=true;let i=0;for(const n of G.npcs.filter(n=>n.kind==='worker'&&!n.dead&&!n.gone))setTimeout(()=>{if(n.gone||G.inside!==S)return;n.pin=false;n.o.still=false;n.look=null;n.goal?.(-27,13,f.shift==='bell'?3.4:1.6);const t0=G.time,iv=setInterval(()=>{if(n.gone||n.dead||G.inside!==S)return clearInterval(iv);if(hy(n.ch.pos.x+27,n.ch.pos.z-13)<2||G.time-t0>40){clearInterval(iv);n.remove()}},400)},700*i++)};
+export function gatesTick(dt){if(G.inside?.id==='plant_int'&&G.runner?.m?.id==='m15')shift(G.inside);const p=G.focus;if(!p||!G.built)return;cool-=dt;const c=G.player?.ch.pos;
+  if((t-=dt)<0){t=.4;const{n,live}=gatesOn(),off=F().gate_out&&!F().done_m11;for(const g of GATES){const want=(g.lone?n>3:g.k<n)&&!G.inside&&hy(g.x-p.x,g.z-p.z)<(L_.has(g.k)?175:150),q=L_.get(g.k);if(want&&!q){for(const v of[...G.vehicles||[]])if(!v.keep&&!v.occ?.[0]&&hy(v.pos.x-g.x,v.pos.z-g.z)<3)v.remove?.();L_.set(g.k,make(g))}else if(!want&&q){q.drop();L_.delete(g.k)}const r=L_.get(g.k);if(r){r.live=live&&!(g.k===0&&(off||F().gate_way==='dark'&&!F().done_m11&&!F().gate_new));r.bt.visible=!(g.k===0&&F().gate_out===true&&!F().gate_new&&!F().done_m11);r.lm.material=r.l2.material=r.live?ON:OFF}}}
+  // the plant goes on burning for a few days
+  if((st-=dt)<0){st=.45;const f=F(),q=L.POI.plant;if(blown()&&!f.done_m17&&!G.inside){const d=hy(p.x-q.x,p.z-q.z+24);if(d<430){G.fx?.burst(V(q.x+rand(-14,14),14.6,q.z-24+rand(-12,12)),d<170?2:1,{dir:{x:.35,y:1,z:-.12},sp:2.4,spread:.16,life:11,s0:2.4,s1:13,c:0x1a1815,a:.42,d:.05,up:.4});if(d<220)G.fx?.burst(V(q.x+rand(-12,12),14.8,q.z-24+rand(-10,10)),2,{dir:{x:.1,y:1,z:0},sp:1.6,spread:.3,life:.9,s0:.9,s1:.2,c:0xff9a3c,a:.9,d:.1,up:.8})}}}
+  // the man in the queue on the first morning, if the bottle was opened for him
+  if(F().ask==='open'&&F().gate_new&&!F().done_m11&&!seen){const a=G.npcs.find(n=>n.nm==='Ask'&&!n.gone);if(a){seen=true;const g=GATES[0];a.pin=false;a.scripted=true;a.goal?.(g.x,g.z,1.2);setTimeout(()=>{if(a.gone)return;a.path=null;found(a);G.audio.play('radio_on',{pos:a.ch.pos,vol:.4})},3400);setTimeout(()=>{if(!a.gone){a.path=null;a.ch.play?.('kneel_surrender',{fade:.2})}},5600)}}else if(!F().gate_new)seen=false;
+  if(!c||G.inside)return;
+  for(const r of L_.values()){if(!r.live)continue;const g=r.g,d=hy(g.x-c.x,g.z-c.z);if(d>26)continue;if((puff-=dt)<0){puff=2.2;for(const e of[-1,1])G.fx?.burst(V(g.x+Math.cos(g.yaw)*.42*e,g.y+1.5,g.z-Math.sin(g.yaw)*.42*e),3,{sp:.25,life:.9,s0:.05,s1:.4,c:0xdfe6ea,a:.12,up:-.05})}
+    if(G.player.vehicle||G.player.dead||G.cine)continue;const x=(c.x-g.x)*Math.cos(g.yaw)-(c.z-g.z)*Math.sin(g.yaw),z=(c.x-g.x)*Math.sin(g.yaw)+(c.z-g.z)*Math.cos(g.yaw);
+    /* past it on the road side: whoever stands there calls him back */const side=z>0?1:-1;if(r.side&&side!==r.side&&d<11&&Math.abs(x)>.7&&!(r.back>G.time)&&!G.player.jayGear&&G.player.outfit!=='jay'&&G.runner?.m?.id!=='m11'&&G.heat.lvl<1){const m=G.npcs.filter(n=>n.jay&&!n.dead&&!n.out&&!n.wnd&&!n.vehicle&&hy(n.ch.pos.x-c.x,n.ch.pos.z-c.z)<28&&n.canSee(c,28)).sort((a,b)=>a.ch.pos.distanceTo(c)-b.ch.pos.distanceTo(c))[0];if(m&&G.law?.challenge?.(m,'check')){r.back=G.time+40;m.speak?.('You there! Through the gate, like everybody else.')}}r.side=side;
+    if(d>1)continue;if(cool<=0&&Math.abs(x)<.5&&Math.abs(z)<.34){cool=14;found(G.player);G.player.hp=Math.max(12,G.player.hp-8);const m=G.npcs.filter(n=>n.jay&&!n.dead&&!n.out&&hy(n.ch.pos.x-g.x,n.ch.pos.z-g.z)<40).sort((a,b)=>hy(a.ch.pos.x-g.x,a.ch.pos.z-g.z)-hy(b.ch.pos.x-g.x,b.ch.pos.z-g.z))[0];if(m)m.speak?.('He coughed! That one, he coughed!');G.heat.set(m?2.3:1.2,V(c.x,c.y,c.z));G.ui.toast('The gate has found you')}}}
