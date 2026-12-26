@@ -3477,5 +3477,33 @@
   "url": "https://github.com/OpenBMB/VoxCPM",
   "licence": "Apache-2.0",
   "used": "assets/voice/film"
+ },
+ {
+  "name": "Qwen3-TTS 1.7B Base",
+  "author": "Qwen team, Alibaba Cloud",
+  "url": "https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-Base",
+  "licence": "Apache-2.0",
+  "used": "voice of Elias (assets/voice/v4_elias)"
+ },
+ {
+  "name": "Voice donation project, voices given for speech synthesis",
+  "author": "anonymous donors; Kyutai",
+  "url": "https://huggingface.co/kyutai/tts-voices",
+  "licence": "CC0 1.0",
+  "used": "timbre of Elias (the donors agreed to voice cloning)"
+ },
+ {
+  "name": "Pocket TTS",
+  "author": "Kyutai",
+  "url": "https://huggingface.co/kyutai/pocket-tts-without-voice-cloning",
+  "licence": "CC BY 4.0",
+  "used": "street, police and radio voices (assets/voice/v4_...)"
+ },
+ {
+  "name": "VCTK Corpus (voices behind the Pocket TTS catalogue)",
+  "author": "J. Yamagishi, C. Veaux, K. MacDonald, University of Edinburgh",
+  "url": "https://datashare.ed.ac.uk/handle/10283/3443",
+  "licence": "CC BY 4.0",
+  "used": "timbre of street, police and radio voices"
  }
 ]
